@@ -1,6 +1,9 @@
-Compact laser study volume summary [C from dimensions above]
-study chassis OD=40.0 mm L=110.0 mm
-study_chassis_mm3=1.382e+05
-current_tube_mm3 (OD120 x L280)=3.167e+06
-ratio_current_over_study=22.91
-States: modeled geometry only. Not verified hardware.
+Compact laser study volume summary [C] (scaled pass 2)
+study chassis OD=31.75 mm L=105.0 mm clear_bore=6.0 mm
+study_chassis_mm3=8.313e+04
+current_tube_mm3=3.167e+06
+ratio_current_over_study=38.09
+oscillator f0≈10.34 Hz, curb≈[9.57, 12.66] Hz [C sizing_math]
+Caleb approved scaling for this laser variant (Dec 7, 2026).
+States: modeled only. Not verified hardware.
+part_count=26

@@ -17,3 +17,6 @@ CUSTOM_ESCAPEMENT,Escape wheel and pallet fork,custom,n/a,1,15-tooth club tooth 
 CUSTOM_CARRIER,Dove carrier and index ring,custom,n/a,1,matches bore and indexer,n/a,CUSTOM,2026-12-08,,
 CUSTOM_CHASSIS,Chassis bulkheads and hang points,custom,n/a,1,depends on bore decision,n/a,CUSTOM,2026-12-08,,
 CUSTOM_PCB,Controller PCB,custom,n/a,1,DMX + diode drivers + interlocks,n/a,CUSTOM,2026-12-08,,no real laser control code in repo
+B1_scaled,Thin section bearing trade 686,McMaster-Carr,TBD,2,"6x13x3.5 mm typical",,UNVERIFIED_PN,2026-12-08,https://www.mcmaster.com/products/thin-section-bearings/,scaled pass 2 shaft 6 mm
+T1_scaled,Chassis tube 1.250in x 0.049 wall,McMaster-Carr,9056K family,1,"OD 31.75 mm wall 1.24 mm",,UNVERIFIED_PRICE,2026-12-08,https://www.mcmaster.com/products/tubing/fabrication~cold-drawn/,scaled pass 2
+F1_scaled,Ti shim 0.005 in,McMaster-Carr,5747T31,1,"0.005 in Grade 2 listing",,UNVERIFIED_PRICE,2026-12-08,https://www.mcmaster.com/products/titanium-shim-stock/,leaf thickness

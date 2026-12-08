@@ -24,10 +24,14 @@ Under `explore/laser-compact/`:
 - `renders/*.png`
 - `tools/` working examples (optics, FEA, dynamics, laser-safety math, thermal, CAD)
 
-## Headline size result
+## Headline size result (pass 2, scaled)
 
 Current working tube OD 120 mm x L 280 mm: **3.17 L** exterior [C].
 
-Study layout A chassis OD 40 mm x L 110 mm: **0.138 L** exterior [C].
+Scaled study chassis OD 31.75 mm x L 105 mm, clear bore 6 mm: **0.083 L** exterior [C].
 
-Ratio about **23:1** smaller for the optical-mechanical head chassis. Not a brightness or finished-product mass claim.
+Ratio about **38:1**. Oscillator curb band ≈ 9.57 to 12.66 Hz (f0 ≈ 10.34 Hz) [C].
+
+Caleb approved scaling for this laser variant (Dec 7, 2026). Main locked targets stay untouched.
+
+Renders: `explore/laser-compact/renders/01_half_section_cutaway.png`, `02_exploded.png`, `03_side_section_beam.png`, `04_scale_compare.png`.

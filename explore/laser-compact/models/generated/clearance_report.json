@@ -1,0 +1,57 @@
+{
+  "method": "AABB + sampled point distance + contains()",
+  "part_count": 26,
+  "allowed_mates": [
+    {
+      "a": "chassis",
+      "b": "front_bulkhead",
+      "approx_min_distance_mm": 0.0
+    },
+    {
+      "a": "chassis",
+      "b": "rear_bulkhead",
+      "approx_min_distance_mm": 0.0
+    },
+    {
+      "a": "exit_optic_placeholder",
+      "b": "window_placeholder",
+      "approx_min_distance_mm": 0.0
+    }
+  ],
+  "clashes": [],
+  "near_misses_0.15_to_0.5mm": [
+    {
+      "a": "front_bulkhead",
+      "b": "window_placeholder",
+      "approx_min_distance_mm": 0.4999994987249226
+    }
+  ],
+  "outside_chassis_radius": [
+    {
+      "part": "flexure_leaves",
+      "rmax_mm": 16.000126007324358,
+      "chassis_or_mm": 15.875,
+      "overhang_mm": 0.12512600732435786,
+      "z_range_mm": [
+        65.4000015258789,
+        66.5999984741211
+      ]
+    },
+    {
+      "part": "pallet_placeholder",
+      "rmax_mm": 16.690191730474517,
+      "chassis_or_mm": 15.875,
+      "overhang_mm": 0.8151917304745169,
+      "z_range_mm": [
+        70.25,
+        72.75
+      ]
+    }
+  ],
+  "outside_chassis_length": [],
+  "notes": [
+    "Modeled check only. Distances are sampled approximations, not exact CAD interference.",
+    "Negative distance means a sample point of one solid was inside the other.",
+    "Caleb approved scaling for this laser variant (Dec 7, 2026)."
+  ]
+}

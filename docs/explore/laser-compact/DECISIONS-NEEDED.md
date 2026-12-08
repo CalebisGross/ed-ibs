@@ -1,6 +1,8 @@
 # DECISIONS-NEEDED: compact laser vs locked targets
 
-Exploration only. No locked target was changed. No constant was retuned. Each row is for Caleb.
+Exploration only. Main locked targets were not edited in the decision log or spec. No EscapementSolver constant was retuned. Each row is for Caleb.
+
+**Scaling approval (Caleb, Dec 7, 2026):** for this laser-compact variant only, parts may be resized to realistic manufacturable dimensions (bore, ring, flexures, escape wheel, prism, chassis, etc.). This study therefore uses a 6 mm clear bore and a Ø31.75 x 105 mm chassis. That is a variant choice on this branch, not a silent rewrite of main.
 
 Format: conflict, why it bites a laser-compact layout, options (no silent pick).
 
@@ -9,18 +11,20 @@ Format: conflict, why it bites a laser-compact layout, options (no silent pick).
 ## D-N1. 56 mm clear bore (D-02 / LEDGER)
 
 - **Conflict:** A few-millimeter laser + 5 mm Dove does not need a 56 mm bore for etendue [C FIRST-PRINCIPLES]. Keeping 56 mm erases most of the packaging win.
-- **Options:**
+- **Study action under Dec 7 approval:** option 2 for this branch only (6 mm clear bore).
+- **Options still open for product identity:**
   1. Keep 56 mm as product identity; laser is just the source swap.
-  2. Adopt a small bore (study uses ~5 to 11 mm optical clear) for a new SKU.
+  2. Adopt a small bore (this study) for a new SKU.
   3. Dual: small laser insert inside a 56 mm mechanical identity tube.
 
 ## D-N2. Frequency band 4 to 20 Hz (D-01)
 
-- **Conflict:** Still unreachable with the reference stiffness law at the current I [S SA/VR]. Shrinking I helps the absolute K values but not the 25:1 ratio demand [C].
+- **Conflict:** Main's reference law still cannot span 4 to 20 Hz at the large I [S SA/VR]. The scaled study picks a new I and leaf set.
+- **Study landing [C sizing_math]:** f0 ≈ 10.34 Hz; curb ≈ 9.57 to 12.66 Hz. Inside 4 to 20 Hz, but not down to 4 Hz.
 - **Options:**
-  1. Keep 4 to 20 Hz as aspirational; ship modeled band only (today's pattern).
-  2. Narrow the compact SKU band on purpose.
-  3. Fund auxiliary springs / new oscillator architecture (already an approved direction, still unproven) [S LEDGER].
+  1. Accept a compact SKU band near 10 to 13 Hz.
+  2. Soften leaves / raise I further to reach lower frequencies.
+  3. Keep 4 to 20 Hz aspirational and say the compact SKU only covers part of it.
 
 ## D-N3. Any orientation + 0.25 mm gravity shift (D-37 OPEN)
 
@@ -30,12 +34,13 @@ Format: conflict, why it bites a laser-compact layout, options (no silent pick).
   2. Relax the number for a compact SKU.
   3. Restrict mounting orientations (previously rejected for the main line) [S LEDGER].
 
-## D-N4. Amplitude +/-18 deg and 0.25 mm leaf minimum (D-03, D-04)
+## D-N4. Amplitude +/-18 deg and leaf thickness (D-03, D-04)
 
-- **Conflict:** Stress formula still couples t, L, theta [S]. Compact leaves cut from 0.010 in Grade 2 Ti shim (McMaster 5747T35) are Grade 2, not Grade 5 [S listing]. Spec material is Ti-6Al-4V [S].
+- **Conflict:** Main minimum leaf thickness is 0.25 mm [T D-04]. Scaled study uses 0.005 in (0.127 mm) Ti shim [S 5747T31] so K matches the small I. Listing shim is Grade 2, not Grade 5 [S].
+- **Study action under Dec 7 approval:** thinner leaves for this variant; stress at L0 ≈ 190 MPa [C].
 - **Options:**
-  1. Keep Grade 5 custom leaves; shim stock is prototype only.
-  2. Re-specify Grade 2 for compact prototype stress allowables.
+  1. Keep Grade 5 custom leaves at the thinner gauge.
+  2. Accept Grade 2 shim for prototypes only.
   3. Reduce amplitude on the compact SKU.
 
 ## D-N5. Prism motion D-07 (15 ms spring-swing indexer)
@@ -113,10 +118,11 @@ Format: conflict, why it bites a laser-compact layout, options (no silent pick).
 
 ---
 
-## Top decisions to make first
+## Top decisions still open
 
-1. Is the compact laser a new small-bore SKU, or a source swap inside the 56 mm identity?
-2. Brightness / laser class (3R vs variance-class touring)?
-3. Keep D-15 wide divergence, or embrace pencils?
-4. Keep D-07 indexer architecture when inertia shrinks?
-5. Remote PSU brick vs integral power?
+1. Confirm the Dec 7 small-bore laser SKU as the product path (vs a 56 mm identity shell).
+2. Brightness / laser class (3R vs variance-class touring).
+3. Keep D-15 wide divergence, or embrace pencils.
+4. Keep D-07 indexer architecture when inertia shrinks.
+5. Remote PSU brick vs integral power (electronics already modeled as an outside placeholder).
+6. Resolve leaf free-span vs radial gap (sizing L0=12 mm vs clipped CAD span).

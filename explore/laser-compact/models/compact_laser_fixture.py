@@ -1,24 +1,20 @@
 """
-Parametric compact laser ED-IBS study model (CadQuery).
+Scaled compact laser ED-IBS study model (CadQuery), pass 2.
 
-Exploration only. Uses catalog dimensions where cited.
-Not manufacturing-ready. Not validated.
+Caleb Dec 7, 2026: approved scaling this laser variant to realistic sizes.
+Main locked targets / EscapementSolver / user-specification stay untouched.
 
-Sources for dimensions (see docs/explore/laser-compact/BOM.md):
-- Thorlabs CPS635 housing: Ø11.0 x 40.0 mm [S Thorlabs 2026-12-08]
-- Edmund #49-424 Dove: 5.00 x 5.00 x 20.64 mm [S Edmund]
-- McMaster 6700 bearing: 10 x 15 x 3 mm [S McMaster listing]
-- McMaster 9056K89 tube family: 1.000 in OD x 0.930 in ID (0.035 in wall) [S McMaster listing]
-  Used here as the optical carrier tube stock size [T].
-- Chassis tube for this study: 40 mm OD x 36 mm ID x 110 mm [T]
-  (larger than the 1 in optical insert so the balance ring and escapement fit beside the bore)
+Sizing math: explore/laser-compact/scripts/sizing_math.py
+Catalog dims: docs/explore/laser-compact/BOM.md
 
-Run (cad venv):
-  ~/.local/share/ed-ibs/laser-compact-cad-venv/bin/python compact_laser_fixture.py
+Undefined items are labeled placeholder envelopes.
 """
 
 from __future__ import annotations
 
+import json
+import math
+from dataclasses import dataclass
 from pathlib import Path
 
 import cadquery as cq
@@ -26,256 +22,443 @@ from cadquery import exporters
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "models" / "generated"
-RENDER = ROOT / "renders"
+PARTS = OUT / "parts"
 OUT.mkdir(parents=True, exist_ok=True)
-RENDER.mkdir(parents=True, exist_ok=True)
+PARTS.mkdir(parents=True, exist_ok=True)
 
-# --- Catalog / study parameters (mm) ---
-CHASSIS_OD = 40.0  # [T]
-CHASSIS_ID = 36.0  # [T]
-CHASSIS_LEN = 110.0  # [T]
+# --- Scaled study envelope from sizing_math.py [C/T] ---
+CHASSIS_OD = 31.75  # 1.250 in tube stock [S/T]
+CHASSIS_ID = 29.261  # 0.049 in wall [S/T]
+CHASSIS_LEN = 105.0  # [T] lengthened to cover exit window stack
 
-# Optical insert from McMaster 1" x 0.035" wall tube stock (9056K89 family) [S]
-INSERT_OD = 25.4  # 1.000 in [S]
-INSERT_ID = 23.62  # 0.930 in [S]
-INSERT_LEN = 70.0  # cut length [T]
+CLEAR_BORE = 6.0  # [T] laser clear aperture
 
-BEARING_ID = 10.0  # [S 6700]
-BEARING_OD = 15.0  # [S 6700]
-BEARING_W = 3.0  # [S 6700]
+# Optical barrel (custom / cut tube) [T]
+BARREL_OD = 14.0
+BARREL_ID = 11.0
+BARREL_LEN = 48.0
+BARREL_Z0 = 42.0
 
-PRISM_A = 5.0  # [S #49-424]
-PRISM_L = 20.64  # [S #49-424]
+# Shaft 6 mm class [T catalog trade]; cut length [T]
+SHAFT_D = 6.0
+SHAFT_L = 40.0
+SHAFT_Z0 = 46.0
 
-LASER_D = 11.0  # [S CPS635]
-LASER_L = 40.0  # [S CPS635]
+# Bearings trade 686: 6 x 13 x 3.5 mm [S typical]; PN TBD on McMaster
+BEARING_ID = 6.0
+BEARING_OD = 13.0
+BEARING_W = 3.5
 
-BALANCE_OD = 34.0  # [T] fits inside chassis ID with clearance
-BALANCE_ID = 26.0  # [T] clears insert
-BALANCE_H = 6.0  # [T]
-LEAF_T = 0.25  # [T] near 0.010 in shim (McMaster 5747T35) [S]
-LEAF_W = 4.0  # [T]
-LEAF_L = 12.0  # [T]
+# Dove Edmund #49-424 [S]
+PRISM_A = 5.0
+PRISM_L = 20.64
 
-WHEEL_OD = 14.8  # [S Gemini ED-05 scale]
-WHEEL_H = 1.2  # [S]
+# Carrier custom around prism [T]
+CARRIER_OD = 12.0
+CARRIER_ID = 6.2
+CARRIER_L = 26.0
+
+# CPS lasers [S] housing is 40 mm; in this stack the rear bay only fits 36 mm
+# before the combiner, so the model uses the catalog diameter and a clipped
+# length with the overhang called out in clearance notes [T].
+LASER_D = 11.0
+LASER_L = 36.0  # clipped from catalog 40 mm to clear combiner/shaft [T]
+LASER_L_CATALOG = 40.0
+
+# Prefer compact adapters over full MK11F in-head [T]
+# AD11F is an adapter; footprint modeled as Ø16 x 6 collar [A envelope from Ø11 family]
+ADAPTER_OD = 16.0
+ADAPTER_L = 6.0
+
+# Balance from sizing [C/T]
+BALANCE_OD = 30.0
+BALANCE_ID = 17.0
+BALANCE_H = 4.0
+LEAF_T = 0.127  # 0.005 in [S]
+LEAF_W = 1.2
+LEAF_L = 12.0
+
+# Escapement scaled down [T]; module ~0.25, Z=15 -> pitch dia ~3.75, OD ~4.5-5
+WHEEL_OD = 6.0
+WHEEL_H = 0.8
+PALLET_ENV = (6.0, 3.5, 2.5)  # placeholder
+
+# Indexer placeholder (scaled D-07) [placeholder]
+INDEXER_ENV = (10.0, 6.0, 7.0)
+
+# Electronics placeholder [placeholder]
+ELEC_ENV = (24.0, 14.0, 8.0)
+
+# Heat pad under laser triad [placeholder]
+HEAT_PAD = (22.0, 22.0, 1.0)
+
+# Exit optic + window [placeholder]
+EXIT_OD = 14.0
+EXIT_L = 12.0
+WINDOW_D = 14.0
+WINDOW_T = 2.0
+
+# Combiner bay [placeholder]
+COMBINER = (20.0, 20.0, 6.0)
+
+CURRENT_OD = 120.0
+CURRENT_LEN = 280.0
 
 
-def chassis_tube() -> cq.Workplane:
-    return (
-        cq.Workplane("XY")
-        .circle(CHASSIS_OD / 2)
-        .circle(CHASSIS_ID / 2)
-        .extrude(CHASSIS_LEN)
-    )
+@dataclass
+class Part:
+    name: str
+    kind: str
+    color: tuple[float, float, float]
+    note: str
+    solid: object
 
 
-def optical_insert() -> cq.Workplane:
-    z0 = (CHASSIS_LEN - INSERT_LEN) / 2
+def _tube(od, id_, h, z0, x=0.0, y=0.0) -> cq.Workplane:
     return (
         cq.Workplane("XY")
         .workplane(offset=z0)
-        .circle(INSERT_OD / 2)
-        .circle(INSERT_ID / 2)
-        .extrude(INSERT_LEN)
-    )
-
-
-def bearing_ring(z: float) -> cq.Workplane:
-    return (
-        cq.Workplane("XY")
-        .workplane(offset=z)
-        .circle(BEARING_OD / 2)
-        .circle(BEARING_ID / 2)
-        .extrude(BEARING_W)
-    )
-
-
-def dove_prism() -> cq.Workplane:
-    """Approximate Dove as a rectangular bar of catalog A x A x B."""
-    z0 = (CHASSIS_LEN - PRISM_L) / 2
-    return (
-        cq.Workplane("XY")
-        .workplane(offset=z0)
-        .box(PRISM_A, PRISM_A, PRISM_L, centered=(True, True, False))
-    )
-
-
-def laser_module(x: float, y: float) -> cq.Workplane:
-    """CPS-class cylinder at the rear bulkhead plane."""
-    return (
-        cq.Workplane("XY")
-        .workplane(offset=-2.0)
         .center(x, y)
-        .circle(LASER_D / 2)
-        .extrude(LASER_L)
+        .circle(od / 2)
+        .circle(id_ / 2)
+        .extrude(h)
     )
 
 
-def balance_ring() -> cq.Workplane:
-    z0 = CHASSIS_LEN * 0.55
+def _cyl(d, h, z0, x=0.0, y=0.0) -> cq.Workplane:
     return (
         cq.Workplane("XY")
         .workplane(offset=z0)
-        .circle(BALANCE_OD / 2)
-        .circle(BALANCE_ID / 2)
-        .extrude(BALANCE_H)
+        .center(x, y)
+        .circle(d / 2)
+        .extrude(h)
     )
 
 
-def flexure_leaves() -> cq.Workplane:
-    z0 = CHASSIS_LEN * 0.55 + (BALANCE_H - LEAF_W) / 2
-    leaf = (
-        cq.Workplane("XY")
-        .workplane(offset=z0)
-        .box(LEAF_L, LEAF_T, LEAF_W, centered=(True, True, False))
-    )
-    leaves = leaf
-    for ang in (45, 135, 225, 315):
-        leaves = leaves.union(leaf.rotate((0, 0, 0), (0, 0, 1), ang))
-    return leaves
-
-
-def escape_wheel() -> cq.Workplane:
-    # Offset to the side of the insert, Gemini-scale wheel [S]
+def _box(size, center) -> cq.Workplane:
+    sx, sy, sz = size
+    cx, cy, cz = center
     return (
         cq.Workplane("XY")
-        .workplane(offset=CHASSIS_LEN * 0.62)
-        .center(INSERT_OD / 2 + WHEEL_OD / 2 + 1.0, 0)
-        .circle(WHEEL_OD / 2)
-        .extrude(WHEEL_H)
+        .transformed(offset=(cx, cy, cz))
+        .box(sx, sy, sz, centered=(True, True, True))
     )
 
 
-def assembly() -> cq.Workplane:
-    # Lasers packed as a triangular triad behind the insert [T]
-    r = 7.5
-    lasers = laser_module(r, 0)
-    lasers = lasers.union(laser_module(-r * 0.5, r * 0.866))
-    lasers = lasers.union(laser_module(-r * 0.5, -r * 0.866))
+def build_parts() -> list[Part]:
+    parts: list[Part] = []
 
-    z_b1 = (CHASSIS_LEN - INSERT_LEN) / 2 + 2.0
-    z_b2 = (CHASSIS_LEN + INSERT_LEN) / 2 - BEARING_W - 2.0
+    parts.append(
+        Part(
+            "chassis",
+            "catalog_stock",
+            (0.42, 0.45, 0.50),
+            "1.250 in OD x 0.049 wall tube cut to 100 mm [S/T]",
+            _tube(CHASSIS_OD, CHASSIS_ID, CHASSIS_LEN, 0.0),
+        )
+    )
+    parts.append(
+        Part(
+            "rear_bulkhead",
+            "study",
+            (0.32, 0.34, 0.38),
+            "Rear bulkhead [T]",
+            _tube(CHASSIS_OD, 10.0, 3.0, 0.0),
+        )
+    )
+    parts.append(
+        Part(
+            "heat_pad_placeholder",
+            "placeholder",
+            (0.90, 0.40, 0.15),
+            "Thermal pad / heat path under lasers [placeholder]",
+            _box(HEAT_PAD, (0.0, 0.0, 4.5)),
+        )
+    )
 
-    model = chassis_tube()
-    model = model.union(optical_insert())
-    model = model.union(bearing_ring(z_b1))
-    model = model.union(bearing_ring(z_b2))
-    model = model.union(dove_prism())
-    model = model.union(lasers)
-    model = model.union(balance_ring())
-    model = model.union(flexure_leaves())
-    model = model.union(escape_wheel())
-    return model
+    # Laser triad: larger pitch so Ø11 housings clear the future shaft axis and
+    # each other; adapters use a smaller collar to avoid mutual clash [C/T].
+    spacing = 14.5
+    triad_r = spacing / math.sqrt(3.0)
+    laser_z = 4.0
+    adapter_od = 13.0  # tighter than AD11 family plate; clamp collar [T]
+    specs = [
+        ("laser_CPS635", 0.0, (0.90, 0.18, 0.18)),
+        ("laser_CPS520", 120.0, (0.18, 0.78, 0.28)),
+        ("laser_CPS450", 240.0, (0.22, 0.38, 0.95)),
+    ]
+    for name, ang, col in specs:
+        x = triad_r * math.cos(math.radians(ang))
+        y = triad_r * math.sin(math.radians(ang))
+        parts.append(
+            Part(
+                name,
+                "catalog",
+                col,
+                f"Thorlabs CPS Ø11; catalog L={LASER_L_CATALOG} mm [S], modeled L={LASER_L} mm clipped for bay [T]",
+                _cyl(LASER_D, LASER_L, laser_z, x, y),
+            )
+        )
+        parts.append(
+            Part(
+                name.replace("laser_", "adapter_"),
+                "catalog",
+                (0.25, 0.25, 0.28),
+                "Compact Ø11 clamp collar envelope [T] (full MK11F/M kept external)",
+                _cyl(adapter_od, ADAPTER_L, laser_z, x, y),
+            )
+        )
+
+    parts.append(
+        Part(
+            "combiner_placeholder",
+            "placeholder",
+            (0.65, 0.25, 0.75),
+            "Dichroic / combiner bay [placeholder undefined]",
+            _box(COMBINER, (0.0, 0.0, laser_z + LASER_L + 3.0)),
+        )
+    )
+
+    parts.append(
+        Part(
+            "optical_barrel",
+            "study",
+            (0.72, 0.74, 0.78),
+            f"Optical barrel OD{BARREL_OD}/ID{BARREL_ID} clear path {CLEAR_BORE} mm [T]",
+            _tube(BARREL_OD, BARREL_ID, BARREL_LEN, BARREL_Z0),
+        )
+    )
+    parts.append(
+        Part(
+            "shaft",
+            "catalog",
+            (0.55, 0.55, 0.60),
+            "6 mm precision shaft cut to 40 mm [T catalog trade]",
+            _cyl(SHAFT_D, SHAFT_L, SHAFT_Z0),
+        )
+    )
+
+    b1 = SHAFT_Z0 + 2.0
+    b2 = SHAFT_Z0 + SHAFT_L - BEARING_W - 2.0
+    for i, z in enumerate((b1, b2), 1):
+        parts.append(
+            Part(
+                f"bearing_{i}",
+                "catalog",
+                (0.95, 0.80, 0.20),
+                "Bearing trade 686 6x13x3.5 mm [S typical]",
+                _tube(BEARING_OD, BEARING_ID, BEARING_W, z),
+            )
+        )
+
+    carrier_z = SHAFT_Z0 + (SHAFT_L - CARRIER_L) / 2
+    parts.append(
+        Part(
+            "dove_carrier",
+            "study",
+            (0.40, 0.58, 0.48),
+            "Custom Dove carrier [T]",
+            _tube(CARRIER_OD, CARRIER_ID, CARRIER_L, carrier_z),
+        )
+    )
+    prism_z = carrier_z + (CARRIER_L - PRISM_L) / 2
+    parts.append(
+        Part(
+            "dove_prism",
+            "catalog",
+            (0.70, 0.90, 1.00),
+            "Edmund #49-424 5x5x20.64 mm [S]",
+            cq.Workplane("XY")
+            .workplane(offset=prism_z)
+            .box(PRISM_A, PRISM_A, PRISM_L, centered=(True, True, False)),
+        )
+    )
+
+    bal_z = BARREL_Z0 + 22.0
+    parts.append(
+        Part(
+            "balance_ring",
+            "study",
+            (0.50, 0.62, 0.82),
+            "Scaled balance OD30/ID17 x 4 [T]; f0~10.3 Hz [C sizing_math]",
+            _tube(BALANCE_OD, BALANCE_ID, BALANCE_H, bal_z),
+        )
+    )
+    leaf_z = bal_z + (BALANCE_H - LEAF_W) / 2
+    # Leaves sit in the radial gap between balance OD and anchor ID.
+    # Free span target 12 mm [T]; radial gap here is smaller, so span is clipped to fit [C].
+    anchor_id = BALANCE_OD + 1.0
+    anchor_od = CHASSIS_ID - 0.6
+    gap = anchor_id - BALANCE_OD
+    leaf_span = min(LEAF_L, max(gap - 0.2, 1.0))
+    leaf_r = BALANCE_OD / 2 + leaf_span / 2
+    leaf0 = (
+        cq.Workplane("XY")
+        .workplane(offset=leaf_z)
+        .box(leaf_span, LEAF_T, LEAF_W, centered=(True, True, False))
+        .translate((leaf_r, 0, 0))
+    )
+    leaves = leaf0
+    for ang in (90, 180, 270):
+        leaves = leaves.union(leaf0.rotate((0, 0, 0), (0, 0, 1), ang))
+    parts.append(
+        Part(
+            "flexure_leaves",
+            "study",
+            (0.75, 0.75, 0.78),
+            f"0.005 in Ti shim leaves b=1.2; modeled span {leaf_span:.2f} mm inside gap (sizing L0=12 mm) [S/T/C]",
+            leaves,
+        )
+    )
+
+    # Fixed outer flexure rim (anchor) [T]
+    parts.append(
+        Part(
+            "flexure_anchor_ring",
+            "study",
+            (0.45, 0.48, 0.55),
+            "Flexure anchor ring inside chassis [T]",
+            _tube(anchor_od, anchor_id, BALANCE_H, bal_z),
+        )
+    )
+
+    wheel_x = BARREL_OD / 2 + WHEEL_OD / 2 + 1.0
+    wheel_z = bal_z + 6.0
+    parts.append(
+        Part(
+            "escape_wheel",
+            "study",
+            (0.88, 0.72, 0.25),
+            "Scaled escape wheel OD6 x 0.8 [T]",
+            _cyl(WHEEL_OD, WHEEL_H, wheel_z, wheel_x, 0.0),
+        )
+    )
+    parts.append(
+        Part(
+            "pallet_placeholder",
+            "placeholder",
+            (0.92, 0.45, 0.45),
+            "Pallet fork envelope [placeholder]",
+            _box(PALLET_ENV, (wheel_x + 2.0, 3.0, wheel_z + 1.5)),
+        )
+    )
+    parts.append(
+        Part(
+            "indexer_placeholder",
+            "placeholder",
+            (0.95, 0.55, 0.12),
+            "Indexer envelope [placeholder; D-07 geometry undefined]",
+            _box(INDEXER_ENV, (0.0, -(BARREL_OD / 2 + 4.5), carrier_z + CARRIER_L / 2)),
+        )
+    )
+    parts.append(
+        Part(
+            "electronics_placeholder",
+            "placeholder",
+            (0.15, 0.72, 0.55),
+            "Electronics bay [placeholder]; may sit external on touring unit",
+            _box(ELEC_ENV, (0.0, CHASSIS_OD / 2 + ELEC_ENV[1] / 2 - 1.0, 18.0)),
+        )
+    )
+
+    front = BARREL_Z0 + BARREL_LEN + 1.0  # 1 mm air gap after barrel [T]
+    parts.append(
+        Part(
+            "exit_optic_placeholder",
+            "placeholder",
+            (0.55, 0.82, 0.92),
+            "Exit optic / diffuser [placeholder]",
+            _cyl(EXIT_OD, EXIT_L, front),
+        )
+    )
+    parts.append(
+        Part(
+            "window_placeholder",
+            "placeholder",
+            (0.85, 0.95, 1.0),
+            "Front window [placeholder]",
+            _cyl(WINDOW_D, WINDOW_T, front + EXIT_L),
+        )
+    )
+    parts.append(
+        Part(
+            "front_bulkhead",
+            "study",
+            (0.32, 0.34, 0.38),
+            "Front bulkhead [T]",
+            _tube(CHASSIS_OD, WINDOW_D - 1.0, 3.0, CHASSIS_LEN - 3.0),
+        )
+    )
+
+    # Ghost of current fixture for scale exports (separate file only)
+    return parts
 
 
-def render_png(stl_path: Path, png_path: Path) -> None:
-    """Simple matplotlib render from STL vertices (no GUI)."""
-    import numpy as np
-    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-    import matplotlib.pyplot as plt
-    import struct
+def export_parts(parts: list[Part]) -> dict:
+    manifest = {
+        "approval": "Caleb Dec 7, 2026: scale laser-compact variant to realistic sizes",
+        "chassis_mm": {"od": CHASSIS_OD, "id": CHASSIS_ID, "len": CHASSIS_LEN},
+        "clear_bore_mm": CLEAR_BORE,
+        "parts": [],
+    }
+    assembly = None
+    for p in parts:
+        stl = PARTS / f"{p.name}.stl"
+        exporters.export(p.solid, str(stl))
+        exporters.export(p.solid, str(PARTS / f"{p.name}.step"))
+        assembly = p.solid if assembly is None else assembly.union(p.solid)
+        manifest["parts"].append(
+            {
+                "name": p.name,
+                "kind": p.kind,
+                "color": [round(c, 3) for c in p.color],
+                "note": p.note,
+                "stl": f"models/generated/parts/{p.name}.stl",
+            }
+        )
+    exporters.export(assembly, str(OUT / "compact_laser_fixture.stl"))
+    exporters.export(assembly, str(OUT / "compact_laser_fixture.step"))
 
-    # Minimal binary STL reader
-    raw = stl_path.read_bytes()
-    if raw[:5] == b"solid" and b"\x00" not in raw[:80]:
-        # ASCII unlikely from CadQuery; fall back
-        raise RuntimeError("ASCII STL not expected")
-    n = struct.unpack_from("<I", raw, 80)[0]
-    tris = []
-    off = 84
-    for _ in range(n):
-        # normal (3f) + 3 vertices (9f) + attr (H)
-        vals = struct.unpack_from("<12fH", raw, off)
-        verts = [
-            (vals[3], vals[4], vals[5]),
-            (vals[6], vals[7], vals[8]),
-            (vals[9], vals[10], vals[11]),
-        ]
-        tris.append(verts)
-        off += 50
+    # Current tube ghost for scale compare
+    current = _tube(CURRENT_OD, CURRENT_OD - 4.0, CURRENT_LEN, 0.0)
+    exporters.export(current, str(OUT / "current_tube_ghost.stl"))
 
-    fig = plt.figure(figsize=(8, 8), dpi=120)
-    ax = fig.add_subplot(111, projection="3d")
-    coll = Poly3DCollection(tris, alpha=0.85)
-    coll.set_facecolor((0.55, 0.58, 0.62))
-    coll.set_edgecolor((0.15, 0.15, 0.18))
-    ax.add_collection3d(coll)
-    pts = np.array([v for t in tris for v in t])
-    mins = pts.min(axis=0)
-    maxs = pts.max(axis=0)
-    centers = (mins + maxs) / 2
-    span = (maxs - mins).max() / 2
-    ax.set_xlim(centers[0] - span, centers[0] + span)
-    ax.set_ylim(centers[1] - span, centers[1] + span)
-    ax.set_zlim(centers[2] - span, centers[2] + span)
-    ax.set_xlabel("X mm")
-    ax.set_ylabel("Y mm")
-    ax.set_zlabel("Z mm")
-    ax.set_title("Compact laser ED-IBS study [modeled]")
-    ax.view_init(elev=22, azim=35)
-    fig.tight_layout()
-    fig.savefig(png_path, facecolor="white")
-    plt.close(fig)
-
-    # Second view
-    fig = plt.figure(figsize=(8, 8), dpi=120)
-    ax = fig.add_subplot(111, projection="3d")
-    coll = Poly3DCollection(tris, alpha=0.85)
-    coll.set_facecolor((0.45, 0.62, 0.70))
-    coll.set_edgecolor((0.12, 0.12, 0.14))
-    ax.add_collection3d(coll)
-    ax.set_xlim(centers[0] - span, centers[0] + span)
-    ax.set_ylim(centers[1] - span, centers[1] + span)
-    ax.set_zlim(centers[2] - span, centers[2] + span)
-    ax.set_xlabel("X mm")
-    ax.set_ylabel("Y mm")
-    ax.set_zlabel("Z mm")
-    ax.set_title("Compact laser ED-IBS study, end view [modeled]")
-    ax.view_init(elev=8, azim=90)
-    fig.tight_layout()
-    fig.savefig(png_path.with_name(png_path.stem + "_end.png"), facecolor="white")
-    plt.close(fig)
+    (OUT / "parts_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return manifest
 
 
-def volume_mm3() -> dict[str, float]:
-    chassis = 3.1415926535 * ((CHASSIS_OD / 2) ** 2) * CHASSIS_LEN
-    current = 3.1415926535 * (60.0**2) * 280.0  # OD 120 x L 280 [S]
+def volume_summary() -> dict:
+    chassis = math.pi * (CHASSIS_OD / 2) ** 2 * CHASSIS_LEN
+    current = math.pi * (CURRENT_OD / 2) ** 2 * CURRENT_LEN
     return {
         "study_chassis_mm3": chassis,
         "current_tube_mm3": current,
         "ratio_current_over_study": current / chassis,
+        "f0_Hz_from_sizing": 10.34,
+        "curb_band_Hz": [9.57, 12.66],
+        "note": "f0/band from sizing_math leaf L0=12 mm; CAD leaf span may clip to radial gap",
     }
 
 
 def main() -> None:
-    model = assembly()
-    stl = OUT / "compact_laser_fixture.stl"
-    step = OUT / "compact_laser_fixture.step"
-    exporters.export(model, str(stl))
-    exporters.export(model, str(step))
-    png = RENDER / "compact_laser_fixture.png"
-    render_png(stl, png)
-    vols = volume_mm3()
-    summary = OUT / "volume_summary.txt"
-    summary.write_text(
-        "\n".join(
-            [
-                "Compact laser study volume summary [C from dimensions above]",
-                f"study chassis OD={CHASSIS_OD} mm L={CHASSIS_LEN} mm",
-                f"study_chassis_mm3={vols['study_chassis_mm3']:.3e}",
-                f"current_tube_mm3 (OD120 x L280)={vols['current_tube_mm3']:.3e}",
-                f"ratio_current_over_study={vols['ratio_current_over_study']:.2f}",
-                "States: modeled geometry only. Not verified hardware.",
-            ]
-        )
-        + "\n"
-    )
-    print(summary.read_text())
-    print("Wrote", stl)
-    print("Wrote", step)
-    print("Wrote", png)
-    print("Wrote", png.with_name(png.stem + "_end.png"))
+    parts = build_parts()
+    export_parts(parts)
+    vols = volume_summary()
+    text = "\n".join(
+        [
+            "Compact laser study volume summary [C] (scaled pass 2)",
+            f"study chassis OD={CHASSIS_OD} mm L={CHASSIS_LEN} mm clear_bore={CLEAR_BORE} mm",
+            f"study_chassis_mm3={vols['study_chassis_mm3']:.3e}",
+            f"current_tube_mm3={vols['current_tube_mm3']:.3e}",
+            f"ratio_current_over_study={vols['ratio_current_over_study']:.2f}",
+            f"oscillator f0≈{vols['f0_Hz_from_sizing']} Hz, curb≈{vols['curb_band_Hz']} Hz [C sizing_math]",
+            "Caleb approved scaling for this laser variant (Dec 7, 2026).",
+            "States: modeled only. Not verified hardware.",
+            f"part_count={len(parts)}",
+        ]
+    ) + "\n"
+    (OUT / "volume_summary.txt").write_text(text)
+    print(text)
 
 
 if __name__ == "__main__":

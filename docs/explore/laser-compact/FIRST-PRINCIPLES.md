@@ -285,22 +285,22 @@ MPE and NOHD math for a chosen aperture and power live under `explore/laser-comp
 
 ---
 
-## 10. Physics minimum size sketch (study numbers)
+## 10. Physics minimum size sketch (scaled study numbers)
 
-Not a locked design. Labels are explicit.
+Caleb Dec 7, 2026 approved scaling this laser variant. Numbers below are pass 2, not main.
 
 | Block | Minimum scale driver | Study envelope [T/C] |
 | --- | --- | --- |
-| Laser modules x3 | Catalog Ø11 x 40 mm each [S] | ~25 x 25 x 45 mm pack if parallel [T] |
-| Dove + carrier | Prism 5 x 5 x 20.64 mm [S]; bearings 10 x 15 x 3 [S] | Ø18 x 30 mm [T] |
-| Balance / flexure | f and stress (section 1) | Ø30 to 40 mm x 8 mm if shrunk [T] |
-| Escapement + remontoire | Wheel ~15 mm [S] | ~30 x 30 x 15 mm [T] |
-| Exit optic / diffuser | Chosen divergence | Ø20 x 15 mm [T] |
-| Electronics in head | DMX + drivers | Often larger than optics [A] |
+| Laser modules x3 | Catalog OD 11 x 40 mm each [S] | Rear bay; modeled L clipped to 36 mm [T] |
+| Dove + carrier | Prism 5 x 5 x 20.64 mm [S]; bearings 6 x 13 x 3.5 [S typical] | Carrier OD 12 x 26 mm [T] |
+| Balance / flexure | I about 1.85e-6; leaves 0.127 x 1.2 x 12; f0 about 10.34 Hz [C] | OD 30 / ID 17 x 4 mm [T] |
+| Escapement | Scaled wheel OD 6 mm [T] | Side pack inside OD 32 tube |
+| Exit optic / window | Placeholder | OD 14 x 12 + window 2 mm |
+| Electronics | Placeholder | May sit outside tube |
 
-Optical-mechanical core volume order: cylinder Ø40 mm x L 110 mm -> `V = pi * 20^2 * 110 = 1.38e5 mm^3` [C].
+Chassis: OD 31.75 mm x L 105 mm -> V = 8.31e4 mm^3 [C].
 
-Current working tube comparison: OD 120 mm x L 280 mm [S MAN/GT] -> `V = pi * 60^2 * 280 = 3.17e6 mm^3` [C]. Ratio about **23:1** smaller for the core [C]. Adding a remote PSU and yoke changes the system volume; see PACKAGING.md.
+Current tube OD 120 x L 280 -> V = 3.17e6 mm^3 [C]. Ratio about 38:1 [C]. See PACKAGING.md and `scripts/sizing_math.py`.
 
 ---
 
@@ -308,9 +308,9 @@ Current working tube comparison: OD 120 mm x L 280 mm [S MAN/GT] -> `V = pi * 60
 
 - Output power and laser class for the touring product
 - Whether D-15 divergence stays
-- Whether the 56 mm bore stays as identity
-- Whether the oscillator shrinks with the optics
+- Whether a 56 mm identity shell still wraps the small bore
 - Facet hardware for a pencil beam (mirrors vs Risley vs nothing beyond Dove)
 - Remote vs integral PSU
+- Exact McMaster PN for the 686 bearings and 6 mm shaft (login wall)
 
 Each of those is listed for Caleb in DECISIONS-NEEDED.md. No silent pick.
