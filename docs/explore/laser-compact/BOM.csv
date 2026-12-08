@@ -23,3 +23,11 @@ CUSTOM_PCB,Controller PCB,custom,n/a,1,DMX + diode drivers + interlocks,n/a,CUST
 B1_scaled,Carrier OD bearing study 14x20x4,McMaster-Carr,TBD,2,"14x20x4 mm study stand-in for hollow carrier",,UNVERIFIED_PN,2026-12-08,https://www.mcmaster.com/products/thin-section-bearings/,pass 3 no on-axis shaft
 T1_scaled,Chassis tube 1.500in x 0.049 wall,McMaster-Carr,9056K family,1,"OD 38.10 mm wall 1.24 mm",,UNVERIFIED_PRICE,2026-12-08,https://www.mcmaster.com/products/tubing/fabrication~cold-drawn/,scaled pass 3 lasers inside
 F1_scaled,Ti shim 0.005 in,McMaster-Carr,5747T31,1,"0.005 in Grade 2 listing",,UNVERIFIED_PRICE,2026-12-08,https://www.mcmaster.com/products/titanium-shim-stock/,leaf thickness
+MT1,Pan stepper NEMA14,Moons,AM14HS50A0-01,1,"Holding 0.40 Nm L 55.5 mm",,UNVERIFIED_PRICE,2026-12-08,https://www.moonsindustries.com/c/hybrid-stepper-motors-a0201,mover
+MT2,Tilt stepper NEMA11,Moons,AM11HS5008-01,1,"Holding 0.125 Nm L 51 mm",,UNVERIFIED_PRICE,2026-12-08,https://www.moonsindustries.com/c/hybrid-stepper-motors-a0201,mover
+MT3,Optical encoder option,Moons,AM-series-E1000D,2,"1000 CPR A/B/Z",,UNVERIFIED_PRICE,2026-12-08,https://www.moonsindustries.com/series/am-series-hybrid-stepper-motors-with-encoder-a020404,mover
+SR1,Capsule slip ring 12x2A,Orbex,312M2-1200,1,"OD 12.4 mm L 19.5 mm 12x2A",,UNVERIFIED_PRICE,2026-12-08,https://orbexgroup.com/product/300-series-miniature-slip-rings-312m2-1200/,mover
+SR1b,Capsule slip ring alt,SenRing,SNM012A-12,0,"OD 12.5 mm L 25 mm alt",,UNVERIFIED_PRICE,2026-12-08,https://bluerobotics.com/wp-content/uploads/2024/09/SLIP-RING-SNM012A-08-DATASHEET.pdf,mover
+TB1,GT2 timing belt 6mm,McMaster-Carr,GT2-6mm-family,2,"Cut to pan/tilt centers",,UNVERIFIED_PN,2026-12-08,https://www.mcmaster.com/products/timing-belts/,mover
+TP1,GT2 pulley 16T/80T,McMaster-Carr,GT2-pulley-family,4,"16T motor + 80T load",,UNVERIFIED_PN,2026-12-08,https://www.mcmaster.com/products/timing-belt-pulleys/,mover
+DR1,Microstep driver,Moons,SR2-SR4-or-TMC2209,2,"Match motor current",,UNVERIFIED_PRICE,2026-12-08,https://www.moonsindustries.com/,mover

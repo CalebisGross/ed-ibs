@@ -567,13 +567,13 @@ def render_exploded():
         ch.location.z += 0.10 - c.z
         ch.location.x -= 0.040
 
-    add_legend(origin=(0.085, -0.055, 0.26))
-    add_scale_bar(z=-0.018, y=0.0, x0=0.005, length_mm=50.0)
-    add_text("Exploded view [modeled]", (0.00, -0.060, 0.40), size=0.0034)
+    add_legend(origin=(0.062, -0.040, 0.22))
+    add_scale_bar(z=-0.012, y=0.0, x0=0.000, length_mm=50.0)
+    add_text("Exploded view [modeled]", (-0.01, -0.045, 0.355), size=0.0040)
 
-    def L(name, label, tx=0.070):
+    def L(name, label, tx=0.055):
         t = tip_of(by_name, name, (0, 0, 0.1))
-        add_leader(label, (t.x, t.y, t.z), (tx, -0.045, t.z), size=0.0025)
+        add_leader(label, (t.x, t.y, t.z), (tx, -0.035, t.z), size=0.0030)
 
     L("laser_CPS635", "Lasers")
     L("dichroic_DMLP550", "Combiner")
@@ -582,8 +582,8 @@ def render_exploded():
     L("balance_ring", "Balance")
     L("window_placeholder", "Exit / window")
 
-    # Orthographic frame with margin above/below the full exploded stack
-    add_camera((0.05, -0.75, 0.18), (0.05, 0.0, 0.18), lens=24, ortho_scale=0.56)
+    # Tight orthographic frame: smaller ortho_scale fills the stack (was tiny at 0.50)
+    add_camera((0.02, -0.55, 0.17), (0.02, 0.0, 0.17), lens=35, ortho_scale=0.36)
     configure_render(OUT / "02_exploded.png")
 
 def render_side_section_beam():

@@ -1,0 +1,54 @@
+{
+  "tag": "modeled_predicted_not_measured",
+  "oscillator": {
+    "I_kg_m2": 2.98809813418995e-06,
+    "K_N_m_per_rad": 0.0077838553999999985,
+    "f0_Hz": 8.12306789504168,
+    "omega0_rad_s": 51.038740847348095,
+    "balance_mass_kg": 0.01536297241228766
+  },
+  "tolerances_study": {
+    "theta_bias_max_deg": 0.5,
+    "radial_shift_target_mm": 0.25,
+    "Q_assumed": 40.0
+  },
+  "limits": {
+    "alpha_max_rad_s2": 22.732503942004755,
+    "alpha_max_deg_s2": 1302.476533641379,
+    "alpha_spectral_at_f0_deg_s2": 16.28095667051724,
+    "v_peak_deg_s": 455.86678677448265,
+    "pan_540_deg_time_s": 1.5345565758821953,
+    "tilt_270_deg_time_s": 0.9422782879410976,
+    "t_accel_s": 0.35
+  },
+  "gravity_and_shift": {
+    "tau_gravity_bias_N_m": 7.535537968227097e-05,
+    "theta_gravity_bias_deg": 0.5546795254444221,
+    "inertial_force_over_weight": 0.011586393446485602,
+    "note": "0.25 mm is a structural radial-center target under gravity [S D-37]. This script does not compute compliance; it only compares inertial load to 1 g."
+  },
+  "mass_volume_predicted": {
+    "head_mass_kg": 0.55,
+    "yoke_and_base_mass_kg": 0.85,
+    "mover_mass_kg": 1.4,
+    "head_volume_L": 0.12541010107663067,
+    "mover_envelope_mm": {
+      "w": 160,
+      "d": 160,
+      "h": 280
+    },
+    "mover_envelope_volume_L": 7.168
+  },
+  "conflicts_with_locked_targets": [
+    "Gravity COM bias on the balance already exceeds the 0.5 deg study bias budget; any-orientation / 0.25 mm (D-37) remains OPEN and is worse under continuous reorientation.",
+    "EscapementSolver is 1-DOF and does not model gravity, tilt, or pan. These numbers are external estimates [C/A].",
+    "Moving-head motion continuously exercises D-37 (any orientation + 0.25 mm). That is a product conflict to decide, not a solver tweak."
+  ],
+  "assumptions": [
+    "Disturbance torque on the oscillator axis is I * alpha_coupled [A].",
+    "No EscapementSolver constants were changed.",
+    "Q=40 is assumed for spectral pump estimate [A].",
+    "Head and yoke masses are order-of-magnitude packaging estimates [A].",
+    "Numbers are predictions for the explore branch only."
+  ]
+}

@@ -1,0 +1,7 @@
+Moving-head envelope summary [C/T] (modeled)
+envelope_mm = 160.0 x 160.0 x 202.0
+envelope_volume_mm3 = 5.171e+06
+envelope_volume_L = 5.171
+bare_head_volume_L = 0.125
+Mass predictions are in mover_disturbance.json (not measured).
+Caleb LDI request: motorized pan/tilt compact laser variant.

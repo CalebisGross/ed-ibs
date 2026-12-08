@@ -49,6 +49,25 @@ Grainger: product pages returned errors from this environment. No Grainger SKU w
 
 ---
 
+## Moving-head yoke (pan/tilt)
+
+Added for Caleb's LDI request (motorized moving head). Dims from vendor catalogs; prices unverified unless noted. No carts or purchases.
+
+| Ref | Description | Vendor | Part / stock | Qty | Key specs | List price | Checked | URL | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MT1 | Pan stepper NEMA14 | Moons' | AM14HS50A0-01 | 1 | Holding 0.40 N m, L 55.5 mm, mass about 0.24 kg [S catalog] | price unverified | 2026-12-08 | https://www.moonsindustries.com/c/hybrid-stepper-motors-a0201 | UNVERIFIED price |
+| MT2 | Tilt stepper NEMA11 | Moons' | AM11HS5008-01 | 1 | Holding 0.125 N m, L 51 mm, mass about 0.20 kg [S catalog] | price unverified | 2026-12-08 | https://www.moonsindustries.com/c/hybrid-stepper-motors-a0201 | UNVERIFIED price |
+| MT3 | Optical encoder option | Moons' | AM-series -E1000D | 2 | 1000 CPR differential A/B/Z [S] | price unverified | 2026-12-08 | https://www.moonsindustries.com/series/am-series-hybrid-stepper-motors-with-encoder-a020404 | UNVERIFIED price |
+| SR1 | Capsule slip ring 12x2A | Orbex | 312M2-1200 | 1 | OD 12.4 mm, L 19.5 mm, 12 circuits x 2 A [S] | price unverified | 2026-12-08 | https://orbexgroup.com/product/300-series-miniature-slip-rings-312m2-1200/ | UNVERIFIED price |
+| SR1b | Capsule slip ring alt | SenRing | SNM012A-12 | 0 (alt) | OD 12.5 mm, L 25 mm, 12 x 2 A [S datasheet] | about 32 GBP on one reseller; treat unverified | 2026-12-08 | https://bluerobotics.com/wp-content/uploads/2024/09/SLIP-RING-SNM012A-08-DATASHEET.pdf | UNVERIFIED price |
+| TB1 | GT2 timing belt 6 mm | McMaster-Carr | GT2 6 mm family | 2 | Cut length to pan/tilt center distance [T] | not captured | 2026-12-08 | https://www.mcmaster.com/products/timing-belts/ | UNVERIFIED PN/price |
+| TP1 | GT2 pulley 16T / 80T | McMaster-Carr | GT2 pulley family | 4 | 16T motor + 80T load per axis [T] | not captured | 2026-12-08 | https://www.mcmaster.com/products/timing-belt-pulleys/ | UNVERIFIED PN/price |
+| DR1 | Microstep driver | Moons' | SR2/SR4 class (or TMC2209 lab stand-in) | 2 | Match motor current; stall detect with encoder [T/S] | price unverified | 2026-12-08 | https://www.moonsindustries.com/ | UNVERIFIED PN/price |
+
+Yoke plates, pan column, and tilt shafts are cut from catalog Al plate / precision shaft stock (McMaster) but final machining is custom.
+
+---
+
 ## Custom parts still unavoidable
 
 | Custom | Why COTS fails |
@@ -57,8 +76,9 @@ Grainger: product pages returned errors from this environment. No Grainger SKU w
 | Escape wheel + pallet fork | 15-tooth club tooth geometry and jewel slots are horological customs. |
 | Dove carrier / index ring | Must match the chosen bore and indexer notches. |
 | Chassis bulkheads / yoke interface | Depend on D-N1 bore decision and hanging hardware. |
+| Moving-head yoke weldment / machine plate | Arm spacing and tilt-CM geometry are fixture-specific; plate stock is COTS. |
 | Remontoire ribbon cartridge | Sized to D-12 torque; Nivaflex strip is purchased, the cartridge is custom. |
-| Controller PCB | DMX + laser diode drivers + interlocks are application-specific. |
+| Controller PCB | DMX + laser diode drivers + pan/tilt + interlocks are application-specific. |
 
 ---
 

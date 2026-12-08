@@ -1,0 +1,200 @@
+{
+  "kind": "moving_head_yoke",
+  "tag": "modeled_predicted_not_measured",
+  "head_mm": {
+    "od": 38.1,
+    "len": 110.0
+  },
+  "envelope_mm": {
+    "w": 160.0,
+    "d": 160.0,
+    "h": 202.0
+  },
+  "motors": {
+    "pan": "Moons AM14HS50A0-class NEMA14 [S]",
+    "tilt": "Moons AM11HS5008-class NEMA11 [S]"
+  },
+  "slip_ring": "SenRing SNM012 / Orbex 312M2 class OD12.5 x 25 [S]",
+  "ranges_deg": {
+    "pan": 540,
+    "tilt": 270
+  },
+  "parts": [
+    {
+      "name": "mover_base",
+      "kind": "study",
+      "color": [
+        0.22,
+        0.24,
+        0.28
+      ],
+      "note": "Al base plate 160.0x160.0x12.0 mm [T]",
+      "stl": "models/generated/parts/mover_base.stl"
+    },
+    {
+      "name": "pan_tube",
+      "kind": "study",
+      "color": [
+        0.35,
+        0.38,
+        0.42
+      ],
+      "note": "Pan column tube seating slip ring [T]",
+      "stl": "models/generated/parts/pan_tube.stl"
+    },
+    {
+      "name": "slip_ring",
+      "kind": "catalog",
+      "color": [
+        0.75,
+        0.55,
+        0.15
+      ],
+      "note": "Capsule slip ring OD12.5 x 25 mm (SenRing SNM012 / Orbex 312M2 class) [S]",
+      "stl": "models/generated/parts/slip_ring.stl"
+    },
+    {
+      "name": "pan_motor_NEMA14",
+      "kind": "catalog",
+      "color": [
+        0.15,
+        0.45,
+        0.75
+      ],
+      "note": "Moons AM14HS50A0-class NEMA14 stepper [S]",
+      "stl": "models/generated/parts/pan_motor_NEMA14.stl"
+    },
+    {
+      "name": "pan_pulley_motor",
+      "kind": "catalog",
+      "color": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "note": "GT2 16T pulley stand-in on pan motor [T]",
+      "stl": "models/generated/parts/pan_pulley_motor.stl"
+    },
+    {
+      "name": "pan_pulley_column",
+      "kind": "catalog",
+      "color": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "note": "GT2 80T pulley stand-in on pan column [T]",
+      "stl": "models/generated/parts/pan_pulley_column.stl"
+    },
+    {
+      "name": "yoke_arm_pos",
+      "kind": "study",
+      "color": [
+        0.3,
+        0.32,
+        0.36
+      ],
+      "note": "Yoke arm [T]",
+      "stl": "models/generated/parts/yoke_arm_pos.stl"
+    },
+    {
+      "name": "yoke_arm_neg",
+      "kind": "study",
+      "color": [
+        0.3,
+        0.32,
+        0.36
+      ],
+      "note": "Yoke arm [T]",
+      "stl": "models/generated/parts/yoke_arm_neg.stl"
+    },
+    {
+      "name": "yoke_bridge",
+      "kind": "study",
+      "color": [
+        0.3,
+        0.32,
+        0.36
+      ],
+      "note": "Yoke bridge [T]",
+      "stl": "models/generated/parts/yoke_bridge.stl"
+    },
+    {
+      "name": "tilt_shaft",
+      "kind": "catalog",
+      "color": [
+        0.7,
+        0.7,
+        0.72
+      ],
+      "note": "Tilt shaft OD8.0 through head CM [T/S stock]",
+      "stl": "models/generated/parts/tilt_shaft.stl"
+    },
+    {
+      "name": "tilt_motor_NEMA11",
+      "kind": "catalog",
+      "color": [
+        0.15,
+        0.55,
+        0.35
+      ],
+      "note": "Moons AM11HS5008-class NEMA11 stepper [S]",
+      "stl": "models/generated/parts/tilt_motor_NEMA11.stl"
+    },
+    {
+      "name": "tilt_pulley_motor",
+      "kind": "catalog",
+      "color": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "note": "GT2 16T on tilt motor [T]",
+      "stl": "models/generated/parts/tilt_pulley_motor.stl"
+    },
+    {
+      "name": "tilt_pulley_shaft",
+      "kind": "catalog",
+      "color": [
+        0.55,
+        0.55,
+        0.58
+      ],
+      "note": "GT2 80T on tilt shaft [T]",
+      "stl": "models/generated/parts/tilt_pulley_shaft.stl"
+    },
+    {
+      "name": "head_envelope",
+      "kind": "study",
+      "color": [
+        0.25,
+        0.28,
+        0.34
+      ],
+      "note": "Compact laser head envelope OD38.1 x 110 [T pass 3]; internals in compact_laser_fixture",
+      "stl": "models/generated/parts/head_envelope.stl"
+    },
+    {
+      "name": "head_bore_hint",
+      "kind": "study",
+      "color": [
+        0.4,
+        0.75,
+        0.9
+      ],
+      "note": "Clear bore hint 6 mm on axis [T]",
+      "stl": "models/generated/parts/head_bore_hint.stl"
+    },
+    {
+      "name": "clamp_pad",
+      "kind": "placeholder",
+      "color": [
+        0.18,
+        0.18,
+        0.2
+      ],
+      "note": "Truss clamp pad placeholder [placeholder]",
+      "stl": "models/generated/parts/clamp_pad.stl"
+    }
+  ]
+}

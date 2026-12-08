@@ -1,0 +1,11 @@
+{
+  "method": "AABB + sampled distance (mover parts only)",
+  "part_count": 16,
+  "clashes": [],
+  "allowed_mates": [],
+  "near_misses_0.15_to_0.5mm": [],
+  "notes": [
+    "Modeled check only.",
+    "Head internals are excluded; head_envelope is a solid stand-in."
+  ]
+}

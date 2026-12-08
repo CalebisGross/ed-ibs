@@ -10,6 +10,8 @@ Simulation and design study only. No real laser, DMX, or actuator control code. 
 | --- | --- |
 | [FIRST-PRINCIPLES.md](./FIRST-PRINCIPLES.md) | Functions, physics minimums, laser vs COB changes |
 | [PACKAGING.md](./PACKAGING.md) | Volume budget, layouts, touring checklist |
+| [WHY-FIXED.md](./WHY-FIXED.md) | Why touring lasers stay fixed-mount; moving-head design approaches |
+| [PAN-TILT.md](./PAN-TILT.md) | Yoke, motors, slip ring, accel budget, DMX channels |
 | [TOOLS.md](./TOOLS.md) | Tools actually installed and run in the VM |
 | [DECISIONS-NEEDED.md](./DECISIONS-NEEDED.md) | Conflicts with locked targets, options for Caleb |
 | [BOM.md](./BOM.md) / [BOM.csv](./BOM.csv) | Off-the-shelf parts with vendor, PN, URL, price status |
@@ -19,21 +21,25 @@ Simulation and design study only. No real laser, DMX, or actuator control code. 
 
 Under `explore/laser-compact/`:
 
-- `models/compact_laser_fixture.py` (CadQuery) and `.scad` (OpenSCAD)
+- `models/compact_laser_fixture.py` (CadQuery head)
+- `models/moving_head_yoke.py` (CadQuery pan/tilt yoke)
 - `models/generated/*.step`, `*.stl`
+- `scripts/mover_oscillator_disturbance.py` (predicted accel budget)
 - `renders/*.png`
-- `tools/` working examples (optics, FEA, dynamics, laser-safety math, thermal, CAD)
+- `tools/` working examples
 
-## Headline size result (pass 3, scaled)
+## Headline size result (pass 3 head + mover)
 
 Current working tube OD 120 mm x L 280 mm: **3.17 L** exterior [C].
 
-Pass 3 study chassis OD 38.10 mm x L 110 mm, clear bore 6 mm, hollow Dove carrier: **0.125 L** exterior [C].
+Pass 3 study head OD 38.10 mm x L 110 mm, clear bore 6 mm, hollow Dove carrier: **0.125 L** exterior [C]. Ratio about **25:1**. Oscillator curb band ≈ 7.52 to 9.95 Hz (f0 ≈ 8.12 Hz) [C].
 
-Ratio about **25:1**. Oscillator curb band ≈ 7.52 to 9.95 Hz (f0 ≈ 8.12 Hz) [C].
+Moving-head envelope (predicted): about **160 x 160 x 280 mm** ≈ **7.17 L**, mass about **1.4 kg** [A/T]. Accel budget about **1300 deg/s^2** for 0.5 deg oscillator bias [C]. See PAN-TILT.md and D-N14.
 
-Pass 2's 0.083 L / Ø31.75 claim was wrong packaging: CPS lasers sat outside the chassis. Pass 3 puts them inside ID and drops the on-axis shaft so the beam can pass through the Dove.
+Caleb approved scaling for this laser variant (Dec 7, 2026). LDI follow-up: explore motorized pan/tilt (this pass). Main locked targets stay untouched.
 
-Caleb approved scaling for this laser variant (Dec 7, 2026). Main locked targets stay untouched.
+## Renders
 
-Renders: `explore/laser-compact/renders/01_half_section_cutaway.png`, `02_exploded.png`, `03_side_section_beam.png`, `04_scale_compare.png`.
+Head: `01_half_section_cutaway.png`, `02_exploded.png`, `03_side_section_beam.png`, `04_scale_compare.png`.
+
+Mover: `05_mover_hero.png`, `06_mover_drive_cutaway.png`, `07_mover_scale_compare.png`.

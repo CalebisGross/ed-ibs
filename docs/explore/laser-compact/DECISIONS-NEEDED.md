@@ -20,9 +20,9 @@ Format: conflict, why it bites a laser-compact layout, options (no silent pick).
 ## D-N2. Frequency band 4 to 20 Hz (D-01)
 
 - **Conflict:** Main's reference law still cannot span 4 to 20 Hz at the large I [S SA/VR]. The scaled study picks a new I and leaf set.
-- **Study landing [C sizing_math]:** f0 ≈ 10.34 Hz; curb ≈ 9.57 to 12.66 Hz. Inside 4 to 20 Hz, but not down to 4 Hz.
+- **Study landing [C sizing_math pass 3]:** f0 ≈ 8.12 Hz; curb ≈ 7.52 to 9.95 Hz. Inside 4 to 20 Hz, but not down to 4 Hz.
 - **Options:**
-  1. Accept a compact SKU band near 10 to 13 Hz.
+  1. Accept a compact SKU band near 8 to 10 Hz.
   2. Soften leaves / raise I further to reach lower frequencies.
   3. Keep 4 to 20 Hz aspirational and say the compact SKU only covers part of it.
 
@@ -116,6 +116,24 @@ Format: conflict, why it bites a laser-compact layout, options (no silent pick).
   2. Replace escapement with a commercial watch movement as time base only (big product change).
   3. Replace mechanical time base with a crystal + servo (loses the horological thesis).
 
+## D-N14. Motorized pan/tilt moving head (Caleb LDI request)
+
+- **Conflict:** Pan/tilt continuously reorients gravity on the flexure oscillator and couples angular acceleration into the 1-DOF time base. Locked D-37 (any orientation + 0.25 mm radial shift) is already OPEN on main [S]. `EscapementSolver` does not model base motion [S]. Predicted α_max ≈ 1300 deg/s^2 for a 0.5 deg bias budget at study I/K [C `mover_oscillator_disturbance.py`]. Faster entertainment mover profiles exceed that budget. FDA/CDRH variance geometry also gets harder with a moving optical axis [S WHY-FIXED.md].
+- **Study action:** Document the mover (WHY-FIXED.md, PAN-TILT.md, CAD yoke) with an accel-limited profile. Do **not** retune EscapementSolver constants.
+- **Options:**
+  1. Keep moving head; enforce α_max / S-curve / blackout-on-move; keep D-37 as a FEA gate.
+  2. Keep moving head; relax D-37 for this SKU.
+  3. Ship fixed-mount compact laser only; drop pan/tilt.
+  4. Moving head without the escapement time base (different product).
+
+## D-N15. DMX map with pan/tilt channels
+
+- **Conflict:** App still has four virtual faders [S]. Mover needs pan/tilt/fine/speed/zone channels (PAN-TILT.md §8). Extends D-N8.
+- **Options:**
+  1. Docs-only personality (this explore).
+  2. Add virtual faders in sim later (separate change).
+  3. Separate mover personality vs laser-fixed personality.
+
 ---
 
 ## Top decisions still open
@@ -126,3 +144,5 @@ Format: conflict, why it bites a laser-compact layout, options (no silent pick).
 4. Keep D-07 indexer architecture when inertia shrinks.
 5. Remote PSU brick vs integral power (electronics already modeled as an outside placeholder).
 6. Resolve leaf free-span vs radial gap (sizing L0=12 mm vs clipped CAD span).
+7. Moving head vs fixed mount for the escapement laser SKU (D-N14).
+8. Whether D-37 stays binding under continuous pan/tilt reorientation.
