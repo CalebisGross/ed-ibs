@@ -1,0 +1,177 @@
+===== gaussian =====
+lambda=635.0 nm [S], w0=0.50 mm [A], zR=1236.85 mm [C]
+z= 0.00 m -> w=  0.500 mm, R=inf m [C]
+z= 0.05 m -> w=  0.500 mm, R=30.6458 m [C]
+z= 0.50 m -> w=  0.539 mm, R=3.55958 m [C]
+z= 5.00 m -> w=  2.082 mm, R=5.30596 m [C]
+z=12.00 m -> w=  4.877 mm, R=12.1275 m [C]
+after f=100 mm lens + 1 m: w=4.507 mm [C]
+
+===== rayoptics =====
+rayoptics 0.9.10
+rayoptics.environment import OK
+
+===== optiland =====
+optiland ?
+optiland.optic import OK
+
+===== prysm =====
+/home/ubuntu/.local/share/ed-ibs/laser-compact-venv/lib/python3.12/site-packages/prysm/__init__.py:2: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import get_distribution
+prysm 0.21.1
+prysm geometry/polynomials import OK
+
+===== mpe =====
+MPE teaching value at t=10 s: 1.012e-04 W/cm^2 [A formula]
+P=0.0045 W, phi=0.001 rad -> NOHD=   75.24 m [C from teaching formula]
+P=0.0045 W, phi=0.010 rad -> NOHD=    7.52 m [C from teaching formula]
+P=0.0045 W, phi=0.042 rad -> NOHD=    1.79 m [C from teaching formula]
+P=0.1000 W, phi=0.001 rad -> NOHD=  354.67 m [C from teaching formula]
+P=0.1000 W, phi=0.010 rad -> NOHD=   35.47 m [C from teaching formula]
+P=0.1000 W, phi=0.042 rad -> NOHD=    8.44 m [C from teaching formula]
+P=1.0000 W, phi=0.001 rad -> NOHD= 1121.55 m [C from teaching formula]
+P=1.0000 W, phi=0.010 rad -> NOHD=  112.16 m [C from teaching formula]
+P=1.0000 W, phi=0.042 rad -> NOHD=   26.70 m [C from teaching formula]
+P=5.0000 W, phi=0.001 rad -> NOHD= 2507.86 m [C from teaching formula]
+P=5.0000 W, phi=0.010 rad -> NOHD=  250.79 m [C from teaching formula]
+P=5.0000 W, phi=0.042 rad -> NOHD=   59.71 m [C from teaching formula]
+No product class assigned. Calculation only.
+
+===== thermal =====
+CPS-class 0.5 W: dT=25.0 K [C] with h=10.0 W/m^2K [A], A=0.002 m^2 [A]
+1 W diode: dT=25.0 K [C] with h=10.0 W/m^2K [A], A=0.004 m^2 [A]
+150 W COB-like: dT=240.0 K [C] with h=25.0 W/m^2K [A], A=0.02 m^2 [A]
+
+===== skfem =====
+skfem import OK
+assembled A shape (21, 21) b sum 1.0 [modeled]
+
+===== dynamics =====
+analytic f=8.001352 Hz [C]
+rk4 f≈4.000000 Hz [simulated toy]
+Repo solver: sim/src/physics/EscapementSolver.ts (unchanged by this explore branch)
+mujoco 4.1.0 import OK
+pychrono 1.1.0 import OK
+
+===== gmsh =====
+Info    : Running '/home/ubuntu/.local/share/ed-ibs/laser-compact-venv/bin/gmsh -2 /agent/repos/ed-ibs/explore/laser-compact/tools/fea/gmsh_leaf.geo -o /agent/repos/ed-ibs/explore/laser-compact/tools/fea/gmsh_leaf.msh' [Gmsh 4.15.2, 1 node, max. 1 thread]
+Info    : Started on Tue Dec  8 03:39:38 2026
+Info    : Reading '/agent/repos/ed-ibs/explore/laser-compact/tools/fea/gmsh_leaf.geo'...
+Info    : Done reading '/agent/repos/ed-ibs/explore/laser-compact/tools/fea/gmsh_leaf.geo'
+Info    : Meshing 1D...
+Info    : [  0%] Meshing curve 1 (Line)
+Info    : [ 30%] Meshing curve 2 (Line)
+Info    : [ 60%] Meshing curve 3 (Line)
+Info    : [ 80%] Meshing curve 4 (Line)
+Info    : Done meshing 1D (Wall 0.000333352s, CPU 0.000153s)
+Info    : Meshing 2D...
+Info    : Meshing surface 1 (Plane, Frontal-Delaunay)
+Info    : Done meshing 2D (Wall 0.00275622s, CPU 0.002463s)
+Info    : 184 nodes 370 elements
+Info    : Writing '/agent/repos/ed-ibs/explore/laser-compact/tools/fea/gmsh_leaf.msh'...
+Info    : Done writing '/agent/repos/ed-ibs/explore/laser-compact/tools/fea/gmsh_leaf.msh'
+Info    : Stopped on Tue Dec  8 03:39:38 2026 (From start: Wall 0.0132298s, CPU 0.320247s)
+
+===== build123d =====
+wrote /agent/repos/ed-ibs/explore/laser-compact/tools/cad/build123d_box.stl
+
+===== ccx =====
+
+************************************************************
+
+CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sat Jul 29 10:52:01 CEST 2023
+
+  The numbers below are estimated upper bounds
+
+  number of:
+
+   nodes:            8
+   elements:            1
+   one-dimensional elements:            0
+   two-dimensional elements:            0
+   integration points per element:            8
+   degrees of freedom per node:            3
+   layers per element:            1
+
+   distributed facial loads:            0
+   distributed volumetric loads:            0
+   concentrated loads:            1
+   single point constraints:            6
+   multiple point constraints:            1
+   terms in all multiple point constraints:            1
+   tie constraints:            0
+   dependent nodes tied by cyclic constraints:            0
+   dependent nodes in pre-tension constraints:            0
+
+   sets:            1
+   terms in all sets:            2
+
+   materials:            1
+   constants per material and temperature:            2
+   temperature points per material:            1
+   plastic data points per material:            0
+
+   orientations:            0
+   amplitudes:            2
+   data points in all amplitudes:            2
+   print requests:            0
+   transformations:            0
+   property cards:            0
+
+
+ STEP            1
+
+ Static analysis was selected
+
+ Decascading the MPC's
+
+ Determining the structure of the matrix:
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 18
+ number of nonzero lower triangular matrix elements
+ 153
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+
+ Factoring the system of equations using the symmetric spooles solver
+ Using up to 1 cpu(s) for spooles.
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+
+ Job finished
+
+________________________________________
+
+Total CalculiX Time: 0.012016
+________________________________________
+
+total 44
+drwxr-xr-x 2 ubuntu ubuntu 4096 Dec  8 03:39 .
+drwxr-xr-x 8 ubuntu ubuntu 4096 Dec  8 03:39 ..
+-rw-r--r-- 1 ubuntu ubuntu  691 Dec  8 03:39 flexure_skfem.py
+-rw-r--r-- 1 ubuntu ubuntu  314 Dec  8 03:39 gmsh_leaf.geo
+-rw-r--r-- 1 ubuntu ubuntu 9955 Dec  8 03:39 gmsh_leaf.msh
+-rw-r--r-- 1 ubuntu ubuntu    0 Dec  8 03:39 one_hex.12d
+-rw-r--r-- 1 ubuntu ubuntu  274 Dec  8 03:39 one_hex.cvg
+-rw-r--r-- 1 ubuntu ubuntu    0 Dec  8 03:39 one_hex.dat
+-rw-r--r-- 1 ubuntu ubuntu 3684 Dec  8 03:39 one_hex.frd
+-rw-r--r-- 1 ubuntu ubuntu  314 Dec  8 03:39 one_hex.inp
+-rw-r--r-- 1 ubuntu ubuntu  170 Dec  8 03:39 one_hex.sta
+-rw-r--r-- 1 ubuntu ubuntu    0 Dec  8 03:39 spooles.out
+analytic f=8.001352 Hz [C]
+rk4 f≈8.000000 Hz [simulated toy]
+Repo solver: sim/src/physics/EscapementSolver.ts (unchanged by this explore branch)
+mujoco 4.1.0 import OK
+pychrono 1.1.0 import OK
+mujoco step OK qpos 0.2 qvel 0.0

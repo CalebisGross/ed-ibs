@@ -1,0 +1,19 @@
+ref,description,vendor,part_number,qty,key_specs,list_price_usd,price_status,checked_date,url,notes
+L1,Collimated laser diode module red,Thorlabs,CPS635,1,"635 nm typ, 4.5 mW typ, Class 3R on page, beam 4.5x1.0 mm at 50.8 mm, housing 11.0x40.0 mm",112.82,VERIFIED,2026-12-08,https://www.thorlabs.com/item/CPS635,stand-in not spec wavelength
+L2,Collimated laser diode module green,Thorlabs,CPS520,1,"520 nm typ, 4.5 mW typ, Class 3R, beam 4.6x1.7 mm at 50.8 mm, housing 11.0x40 mm",240.23,VERIFIED,2026-12-08,https://www.thorlabs.com/item/CPS520,stand-in not spec wavelength
+L3,Collimated laser diode module blue,Thorlabs,CPS450,1,"450 nm typ, 4.5 mW typ, Class 3R, beam 3.2x1.0 mm at 50.8 mm, housing 11.0x40 mm",275.81,VERIFIED,2026-12-08,https://www.thorlabs.com/item/CPS450,stand-in not spec wavelength
+M1,Mini kinematic mount for 11 mm cylinder,Thorlabs,MK11F/M,3,"20.0x13.3 mm footprint, M3 taps, +/-4 deg",112.16,VERIFIED,2026-12-08,https://www.thorlabs.com/compact-laser-modules-with-phono-jack?pn=CPS635,price each
+A1,11 mm to SM1 adapter optional,Thorlabs,AD11F,3,SM1-threaded adapter for 11 mm housings,36.22,VERIFIED,2026-12-08,https://www.thorlabs.com/compact-laser-modules-with-phono-jack?pn=CPS635,optional
+P1,Dove prism 5 mm VIS coated,Edmund Optics,49-424,1,"N-BK7, A 5.00 mm, B 20.64 mm, VIS 0 deg AR 425-675 nm",164.00,VERIFIED,2026-12-08,https://www.edmundoptics.com/p/5mm-vis-0deg-coated-dove-prism/9855/,qty 1-5 price
+P1b,Dove prism 5 mm uncoated alternate,Edmund Optics,32-998,0,"N-BK7, A 5.00 mm, B 20.64 mm, uncoated",148.00,VERIFIED,2026-12-08,https://www.edmundoptics.com/p/5mm-uncoated-dove-prism/2763/,alternate not in primary qty
+B1,Thin section ball bearing open steel,McMaster-Carr,6656K68,2,"trade 6700, 10x15x3 mm, ABEC 1",,UNVERIFIED_PRICE,2026-12-08,https://www.mcmaster.com/6656K68/,dims from public listing; login wall blocked price
+B1s,Thin section ball bearing 440C SS alternate,McMaster-Carr,6656K69,0,"trade 6700, 10x15x3 mm stainless row",,UNVERIFIED,2026-12-08,https://www.mcmaster.com/6656K69/,page gated
+T1,6061-T6 round tube optical insert stock,McMaster-Carr,9056K89,1,"1.000 in OD, 0.930 in ID, 0.035 in wall, cold drawn ASTM B210",,UNVERIFIED_PRICE,2026-12-08,https://www.mcmaster.com/products/tubing/fabrication~cold-drawn/,dims from listing table
+S1,Hardened precision shaft 10 mm,McMaster-Carr,6112K101,1,"10 mm dia x 200 mm, Rockwell C59, tol -0.009 to 0 mm",,UNVERIFIED_PRICE,2026-12-08,https://www.mcmaster.com/products/shafts/hardness~rockwell-c59/,cut to length
+F1,Titanium shim stock prototype leaves,McMaster-Carr,5747T35,1,"0.01 in x 6 in x 50 in roll; listing Grade 2 ASTM B265",,UNVERIFIED_PRICE,2026-12-08,https://www.mcmaster.com/5747T35/,not Grade 5
+H1,Socket head cap screw M3x8 316 SS,McMaster-Carr,92290A113,24,M3x0.5x8 mm 316 SS socket head,,UNVERIFIED_PRICE,2026-12-08,https://www.mcmaster.com/92290A113/,part number from secondary McMaster map; confirm before buy
+CUSTOM_CAGE,Crossed-flexure balance cage,custom,n/a,1,fixture-specific flexure geometry,n/a,CUSTOM,2026-12-08,,COTS blanks only; machining custom
+CUSTOM_ESCAPEMENT,Escape wheel and pallet fork,custom,n/a,1,15-tooth club tooth + jewel slots,n/a,CUSTOM,2026-12-08,,horological custom
+CUSTOM_CARRIER,Dove carrier and index ring,custom,n/a,1,matches bore and indexer,n/a,CUSTOM,2026-12-08,,
+CUSTOM_CHASSIS,Chassis bulkheads and hang points,custom,n/a,1,depends on bore decision,n/a,CUSTOM,2026-12-08,,
+CUSTOM_PCB,Controller PCB,custom,n/a,1,DMX + diode drivers + interlocks,n/a,CUSTOM,2026-12-08,,no real laser control code in repo
