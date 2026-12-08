@@ -287,20 +287,20 @@ MPE and NOHD math for a chosen aperture and power live under `explore/laser-comp
 
 ## 10. Physics minimum size sketch (scaled study numbers)
 
-Caleb Dec 7, 2026 approved scaling this laser variant. Numbers below are pass 2, not main.
+Caleb Dec 7, 2026 approved scaling this laser variant. Numbers below are pass 3, not main.
 
 | Block | Minimum scale driver | Study envelope [T/C] |
 | --- | --- | --- |
-| Laser modules x3 | Catalog OD 11 x 40 mm each [S] | Rear bay; modeled L clipped to 36 mm [T] |
-| Dove + carrier | Prism 5 x 5 x 20.64 mm [S]; bearings 6 x 13 x 3.5 [S typical] | Carrier OD 12 x 26 mm [T] |
-| Balance / flexure | I about 1.85e-6; leaves 0.127 x 1.2 x 12; f0 about 10.34 Hz [C] | OD 30 / ID 17 x 4 mm [T] |
-| Escapement | Scaled wheel OD 6 mm [T] | Side pack inside OD 32 tube |
-| Exit optic / window | Placeholder | OD 14 x 12 + window 2 mm |
-| Electronics | Placeholder | May sit outside tube |
+| Laser modules x3 | Catalog OD 11 x 40 mm each [S] | Inside chassis ID; rmax ≈ 13.0 mm [C] |
+| Dove + hollow carrier | Prism 5 x 5 x 20.64 mm [S]; OD bearings on carrier [T] | Carrier OD 14 / ID 6.2 x 28 mm; no on-axis shaft |
+| Balance / flexure | I about 2.99e-6; leaves 0.127 x 1.2 x 12; f0 about 8.12 Hz [C] | OD 34 / ID 20 x 4 mm [T] |
+| Escapement | Scaled wheel OD 6 mm [T] | Side pack inside OD 38 tube |
+| Exit optic / window | Placeholder | On-axis stack to window |
+| Electronics | Placeholder | Remote brick; outside head volume |
 
-Chassis: OD 31.75 mm x L 105 mm -> V = 8.31e4 mm^3 [C].
+Chassis: OD 38.10 mm x L 110 mm -> V = 1.254e5 mm^3 ≈ 0.125 L [C].
 
-Current tube OD 120 x L 280 -> V = 3.17e6 mm^3 [C]. Ratio about 38:1 [C]. See PACKAGING.md and `scripts/sizing_math.py`.
+Current tube OD 120 x L 280 -> V = 3.17e6 mm^3 [C]. Ratio about 25:1 [C]. See PACKAGING.md and `scripts/sizing_math.py`.
 
 ---
 
@@ -311,6 +311,6 @@ Current tube OD 120 x L 280 -> V = 3.17e6 mm^3 [C]. Ratio about 38:1 [C]. See PA
 - Whether a 56 mm identity shell still wraps the small bore
 - Facet hardware for a pencil beam (mirrors vs Risley vs nothing beyond Dove)
 - Remote vs integral PSU
-- Exact McMaster PN for the 686 bearings and 6 mm shaft (login wall)
+- Exact McMaster PN for the carrier OD bearings (login wall; study uses 14x20x4 stand-in)
 
 Each of those is listed for Caleb in DECISIONS-NEEDED.md. No silent pick.

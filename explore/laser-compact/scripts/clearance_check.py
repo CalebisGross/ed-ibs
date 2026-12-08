@@ -111,7 +111,15 @@ def main() -> None:
         elif d < 0.5:
             near.append(entry)
 
-    chassis_or = 31.75 / 2
+    # Read chassis OD from manifest when present
+    chassis_od = 38.10
+    chassis_len = 110.0
+    man = Path(__file__).resolve().parents[1] / "models" / "generated" / "parts_manifest.json"
+    if man.exists():
+        meta = json.loads(man.read_text())
+        chassis_od = float(meta.get("chassis_mm", {}).get("od", chassis_od))
+        chassis_len = float(meta.get("chassis_mm", {}).get("len", chassis_len))
+    chassis_or = chassis_od / 2
     outside = []
     for name, mesh in meshes.items():
         if name in {"chassis", "electronics_placeholder"}:
@@ -135,20 +143,37 @@ def main() -> None:
     for name, mesh in meshes.items():
         zmin = float(mesh.vertices[:, 2].min())
         zmax = float(mesh.vertices[:, 2].max())
-        if zmin < -0.05 or zmax > 105.05:
-            axial.append({"part": name, "z_range_mm": [zmin, zmax], "chassis_L_mm": 105.0})
+        if zmin < -0.05 or zmax > chassis_len + 0.05:
+            axial.append({"part": name, "z_range_mm": [zmin, zmax], "chassis_L_mm": chassis_len})
+
+    # Optical path sanity: prism and window should contain the axis
+    optical = {}
+    for name in ("dove_prism", "window_placeholder", "exit_optic_placeholder", "dove_carrier"):
+        if name not in meshes:
+            continue
+        m = meshes[name]
+        c = m.centroid
+        optical[name] = {
+            "centroid_xy_mm": [float(c[0]), float(c[1])],
+            "z_range_mm": [float(m.bounds[0][2]), float(m.bounds[1][2])],
+            "on_axis": bool(abs(c[0]) < 0.5 and abs(c[1]) < 0.5),
+        }
 
     report = {
         "method": "AABB + sampled point distance + contains()",
         "part_count": len(meshes),
+        "chassis_od_mm": chassis_od,
+        "chassis_len_mm": chassis_len,
         "allowed_mates": contacts,
         "clashes": clashes,
         "near_misses_0.15_to_0.5mm": near,
         "outside_chassis_radius": outside,
         "outside_chassis_length": axial,
+        "optical_axis_parts": optical,
         "notes": [
             "Modeled check only. Distances are sampled approximations, not exact CAD interference.",
             "Negative distance means a sample point of one solid was inside the other.",
+            "Electronics placeholder is allowed outside the head (remote brick).",
             "Caleb approved scaling for this laser variant (Dec 7, 2026).",
         ],
     }

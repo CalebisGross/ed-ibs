@@ -1,6 +1,8 @@
 {
   "method": "AABB + sampled point distance + contains()",
   "part_count": 26,
+  "chassis_od_mm": 38.1,
+  "chassis_len_mm": 110.0,
   "allowed_mates": [
     {
       "a": "chassis",
@@ -21,37 +23,83 @@
   "clashes": [],
   "near_misses_0.15_to_0.5mm": [
     {
-      "a": "front_bulkhead",
-      "b": "window_placeholder",
-      "approx_min_distance_mm": 0.4999994987249226
-    }
-  ],
-  "outside_chassis_radius": [
-    {
-      "part": "flexure_leaves",
-      "rmax_mm": 16.000126007324358,
-      "chassis_or_mm": 15.875,
-      "overhang_mm": 0.12512600732435786,
-      "z_range_mm": [
-        65.4000015258789,
-        66.5999984741211
-      ]
+      "a": "balance_ring",
+      "b": "flexure_anchor_ring",
+      "approx_min_distance_mm": 0.4053989842730499
     },
     {
-      "part": "pallet_placeholder",
-      "rmax_mm": 16.690191730474517,
-      "chassis_or_mm": 15.875,
-      "overhang_mm": 0.8151917304745169,
-      "z_range_mm": [
-        70.25,
-        72.75
-      ]
+      "a": "front_bulkhead",
+      "b": "window_placeholder",
+      "approx_min_distance_mm": 0.4999999722760996
+    },
+    {
+      "a": "laser_CPS450",
+      "b": "optical_barrel",
+      "approx_min_distance_mm": 0.3357460659401342
+    },
+    {
+      "a": "laser_CPS520",
+      "b": "optical_barrel",
+      "approx_min_distance_mm": 0.3610206373903445
+    },
+    {
+      "a": "laser_CPS635",
+      "b": "optical_barrel",
+      "approx_min_distance_mm": 0.3353932623062706
     }
   ],
+  "outside_chassis_radius": [],
   "outside_chassis_length": [],
+  "optical_axis_parts": {
+    "dove_prism": {
+      "centroid_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "z_range_mm": [
+        58.68000030517578,
+        79.31999969482422
+      ],
+      "on_axis": true
+    },
+    "window_placeholder": {
+      "centroid_xy_mm": [
+        -2.559294005418549e-16,
+        -4.087505533833942e-17
+      ],
+      "z_range_mm": [
+        105.0,
+        107.0
+      ],
+      "on_axis": true
+    },
+    "exit_optic_placeholder": {
+      "centroid_xy_mm": [
+        -3.369037461255528e-17,
+        -9.112970182084626e-17
+      ],
+      "z_range_mm": [
+        95.0,
+        105.0
+      ],
+      "on_axis": true
+    },
+    "dove_carrier": {
+      "centroid_xy_mm": [
+        -1.647706049776167e-16,
+        -1.27472332213043e-16
+      ],
+      "z_range_mm": [
+        55.0,
+        83.0
+      ],
+      "on_axis": true
+    }
+  },
   "notes": [
     "Modeled check only. Distances are sampled approximations, not exact CAD interference.",
     "Negative distance means a sample point of one solid was inside the other.",
+    "Electronics placeholder is allowed outside the head (remote brick).",
     "Caleb approved scaling for this laser variant (Dec 7, 2026)."
   ]
 }

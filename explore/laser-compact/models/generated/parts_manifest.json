@@ -1,239 +1,229 @@
 {
   "approval": "Caleb Dec 7, 2026: scale laser-compact variant to realistic sizes",
   "chassis_mm": {
-    "od": 31.75,
-    "id": 29.261,
-    "len": 105.0
+    "od": 38.1,
+    "id": 35.610800000000005,
+    "len": 110.0
   },
   "clear_bore_mm": 6.0,
+  "optical_path": "axis through combiner -> hollow carrier / Dove prism -> exit optic -> window",
   "parts": [
     {
       "name": "chassis",
       "kind": "catalog_stock",
       "color": [
-        0.42,
-        0.45,
-        0.5
+        0.28,
+        0.32,
+        0.38
       ],
-      "note": "1.250 in OD x 0.049 wall tube cut to 100 mm [S/T]",
+      "note": "1.500 in OD x 0.049 wall tube cut to 110 mm [S/T]",
       "stl": "models/generated/parts/chassis.stl"
     },
     {
       "name": "rear_bulkhead",
       "kind": "study",
       "color": [
-        0.32,
-        0.34,
-        0.38
+        0.22,
+        0.24,
+        0.28
       ],
-      "note": "Rear bulkhead [T]",
+      "note": "Rear bulkhead with three laser seats [T]",
       "stl": "models/generated/parts/rear_bulkhead.stl"
     },
     {
       "name": "heat_pad_placeholder",
       "kind": "placeholder",
       "color": [
-        0.9,
-        0.4,
-        0.15
+        0.85,
+        0.35,
+        0.12
       ],
-      "note": "Thermal pad / heat path under lasers [placeholder]",
+      "note": "Thermal pad under laser triad [placeholder]",
       "stl": "models/generated/parts/heat_pad_placeholder.stl"
     },
     {
       "name": "laser_CPS635",
       "kind": "catalog",
       "color": [
-        0.9,
-        0.18,
-        0.18
+        0.82,
+        0.12,
+        0.12
       ],
-      "note": "Thorlabs CPS \u00d811; catalog L=40.0 mm [S], modeled L=36.0 mm clipped for bay [T]",
+      "note": "Thorlabs CPS OD11 x 40.0 mm [S], inside chassis ID [C]",
       "stl": "models/generated/parts/laser_CPS635.stl"
     },
     {
       "name": "adapter_CPS635",
       "kind": "catalog",
       "color": [
-        0.25,
-        0.25,
-        0.28
+        0.18,
+        0.18,
+        0.2
       ],
-      "note": "Compact \u00d811 clamp collar envelope [T] (full MK11F/M kept external)",
+      "note": "Clamp collar on CPS housing [T]",
       "stl": "models/generated/parts/adapter_CPS635.stl"
     },
     {
       "name": "laser_CPS520",
       "kind": "catalog",
       "color": [
-        0.18,
-        0.78,
-        0.28
+        0.12,
+        0.65,
+        0.22
       ],
-      "note": "Thorlabs CPS \u00d811; catalog L=40.0 mm [S], modeled L=36.0 mm clipped for bay [T]",
+      "note": "Thorlabs CPS OD11 x 40.0 mm [S], inside chassis ID [C]",
       "stl": "models/generated/parts/laser_CPS520.stl"
     },
     {
       "name": "adapter_CPS520",
       "kind": "catalog",
       "color": [
-        0.25,
-        0.25,
-        0.28
+        0.18,
+        0.18,
+        0.2
       ],
-      "note": "Compact \u00d811 clamp collar envelope [T] (full MK11F/M kept external)",
+      "note": "Clamp collar on CPS housing [T]",
       "stl": "models/generated/parts/adapter_CPS520.stl"
     },
     {
       "name": "laser_CPS450",
       "kind": "catalog",
       "color": [
-        0.22,
-        0.38,
-        0.95
+        0.15,
+        0.3,
+        0.88
       ],
-      "note": "Thorlabs CPS \u00d811; catalog L=40.0 mm [S], modeled L=36.0 mm clipped for bay [T]",
+      "note": "Thorlabs CPS OD11 x 40.0 mm [S], inside chassis ID [C]",
       "stl": "models/generated/parts/laser_CPS450.stl"
     },
     {
       "name": "adapter_CPS450",
       "kind": "catalog",
       "color": [
-        0.25,
-        0.25,
-        0.28
+        0.18,
+        0.18,
+        0.2
       ],
-      "note": "Compact \u00d811 clamp collar envelope [T] (full MK11F/M kept external)",
+      "note": "Clamp collar on CPS housing [T]",
       "stl": "models/generated/parts/adapter_CPS450.stl"
     },
     {
       "name": "combiner_placeholder",
       "kind": "placeholder",
       "color": [
-        0.65,
-        0.25,
-        0.75
+        0.55,
+        0.18,
+        0.7
       ],
-      "note": "Dichroic / combiner bay [placeholder undefined]",
+      "note": "Dichroic combiner bay: merges 3 beams onto axis [placeholder]",
       "stl": "models/generated/parts/combiner_placeholder.stl"
     },
     {
       "name": "optical_barrel",
       "kind": "study",
       "color": [
-        0.72,
-        0.74,
-        0.78
+        0.55,
+        0.58,
+        0.62
       ],
-      "note": "Optical barrel OD14.0/ID11.0 clear path 6.0 mm [T]",
+      "note": "Stationary optical barrel seating carrier bearings [T]",
       "stl": "models/generated/parts/optical_barrel.stl"
     },
     {
-      "name": "shaft",
-      "kind": "catalog",
+      "name": "dove_carrier",
+      "kind": "study",
       "color": [
+        0.3,
         0.55,
-        0.55,
-        0.6
+        0.42
       ],
-      "note": "6 mm precision shaft cut to 40 mm [T catalog trade]",
-      "stl": "models/generated/parts/shaft.stl"
+      "note": "Hollow Dove carrier; clear ID for beam [T]",
+      "stl": "models/generated/parts/dove_carrier.stl"
     },
     {
       "name": "bearing_1",
       "kind": "catalog",
       "color": [
-        0.95,
-        0.8,
-        0.2
+        0.9,
+        0.72,
+        0.12
       ],
-      "note": "Bearing trade 686 6x13x3.5 mm [S typical]",
+      "note": "Thin bearing 14.0x20.0x4.0 on carrier journal [T]",
       "stl": "models/generated/parts/bearing_1.stl"
     },
     {
       "name": "bearing_2",
       "kind": "catalog",
       "color": [
-        0.95,
-        0.8,
-        0.2
+        0.9,
+        0.72,
+        0.12
       ],
-      "note": "Bearing trade 686 6x13x3.5 mm [S typical]",
+      "note": "Thin bearing 14.0x20.0x4.0 on carrier journal [T]",
       "stl": "models/generated/parts/bearing_2.stl"
-    },
-    {
-      "name": "dove_carrier",
-      "kind": "study",
-      "color": [
-        0.4,
-        0.58,
-        0.48
-      ],
-      "note": "Custom Dove carrier [T]",
-      "stl": "models/generated/parts/dove_carrier.stl"
     },
     {
       "name": "dove_prism",
       "kind": "catalog",
       "color": [
-        0.7,
-        0.9,
-        1.0
+        0.55,
+        0.85,
+        0.95
       ],
-      "note": "Edmund #49-424 5x5x20.64 mm [S]",
+      "note": "Edmund #49-424 5x5x20.64 mm on axis [S]",
       "stl": "models/generated/parts/dove_prism.stl"
     },
     {
       "name": "balance_ring",
       "kind": "study",
       "color": [
-        0.5,
-        0.62,
-        0.82
+        0.35,
+        0.55,
+        0.85
       ],
-      "note": "Scaled balance OD30/ID17 x 4 [T]; f0~10.3 Hz [C sizing_math]",
+      "note": "Balance ring around barrel [T]",
       "stl": "models/generated/parts/balance_ring.stl"
     },
     {
       "name": "flexure_leaves",
       "kind": "study",
       "color": [
-        0.75,
-        0.75,
+        0.7,
+        0.72,
         0.78
       ],
-      "note": "0.005 in Ti shim leaves b=1.2; modeled span 1.00 mm inside gap (sizing L0=12 mm) [S/T/C]",
+      "note": "0.005 in Ti shim leaves; modeled span 1.00 mm [S/T/C]",
       "stl": "models/generated/parts/flexure_leaves.stl"
     },
     {
       "name": "flexure_anchor_ring",
       "kind": "study",
       "color": [
-        0.45,
-        0.48,
-        0.55
+        0.4,
+        0.42,
+        0.48
       ],
-      "note": "Flexure anchor ring inside chassis [T]",
+      "note": "Flexure anchor ring [T]",
       "stl": "models/generated/parts/flexure_anchor_ring.stl"
     },
     {
       "name": "escape_wheel",
       "kind": "study",
       "color": [
-        0.88,
-        0.72,
-        0.25
+        0.85,
+        0.65,
+        0.15
       ],
-      "note": "Scaled escape wheel OD6 x 0.8 [T]",
+      "note": "Scaled escape wheel [T]",
       "stl": "models/generated/parts/escape_wheel.stl"
     },
     {
       "name": "pallet_placeholder",
       "kind": "placeholder",
       "color": [
-        0.92,
-        0.45,
-        0.45
+        0.85,
+        0.35,
+        0.35
       ],
       "note": "Pallet fork envelope [placeholder]",
       "stl": "models/generated/parts/pallet_placeholder.stl"
@@ -242,53 +232,53 @@
       "name": "indexer_placeholder",
       "kind": "placeholder",
       "color": [
-        0.95,
-        0.55,
-        0.12
+        0.92,
+        0.48,
+        0.08
       ],
-      "note": "Indexer envelope [placeholder; D-07 geometry undefined]",
+      "note": "Indexer envelope on carrier OD [placeholder]",
       "stl": "models/generated/parts/indexer_placeholder.stl"
     },
     {
       "name": "electronics_placeholder",
       "kind": "placeholder",
       "color": [
-        0.15,
-        0.72,
-        0.55
+        0.1,
+        0.62,
+        0.48
       ],
-      "note": "Electronics bay [placeholder]; may sit external on touring unit",
+      "note": "Electronics remote-brick placeholder (outside head volume) [placeholder]",
       "stl": "models/generated/parts/electronics_placeholder.stl"
     },
     {
       "name": "exit_optic_placeholder",
       "kind": "placeholder",
       "color": [
-        0.55,
-        0.82,
-        0.92
+        0.45,
+        0.75,
+        0.88
       ],
-      "note": "Exit optic / diffuser [placeholder]",
+      "note": "Exit optic / diffuser on axis [placeholder]",
       "stl": "models/generated/parts/exit_optic_placeholder.stl"
     },
     {
       "name": "window_placeholder",
       "kind": "placeholder",
       "color": [
-        0.85,
-        0.95,
-        1.0
+        0.75,
+        0.88,
+        0.95
       ],
-      "note": "Front window [placeholder]",
+      "note": "Front window on axis [placeholder]",
       "stl": "models/generated/parts/window_placeholder.stl"
     },
     {
       "name": "front_bulkhead",
       "kind": "study",
       "color": [
-        0.32,
-        0.34,
-        0.38
+        0.22,
+        0.24,
+        0.28
       ],
       "note": "Front bulkhead [T]",
       "stl": "models/generated/parts/front_bulkhead.stl"

@@ -24,13 +24,15 @@ Under `explore/laser-compact/`:
 - `renders/*.png`
 - `tools/` working examples (optics, FEA, dynamics, laser-safety math, thermal, CAD)
 
-## Headline size result (pass 2, scaled)
+## Headline size result (pass 3, scaled)
 
 Current working tube OD 120 mm x L 280 mm: **3.17 L** exterior [C].
 
-Scaled study chassis OD 31.75 mm x L 105 mm, clear bore 6 mm: **0.083 L** exterior [C].
+Pass 3 study chassis OD 38.10 mm x L 110 mm, clear bore 6 mm, hollow Dove carrier: **0.125 L** exterior [C].
 
-Ratio about **38:1**. Oscillator curb band ≈ 9.57 to 12.66 Hz (f0 ≈ 10.34 Hz) [C].
+Ratio about **25:1**. Oscillator curb band ≈ 7.52 to 9.95 Hz (f0 ≈ 8.12 Hz) [C].
+
+Pass 2's 0.083 L / Ø31.75 claim was wrong packaging: CPS lasers sat outside the chassis. Pass 3 puts them inside ID and drops the on-axis shaft so the beam can pass through the Dove.
 
 Caleb approved scaling for this laser variant (Dec 7, 2026). Main locked targets stay untouched.
 

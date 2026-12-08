@@ -1,4 +1,4 @@
-# PACKAGING: no wasted space study (pass 2, scaled)
+# PACKAGING: no wasted space study (pass 3, scaled)
 
 Status: exploration on `explore/laser-compact`. Geometry here is **modeled**, not measured. Touring survival notes are design tests to apply later, not claims.
 
@@ -25,43 +25,46 @@ V_current = pi * (60 mm)^2 * 280 mm = 3.17e6 mm^3 ≈ 3.17 L [C]
 
 ---
 
-## 2. Scaled study envelope (layout A)
+## 2. Scaled study envelope (pass 3)
+
+Pass 2 used OD 31.75 x 105 mm, but the three CPS Ø11 modules sat outside the chassis ID when modeled honestly. Pass 3 enlarges the tube and removes the on-axis shaft so the beam can pass through a hollow Dove carrier.
 
 | Item | Value | Why / math |
 | --- | --- | --- |
-| Chassis | OD 31.75 mm (1.250 in stock), wall 0.049 in, ID 29.26 mm, L 105 mm [S/T] | Fits laser triad + barrel + exit stack |
+| Chassis | OD 38.10 mm (1.500 in stock), wall 0.049 in, ID 35.61 mm, L 110 mm [S/T] | Fits laser triad fully inside ID |
 | Clear optical bore | 6.0 mm [T] | 5 mm Dove [S] + margin; laser etendue does not need 56 mm |
-| Optical barrel | OD 14 / ID 11 x 48 mm [T] | Holds bearings and carrier |
-| Shaft | Ø6 x 40 mm [T catalog trade] | Matches bearing 686 |
-| Bearings | 6 x 13 x 3.5 mm trade 686 [S typical] | Off-the-shelf thin section |
-| Dove | 5 x 5 x 20.64 mm [S Edmund #49-424] | Catalog |
-| Carrier | OD 12 / ID 6.2 x 26 mm [T] | Custom around prism |
-| Balance | OD 30 / ID 17 x 4 mm [T] | Sized for f≈10.3 Hz; see below |
+| Optical barrel | OD 18 / ID 15.2 x 50 mm [T] | Seats OD bearings around hollow carrier |
+| Carrier | OD 14 / ID 6.2 x 28 mm [T] | Hollow; no solid shaft on the optical axis |
+| Bearings | study stand-in 14 x 20 x 4 mm on carrier OD [T] | Keeps bore clear for beam through Dove |
+| Dove | 5 x 5 x 20.64 mm [S Edmund #49-424] | Catalog; on axis inside carrier |
+| Balance | OD 34 / ID 20 x 4 mm [T] | Around larger barrel; see oscillator band |
 | Leaves | t 0.127 mm (0.005 in shim), b 1.2 mm, L0 12 mm, N 4 [S/T] | Soft enough for small I |
 | Escape wheel | OD 6 x 0.8 mm [T scaled] | Z=15 still; module reduced |
-| Lasers | 3x CPS Ø11; catalog L 40 mm, modeled L 36 mm clipped for bay [S/T] | Catalog diameter kept |
-| Mounts | Compact clamp collars in-head; full MK11F/M external [T] | MK11F footprint fights Ø32 tube |
+| Lasers | 3x CPS Ø11 x 40 mm catalog length, rmax ≈ 13.0 mm [S/C] | Inside chassis OR 19.05 mm |
+| Electronics | 24 x 14 x 8 mm remote brick [placeholder] | Excluded from head volume |
 
 ### Oscillator band vs 4 to 20 Hz
 
-From `sizing_math.py` [C]:
+From `sizing_math.py` [C] (pass 3 balance):
 
-- I ≈ 1.85e-6 kg m^2
+- I ≈ 2.99e-6 kg m^2
 - K(L0=12 mm) ≈ 7.78e-3 N m/rad
-- f0 ≈ **10.34 Hz**
-- Curb L 14 to 8 mm → **9.57 to 12.66 Hz**
+- f0 ≈ **8.12 Hz**
+- Curb L 14 to 8 mm → **7.52 to 9.95 Hz**
 - Stress at +/-18 deg, L0: ≈ 190 MPa (under 510 MPa user threshold)
 
-Lands inside the main 4 to 20 Hz target near mid/high band. It does not cover down to 4 Hz. That is recorded, not hidden.
+Lands inside the main 4 to 20 Hz target near mid band. It does not cover down to 4 Hz. That is recorded, not hidden.
 
 ### Headline volume
 
 ```
-V_study = pi * (15.875 mm)^2 * 105 mm = 8.31e4 mm^3 ≈ 0.083 L [C]
-V_current / V_study ≈ 38.1 [C]
+V_study = pi * (19.05 mm)^2 * 110 mm = 1.254e5 mm^3 ≈ 0.125 L [C]
+V_current / V_study ≈ 25.25 [C]
 ```
 
-Pass 1 (pre-scale, Ø40 x 110, 56 mm identity still in mind) was ≈ 0.138 L / 23x. Pass 2 volume **changed**: smaller chassis, clear bore dropped to 6 mm under Caleb's Dec 7 scaling approval.
+Electronics placeholder is outside the head and is not counted in V_study.
+
+Pass history: pass 1 ≈ 0.138 L / 23x; pass 2 claimed 0.083 L / 38x but lasers stuck out of the Ø31.75 chassis; pass 3 corrects packaging to 0.125 L / 25x with lasers inside.
 
 ---
 
@@ -69,12 +72,12 @@ Pass 1 (pre-scale, Ø40 x 110, 56 mm identity still in mind) was ≈ 0.138 L / 2
 
 | Part | Volume basis | Why not smaller |
 | --- | --- | --- |
-| Chassis exterior | 8.31e4 mm^3 [C] | 1.250 in stock + length for stack |
-| Laser housings x3 | catalog Ø11 x ~40 [S] | Diode modules |
+| Chassis exterior | 1.254e5 mm^3 [C] | 1.500 in stock + length for stack; lasers must fit ID |
+| Laser housings x3 | catalog Ø11 x 40 [S] | Diode modules |
 | Dove | 516 mm^3 [S] | Smallest catalog Dove used |
-| Balance ring | annulus OD30/ID17 x 4 [T] | Sets I for ~10 Hz |
-| Bearings x2 | 686 trade [S] | Shaft stiffness |
-| Electronics placeholder | 24 x 14 x 8 mm [placeholder] | May move to remote brick |
+| Balance ring | annulus OD34/ID20 x 4 [T] | Sets I for ~9 Hz |
+| Bearings x2 | 14x20x4 study [T] | Carrier OD support, clear bore |
+| Electronics placeholder | 24 x 14 x 8 mm [placeholder] | Remote brick; not in head volume |
 | Indexer / pallet | placeholders | Geometry undefined |
 
 ---
@@ -90,32 +93,34 @@ Exports:
 - `models/generated/parts_manifest.json`
 - `models/generated/sizing.json`
 - `models/generated/clearance_report.json`
+- `models/generated/volume_summary.txt`
 
-Renders (Blender EEVEE headless, 1800 px):
+Renders (Blender EEVEE headless, AgX/Filmic, 1800 px):
 
-- `renders/01_half_section_cutaway.png`
-- `renders/02_exploded.png`
-- `renders/03_side_section_beam.png`
-- `renders/04_scale_compare.png`
+- `renders/01_half_section_cutaway.png`: mesh-bisect half-section into internals
+- `renders/02_exploded.png`: axial explode with ghost chassis + callouts
+- `renders/03_side_section_beam.png`: section with beam drawn through Dove
+- `renders/04_scale_compare.png`: study vs current ghost tube
 
 ---
 
 ## 5. Clearance / interference results
 
-Method: AABB + sampled proximity (`scripts/clearance_check.py`). Modeled only.
+Method: AABB + sampled proximity (`scripts/clearance_check.py`). Modeled only. Re-run after pass 3 geometry.
 
 | Finding | Detail |
 | --- | --- |
-| Hard clashes | **None** after pass-2 spacing fixes |
-| Near miss | front_bulkhead vs window ≈ 0.50 mm |
-| Outside radius | flexure_leaves overhang ≈ 0.13 mm; pallet_placeholder overhang ≈ 0.82 mm |
-| Outside length | none (chassis L 105 mm) |
+| Hard clashes | **None** |
+| Outside chassis radius | **None** (lasers rmax 13.0 mm < OR 19.05 mm) |
+| Outside chassis length | **None** (L 110 mm) |
+| Optical axis parts | dove_prism, dove_carrier, exit_optic, window all on axis [C] |
 
 Notes:
 
-1. Leaf free span in the CAD is clipped to the radial gap between balance OD and anchor ID. Sizing still uses L0 = 12 mm for frequency. That gap vs length mismatch is a real packaging tension to resolve (longer leaves need a larger chassis or a folded flexure).
-2. Electronics placeholder is intentionally allowed outside the tube as a remote-brick candidate.
-3. Full MK11F/M mounts (20.0 x 13.3 mm) are **not** packed inside the Ø31.75 tube; in-head collars are stand-ins. Using the catalog kinematic mounts needs an external rear plate.
+1. Leaf free span in the CAD is clipped to the radial gap between balance OD and anchor ID. Sizing still uses L0 = 12 mm for frequency.
+2. Electronics placeholder is intentionally outside the tube as a remote-brick candidate.
+3. Full MK11F/M mounts are not packed inside the head; in-head collars are stand-ins.
+4. On-axis shaft was removed in pass 3 so the modeled beam path is combiner → hollow carrier / Dove → exit optic → window.
 
 ---
 
@@ -126,22 +131,23 @@ Notes:
 | Shock | Small mass helps; transit lock still needed |
 | Vibration | Indexer reaction still couples into a light chassis |
 | Heat | CPS-class waste heat is small [C lumped]; pad placeholder present |
-| Dust | Open 686 bearings need labyrinths |
+| Dust | Open OD bearings need labyrinths |
 | Any orientation | 0.25 mm shift target still OPEN for main; harder on a light ring |
-| Manufacturable | Tube, bearings, shim, lasers, Dove are COTS; cage/escapement/carrier remain custom |
+| Manufacturable | Tube, shim, lasers, Dove are COTS; carrier/escapement/cage remain custom |
 
 ---
 
 ## 7. Comparison snapshot
 
-| | Current tube [S] | Scaled study [T/C] |
+| | Current tube [S] | Pass 3 study [T/C] |
 | --- | --- | --- |
-| OD | 120 mm | 31.75 mm |
-| Length | 280 mm | 105 mm |
-| Exterior volume | 3.17 L | 0.083 L |
-| Ratio | 1 | ~1/38 |
+| OD | 120 mm | 38.10 mm |
+| Length | 280 mm | 110 mm |
+| Exterior volume | 3.17 L | 0.125 L |
+| Ratio | 1 | ~1/25 |
 | Clear optical aperture | 56 mm target | 6 mm |
-| Oscillator | 8.00 to 11.46 Hz modeled main band | 9.57 to 12.66 Hz study curb [C] |
+| Oscillator | 8.00 to 11.46 Hz modeled main band | 7.52 to 9.95 Hz study curb [C] |
 | Source | 150 W COB class | 3x CPS 4.5 mW class stand-in |
+| Carrier | shafted (main) | hollow on OD bearings |
 
 Nothing here is hardware-verified.

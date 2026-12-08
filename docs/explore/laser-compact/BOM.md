@@ -2,6 +2,8 @@
 
 Date checked: 2026-12-08. Parts list only. No accounts created, no carts, no purchases.
 
+Pass 3 packaging: chassis is 1.500 in OD tube so the CPS triad fits inside the ID. Carrier is hollow on OD bearings (no on-axis shaft). Older 686 / 6 mm shaft rows below are superseded for this study layout.
+
 Price rules:
 
 - **VERIFIED:** list price and key specs read from the vendor page (or headless browser of that page) on the check date.
@@ -33,10 +35,10 @@ Stand-in note: CPS450/520/635 are catalog modules near the spec's cyan/magenta/g
 
 | Ref | Description | Vendor | Part | Qty | Key specs from listing | List price | Checked | URL | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 | Thin-section ball bearing trade 686 | McMaster-Carr | TBD (search 6 mm bore thin section) | 2 | Trade 686 typical 6 x 13 x 3.5 mm used in CAD [S typical]. Exact McMaster PN not confirmed behind login wall | not captured | 2026-12-08 | https://www.mcmaster.com/products/thin-section-bearings/ | UNVERIFIED PN/price; dims are trade-standard |
-| B1old | Thin-section ball bearing trade 6700 (pass 1) | McMaster-Carr | 6656K68 | 0 | 10 x 15 x 3 mm; superseded in scaled model by 6 mm shaft | not captured | 2026-12-08 | https://www.mcmaster.com/6656K68/ | Kept for traceability |
-| T1 | Chassis tube stock 6061-T6 | McMaster-Carr | family 9056K (1.250 in OD x 0.049 wall) | 1 | 1.250 in OD, 0.049 in wall, ID 1.152 in [S listing family]. Exact cut-length SKU TBD | not captured | 2026-12-08 | https://www.mcmaster.com/products/tubing/fabrication~cold-drawn/ | UNVERIFIED price; OD/wall from listing table |
-| S1 | Hardened precision shaft 6 mm | McMaster-Carr | TBD (6 mm Rockwell C59 family) | 1 | 6 mm dia; cut to 40 mm [T]. 10 mm 6112K101 was pass 1 | not captured | 2026-12-08 | https://www.mcmaster.com/products/shafts/hardness~rockwell-c59/ | UNVERIFIED PN/price |
+| B1 | Carrier OD bearing study 14 x 20 x 4 | McMaster-Carr | TBD | 2 | Pass 3 hollow-carrier journals [T]. Exact McMaster PN not confirmed behind login wall | not captured | 2026-12-08 | https://www.mcmaster.com/products/thin-section-bearings/ | UNVERIFIED PN/price; study stand-in |
+| B1old | Thin-section ball bearing trade 686 / 6700 (pass 1-2) | McMaster-Carr | 6656K68 / TBD | 0 | Superseded: pass 3 drops on-axis shaft | not captured | 2026-12-08 | https://www.mcmaster.com/products/thin-section-bearings/ | Kept for traceability |
+| T1 | Chassis tube stock 6061-T6 | McMaster-Carr | family 9056K (1.500 in OD x 0.049 wall) | 1 | Pass 3: 1.500 in OD, 0.049 in wall, ID 1.402 in [S listing family]. Exact cut-length SKU TBD | not captured | 2026-12-08 | https://www.mcmaster.com/products/tubing/fabrication~cold-drawn/ | UNVERIFIED price; OD/wall from listing table |
+| S1 | On-axis shaft (superseded) | McMaster-Carr | n/a | 0 | Pass 3 uses hollow carrier; beam needs clear bore through Dove | n/a | 2026-12-08 | n/a | Removed from study layout |
 | F1 | Ti shim stock for leaves | McMaster-Carr | 5747T31 | 1 | 0.005 in thick, 6 in x 50 in roll; Grade 2 ASTM B265 on listing [S]. Used for t=0.127 mm leaves | not captured | 2026-12-08 | https://www.mcmaster.com/products/titanium-shim-stock/ | UNVERIFIED price; thickness from listing |
 | H1 | Socket head cap screw M3 x 8, 316 SS | McMaster-Carr | 92290A113 | 24 | M3 x 0.5 x 8 mm, 316 SS socket head (cited via Blue Robotics McMaster map; confirm on McMaster before buy) | not captured | 2026-12-08 | https://www.mcmaster.com/92290A113/ | UNVERIFIED price; part number secondary-sourced |
 

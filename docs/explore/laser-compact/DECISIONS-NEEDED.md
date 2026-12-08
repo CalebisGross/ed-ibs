@@ -2,7 +2,7 @@
 
 Exploration only. Main locked targets were not edited in the decision log or spec. No EscapementSolver constant was retuned. Each row is for Caleb.
 
-**Scaling approval (Caleb, Dec 7, 2026):** for this laser-compact variant only, parts may be resized to realistic manufacturable dimensions (bore, ring, flexures, escape wheel, prism, chassis, etc.). This study therefore uses a 6 mm clear bore and a Ø31.75 x 105 mm chassis. That is a variant choice on this branch, not a silent rewrite of main.
+**Scaling approval (Caleb, Dec 7, 2026):** for this laser-compact variant only, parts may be resized to realistic manufacturable dimensions (bore, ring, flexures, escape wheel, prism, chassis, etc.). Pass 3 uses a 6 mm clear bore and a Ø38.10 x 110 mm chassis with a hollow Dove carrier on OD bearings (no on-axis shaft). That is a variant choice on this branch, not a silent rewrite of main.
 
 Format: conflict, why it bites a laser-compact layout, options (no silent pick).
 

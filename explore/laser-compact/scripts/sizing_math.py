@@ -42,8 +42,8 @@ def sigma_leaf(E, t, theta, L):
 
 
 def main():
-    # Scaled balance: OD 30 / ID 17 / H 4.0 mm with Cu-biased rim mix [T]
-    ro, ri, h = 0.015, 0.0085, 0.0040
+    # Pass 3 balance: OD 34 / ID 20 / H 4.0 mm (around larger barrel) [T]
+    ro, ri, h = 0.017, 0.010, 0.0040
     rho = 0.55 * RHO_TI + 0.45 * RHO_CU  # [T]
     m = annulus_mass(ro, ri, h, rho)
     I = annulus_I(m, ro, ri)
@@ -63,15 +63,18 @@ def main():
     f_long = f_from_K(I, leaf_K(N, E_TI, b, t, L_long))
     f_short = f_from_K(I, leaf_K(N, E_TI, b, t, L_short))
 
-    chassis_od = 1.250 * 25.4e-3  # [S] 1.250 in tube stock
+    # Pass 3: 1.500 in tube so 3x CPS lasers fit inside ID [S/T]
+    chassis_od = 1.500 * 25.4e-3  # [S] 1.500 in tube stock
     wall = 0.049 * 25.4e-3
     chassis_id = chassis_od - 2 * wall
-    chassis_L = 0.105  # [T] length after stack-up including window
+    chassis_L = 0.110  # [T]
 
     V = PI * (chassis_od / 2) ** 2 * chassis_L
     V_old = PI * (0.060) ** 2 * 0.280
 
     result = {
+        "pass": 3,
+        "architecture": "hollow Dove carrier on OD bearings; no on-axis shaft",
         "balance_ro_mm": ro * 1e3,
         "balance_ri_mm": ri * 1e3,
         "balance_h_mm": h * 1e3,
