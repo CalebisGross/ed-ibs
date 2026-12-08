@@ -25,6 +25,9 @@ CAD note: McMaster free CAD downloads were not fetched (login required). The stu
 | M1 | Mini kinematic mount for Ø11 mm | Thorlabs | MK11F/M | 3 | 20.0 x 13.3 mm footprint, M3 taps, ±4 deg | $112.16 each | 2026-12-08 | https://www.thorlabs.com/compact-laser-modules-with-phono-jack?pn=CPS635 | VERIFIED |
 | A1 | Ø11 mm to SM1 adapter (optional) | Thorlabs | AD11F | 3 | SM1-threaded adapter for Ø11 mm | $36.22 each | 2026-12-08 | same family page | VERIFIED |
 | P1 | Dove prism, 5 mm, VIS coated | Edmund Optics | 49-424 | 1 | N-BK7, A 5.00 mm, B 20.64 mm, VIS 0° AR 425-675 nm | $164.00 (qty 1-5) | 2026-12-08 | https://www.edmundoptics.com/p/5mm-vis-0deg-coated-dove-prism/9855/ | VERIFIED |
+| D1 | Dichroic longpass, 490 nm class | Thorlabs | DMLP490 | 1 | Study candidate for 450 nm inject @45 deg AOI; transmits 520+635 [T/S] | not captured | 2026-12-08 | https://www.thorlabs.com/newgrouppage9.cfm?objectgroup_id=3313 | UNVERIFIED; size/mount TBD |
+| D2 | Dichroic longpass, 550 nm class | Thorlabs | DMLP550 | 1 | Study candidate for 520 nm inject @45 deg AOI; transmits 635 [T/S] | not captured | 2026-12-08 | https://www.thorlabs.com/newgrouppage9.cfm?objectgroup_id=3313 | UNVERIFIED; size/mount TBD |
+| F1 | Protected fold mirrors (outer doglegs) | Thorlabs | TBD (small protected Al/Ag) | 3 | 45 deg folds at each CPS radius; study plate envelope 7x5x1 mm [T] | not captured | 2026-12-08 | https://www.thorlabs.com/navigation.cfm?guide_id=20 | UNVERIFIED PN/size |
 | P1b | Dove prism, 5 mm, uncoated alt | Edmund Optics | 32-998 | 0 (alt) | Same size, uncoated | $148.00 (qty 1-5) | 2026-12-08 | https://www.edmundoptics.com/p/5mm-uncoated-dove-prism/2763/ | VERIFIED |
 
 Stand-in note: CPS450/520/635 are catalog modules near the spec's cyan/magenta/gold idea. They are **not** the spec wavelengths 488 / 638+450 / 577 nm [S spec 3.1].

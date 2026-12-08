@@ -1,6 +1,6 @@
 {
   "method": "AABB + sampled point distance + contains()",
-  "part_count": 26,
+  "part_count": 32,
   "chassis_od_mm": 38.1,
   "chassis_len_mm": 110.0,
   "allowed_mates": [
@@ -31,21 +31,6 @@
       "a": "front_bulkhead",
       "b": "window_placeholder",
       "approx_min_distance_mm": 0.4999999722760996
-    },
-    {
-      "a": "laser_CPS450",
-      "b": "optical_barrel",
-      "approx_min_distance_mm": 0.3357460659401342
-    },
-    {
-      "a": "laser_CPS520",
-      "b": "optical_barrel",
-      "approx_min_distance_mm": 0.3610206373903445
-    },
-    {
-      "a": "laser_CPS635",
-      "b": "optical_barrel",
-      "approx_min_distance_mm": 0.3353932623062706
     }
   ],
   "outside_chassis_radius": [],
@@ -57,8 +42,8 @@
         0.0
       ],
       "z_range_mm": [
-        58.68000030517578,
-        79.31999969482422
+        65.68000030517578,
+        86.31999969482422
       ],
       "on_axis": true
     },
@@ -75,11 +60,11 @@
     },
     "exit_optic_placeholder": {
       "centroid_xy_mm": [
-        -3.369037461255528e-17,
-        -9.112970182084626e-17
+        -2.539575915559159e-16,
+        1.6516711629775804e-16
       ],
       "z_range_mm": [
-        95.0,
+        97.0,
         105.0
       ],
       "on_axis": true
@@ -90,8 +75,8 @@
         -1.27472332213043e-16
       ],
       "z_range_mm": [
-        55.0,
-        83.0
+        62.0,
+        90.0
       ],
       "on_axis": true
     }

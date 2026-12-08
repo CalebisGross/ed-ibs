@@ -1,9 +1,9 @@
 """
-Blender headless renders, pass 3b.
+Blender headless renders, pass 3c.
 
-Fixes: AgX/Filmic exposure, mesh-bisect half-section (boolean was a no-op on
-hollow STLs), axial explode with ghost chassis + separated internals, in-frame
-legend + mm scale bar, beam drawn through Dove prism.
+Fixes: true 50 mm scale bar in the section plane, per-laser beams into the
+staggered dichroic combiner then on-axis through Dove, leader endpoints on
+named parts, full-frame explode and scale-compare.
 
   blender --background --python explore/laser-compact/scripts/render_blender.py
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
 import bpy
@@ -44,7 +45,13 @@ COLOR_OVERRIDE = {
     "bearing_2": (0.95, 0.75, 0.10),
     "optical_barrel": (0.50, 0.52, 0.56),
     "heat_pad_placeholder": (0.90, 0.40, 0.10),
-    "combiner_placeholder": (0.65, 0.20, 0.75),
+    "combiner_bay": (0.45, 0.15, 0.55),
+    "fold_CPS635": (0.55, 0.55, 0.60),
+    "fold_CPS520": (0.55, 0.55, 0.60),
+    "fold_CPS450": (0.55, 0.55, 0.60),
+    "dichroic_635": (0.75, 0.20, 0.20),
+    "dichroic_DMLP550": (0.20, 0.70, 0.35),
+    "dichroic_DMLP490": (0.25, 0.35, 0.85),
     "indexer_placeholder": (0.95, 0.55, 0.05),
     "pallet_placeholder": (0.85, 0.35, 0.35),
     "electronics_placeholder": (0.10, 0.65, 0.50),
@@ -52,8 +59,21 @@ COLOR_OVERRIDE = {
     "window_placeholder": (0.70, 0.88, 0.95),
 }
 
-# Skip these name prefixes when half-sectioning / exploding mesh ops
-SKIP_PREFIXES = ("legend", "scale", "leader", "beam", "txt", "section", "Cam", "sun", "fill", "rim")
+SKIP_PREFIXES = (
+    "legend", "scale", "leader", "beam", "txt", "section", "Cam", "sun", "fill", "rim", "ref_"
+)
+
+# Triad + inject heights must match compact_laser_fixture.py
+TRIAD_R_MM = 7.505553499465135
+LASER_SPECS = [
+    # name, ang_deg, inject_z_mm, rgb
+    ("CPS635", 0.0, 47.0, (1.0, 0.15, 0.10)),
+    ("CPS520", 120.0, 51.0, (0.15, 0.95, 0.25)),
+    ("CPS450", 240.0, 55.0, (0.25, 0.40, 1.0)),
+]
+LASER_Z0_MM = 4.0
+LASER_L_MM = 40.0
+CHASSIS_OD_MM = 38.10
 
 
 def clear_scene():
@@ -87,11 +107,14 @@ def import_stl(path: Path, name: str, color):
     rgb = COLOR_OVERRIDE.get(name, tuple(color))
     metal = 0.55 if name in {"chassis", "optical_barrel", "bearing_1", "bearing_2"} else 0.28
     rough = 0.32 if "laser" in name else 0.45
-    if "placeholder" in name:
+    if "placeholder" in name or name == "combiner_bay":
         metal, rough = 0.05, 0.55
+    if name.startswith("dichroic") or name.startswith("fold_"):
+        metal, rough = 0.85, 0.12
     if name == "dove_prism":
         metal, rough = 0.0, 0.08
-    mat = make_mat(name + "_mat", rgb, metallic=metal, roughness=rough)
+    alpha = 0.22 if name == "combiner_bay" else 1.0
+    mat = make_mat(name + "_mat", rgb, metallic=metal, roughness=rough, alpha=alpha)
     obj.data.materials.clear()
     obj.data.materials.append(mat)
     return obj
@@ -128,7 +151,6 @@ def add_lights():
         obj = bpy.data.objects.new(name=name, object_data=data)
         bpy.context.collection.objects.link(obj)
         obj.rotation_euler = Euler(rot, "XYZ")
-        return obj
 
     def area(name, loc, energy, size):
         data = bpy.data.lights.new(name=name, type="AREA")
@@ -140,18 +162,20 @@ def add_lights():
         obj.location = loc
         direction = Vector((0.0, 0.0, 0.055)) - Vector(loc)
         obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-        return obj
 
     sun("sun_key", (math.radians(50), math.radians(10), math.radians(25)), 1.5)
     area("fill", (-0.18, -0.12, 0.16), 6.0, 0.45)
     area("rim", (0.12, 0.22, 0.08), 3.5, 0.28)
 
 
-def add_camera(loc, look_at, lens=50):
+def add_camera(loc, look_at, lens=50, ortho_scale=None):
     cam_data = bpy.data.cameras.new("Cam")
     cam_data.lens = lens
     cam_data.clip_start = 0.001
     cam_data.clip_end = 20.0
+    if ortho_scale is not None:
+        cam_data.type = "ORTHO"
+        cam_data.ortho_scale = ortho_scale
     cam = bpy.data.objects.new("Cam", cam_data)
     bpy.context.collection.objects.link(cam)
     bpy.context.scene.camera = cam
@@ -160,36 +184,74 @@ def add_camera(loc, look_at, lens=50):
     return cam
 
 
-def add_beam_through_prism(prism_z0_m, prism_z1_m, z0=0.004, z1=0.108):
-    """Segmented emission beam on axis: into prism, through prism, out to window."""
-    segments = [
-        ("beam_in", z0, prism_z0_m, 0.0009, (1.0, 0.25, 0.08), 5.0),
-        ("beam_in_prism", prism_z0_m, prism_z1_m, 0.0013, (1.0, 0.55, 0.15), 9.0),
-        ("beam_out", prism_z1_m, z1, 0.0009, (1.0, 0.20, 0.05), 5.0),
-    ]
+def emission_mat(name, rgb, strength):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    emit = nodes.new("ShaderNodeEmission")
+    emit.inputs["Color"].default_value = (*rgb, 1.0)
+    emit.inputs["Strength"].default_value = strength
+    links.new(emit.outputs[0], out.inputs[0])
+    return mat
+
+
+def add_beam_segment(name, p0, p1, radius, rgb, strength=6.0):
+    """Cylinder from p0 to p1 (meters)."""
+    p0 = Vector(p0)
+    p1 = Vector(p1)
+    direction = p1 - p0
+    length = direction.length
+    if length < 1e-6:
+        return None
+    bpy.ops.mesh.primitive_cylinder_add(radius=radius, depth=length, location=(p0 + p1) / 2)
+    beam = bpy.context.active_object
+    beam.name = name
+    beam.rotation_euler = direction.to_track_quat("Z", "Y").to_euler()
+    beam.data.materials.append(emission_mat(name + "_mat", rgb, strength))
+    return beam
+
+
+def add_optical_beams(prism_z0_m, prism_z1_m, window_z_m=0.108, include_cut_laser=True):
+    """
+    Per-laser: aperture -> outer fold -> on-axis dichroic, then combined +Z
+    through Dove to the exit window. Beams are never half-sectioned.
+    """
     objs = []
-    for name, a, b, r, col, strength in segments:
-        depth = b - a
-        if depth <= 0:
+    aperture_z = (LASER_Z0_MM + LASER_L_MM) * 0.001
+    r_beam = 0.00115  # ~1.15 mm radius so doglegs read clearly
+    for tag, ang, z_inj_mm, rgb in LASER_SPECS:
+        if (not include_cut_laser) and ang > 180:
             continue
-        bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, location=(0, 0, (a + b) / 2))
-        beam = bpy.context.active_object
-        beam.name = name
-        mat = bpy.data.materials.new(name + "_mat")
-        mat.use_nodes = True
-        nodes = mat.node_tree.nodes
-        links = mat.node_tree.links
-        nodes.clear()
-        out = nodes.new("ShaderNodeOutputMaterial")
-        emit = nodes.new("ShaderNodeEmission")
-        emit.inputs["Color"].default_value = (*col, 1.0)
-        emit.inputs["Strength"].default_value = strength
-        links.new(emit.outputs[0], out.inputs[0])
-        beam.data.materials.append(mat)
-        objs.append(beam)
-    return objs
+        rad = math.radians(ang)
+        lx = TRIAD_R_MM * 0.001 * math.cos(rad)
+        ly = TRIAD_R_MM * 0.001 * math.sin(rad)
+        z_inj = z_inj_mm * 0.001
+        # Start just above the housing so the ray is not buried in the CPS mesh
+        z_start = aperture_z + 0.0008
+        objs.append(add_beam_segment(f"beam_{tag}_out", (lx, ly, z_start), (lx, ly, z_inj), r_beam, rgb, 9.0))
+        objs.append(add_beam_segment(f"beam_{tag}_radial", (lx, ly, z_inj), (0.0, 0.0, z_inj), r_beam, rgb, 9.0))
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=r_beam * 1.8, location=(lx, ly, z_inj))
+        sph = bpy.context.active_object
+        sph.name = f"beam_{tag}_fold_pt"
+        sph.data.materials.append(emission_mat(f"beam_{tag}_fold_mat", rgb, 10.0))
+        objs.append(sph)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=r_beam * 1.5, location=(0.0, 0.0, z_inj))
+        sph2 = bpy.context.active_object
+        sph2.name = f"beam_{tag}_axis_pt"
+        sph2.data.materials.append(emission_mat(f"beam_{tag}_axis_mat", rgb, 8.0))
+        objs.append(sph2)
+        z_next = min(z_inj + 0.0038, 0.056)
+        objs.append(add_beam_segment(f"beam_{tag}_up", (0.0, 0.0, z_inj), (0.0, 0.0, z_next), r_beam * 0.95, rgb, 7.0))
 
-
+    z_comb = 0.056
+    combined = (1.0, 0.55, 0.15)
+    objs.append(add_beam_segment("beam_combined_in", (0, 0, z_comb), (0, 0, prism_z0_m), 0.00115, combined, 7.0))
+    objs.append(add_beam_segment("beam_combined_prism", (0, 0, prism_z0_m), (0, 0, prism_z1_m), 0.00135, (1.0, 0.70, 0.25), 10.0))
+    objs.append(add_beam_segment("beam_combined_out", (0, 0, prism_z1_m), (0, 0, window_z_m), 0.00115, combined, 7.0))
+    return [o for o in objs if o is not None]
 def add_text(body, loc, size=0.0038, name=None, align="LEFT"):
     bpy.ops.object.text_add(location=loc)
     txt = bpy.context.active_object
@@ -199,62 +261,80 @@ def add_text(body, loc, size=0.0038, name=None, align="LEFT"):
     txt.data.size = size
     txt.data.align_x = align
     txt.rotation_euler = Euler((math.radians(90), 0, 0), "XYZ")
-    txt.data.materials.append(make_mat("txtmat_" + (name or body[:8]), (0.95, 0.95, 0.92), metallic=0.0, roughness=0.9))
+    txt.data.materials.append(
+        make_mat("txtmat_" + (name or body[:8]), (0.95, 0.95, 0.92), metallic=0.0, roughness=0.9)
+    )
     return txt
 
 
-def add_legend(origin=(0.040, -0.010, 0.100)):
-    """Compact legend kept inside typical camera frames (right side)."""
+def add_legend(origin=(0.040, -0.010, 0.085)):
     entries = [
         ("Lasers (CPS)", (0.85, 0.10, 0.10)),
         ("Dove / carrier", (0.45, 0.85, 0.95)),
         ("Balance / flex", (0.25, 0.50, 0.85)),
         ("Escapement", (0.90, 0.65, 0.10)),
         ("Bearings", (0.95, 0.75, 0.10)),
-        ("Placeholders", (0.95, 0.55, 0.05)),
+        ("Dichroics", (0.25, 0.35, 0.85)),
         ("Chassis", (0.22, 0.26, 0.32)),
-        ("Beam path", (1.0, 0.25, 0.08)),
+        ("Beam path", (1.0, 0.45, 0.12)),
     ]
     x0, y0, z0 = origin
-    add_text("Legend", (x0, y0, z0 + 0.007), size=0.0036, name="legend_title")
+    add_text("Legend", (x0, y0, z0 + 0.006), size=0.0032, name="legend_title")
     for i, (label, rgb) in enumerate(entries):
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(x0 + 0.002, y0, z0 - i * 0.0065))
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x0 + 0.002, y0, z0 - i * 0.0058))
         sw = bpy.context.active_object
         sw.name = f"legend_swatch_{i}"
-        sw.scale = (0.0040, 0.0025, 0.0022)
+        sw.scale = (0.0036, 0.0022, 0.0020)
         sw.data.materials.append(make_mat(f"leg_{i}", rgb, metallic=0.25, roughness=0.4))
-        add_text(label, (x0 + 0.007, y0 - 0.001, z0 - i * 0.0065 - 0.001), size=0.0028, name=f"legend_txt_{i}")
+        add_text(label, (x0 + 0.0065, y0 - 0.001, z0 - i * 0.0058 - 0.0008), size=0.0025, name=f"legend_txt_{i}")
 
 
-def add_scale_bar(z=-0.008, y=-0.028, x0=-0.025):
-    """50 mm scale bar in model meters."""
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(x0 + 0.025, y, z))
+def _solid_bar(name, x0, x1, y, z, height, depth, rgb, emit=0.0):
+    """Axis-aligned bar from x0..x1 in meters. Built from a cube with applied scale."""
+    length = x1 - x0
+    bpy.ops.mesh.primitive_cube_add(size=1, location=((x0 + x1) / 2, y, z))
     bar = bpy.context.active_object
-    bar.name = "scale_bar_50mm"
-    bar.scale = (0.025, 0.0010, 0.0007)
-    bar.data.materials.append(make_mat("scalebar", (0.95, 0.95, 0.9), metallic=0.0, roughness=0.8))
-    for i in range(6):
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(x0 + i * 0.010, y, z + 0.0010))
-        tick = bpy.context.active_object
-        tick.name = f"scale_tick_{i}"
-        tick.scale = (0.00035, 0.0010, 0.0013)
-        tick.data.materials.append(make_mat(f"tick_{i}", (0.95, 0.95, 0.9), metallic=0.0, roughness=0.8))
-    add_text("0", (x0 - 0.001, y - 0.002, z + 0.0025), size=0.0026, name="scale_0")
-    add_text("50 mm", (x0 + 0.038, y - 0.002, z + 0.0025), size=0.0026, name="scale_50")
+    bar.name = name
+    bar.scale = (length, depth, height)
+    bpy.context.view_layer.objects.active = bar
+    bar.select_set(True)
+    bpy.ops.object.make_single_user(type="SELECTED_OBJECTS", object=True, obdata=True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bar.select_set(False)
+    if emit > 0:
+        bar.data.materials.append(emission_mat(name + "_mat", rgb, emit))
+    else:
+        bar.data.materials.append(make_mat(name + "_mat", rgb, metallic=0.0, roughness=0.85))
+    return bar
 
 
-def add_leader(label, part_point, text_point, size=0.0030):
+def add_scale_bar(z=-0.008, y=0.0, x0=-0.025, length_mm=50.0):
+    """
+    True-length bars in the section plane (y=0).
+    Longer white bar = 50 mm. Shorter cyan bar = chassis OD 38.1 mm.
+    Ortho views make the length ratio match the chassis diameter.
+    """
+    length_m = length_mm * 0.001
+    od_m = CHASSIS_OD_MM * 0.001
+    assert length_m > od_m
+    _solid_bar("scale_bar_50mm", x0, x0 + length_m, y, z, height=0.0020, depth=0.0018, rgb=(1.0, 1.0, 0.92), emit=2.5)
+    add_text("0", (x0 - 0.003, y - 0.001, z + 0.004), size=0.0026, name="scale_0")
+    add_text(f"{int(length_mm)} mm scale", (x0 + length_m + 0.002, y - 0.001, z + 0.004), size=0.0025, name="scale_50")
+    _solid_bar("ref_chassis_od_bar", x0, x0 + od_m, y, z + 0.0045, height=0.0016, depth=0.0016, rgb=(0.25, 0.85, 1.0), emit=3.0)
+    add_text("OD 38.1 mm (shorter)", (x0 + od_m + 0.002, y - 0.001, z + 0.007), size=0.0023, name="scale_od")
+
+
+def add_leader(label, part_point, text_point, size=0.0028):
     p0 = Vector(part_point)
     p1 = Vector(text_point)
     mid = (p0 + p1) / 2
     length = (p1 - p0).length
     if length < 1e-6:
         return
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.00022, depth=length, location=mid)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.00018, depth=length, location=mid)
     line = bpy.context.active_object
     line.name = f"leader_{label[:20]}"
-    direction = p1 - p0
-    line.rotation_euler = direction.to_track_quat("Z", "Y").to_euler()
+    line.rotation_euler = (p1 - p0).to_track_quat("Z", "Y").to_euler()
     line.data.materials.append(make_mat("leader_" + label[:12], (0.9, 0.9, 0.85), metallic=0.0, roughness=0.7))
     add_text(label, (text_point[0], text_point[1], text_point[2]), size=size)
 
@@ -266,11 +346,14 @@ def world_centroid(obj):
     return sum(verts, Vector((0, 0, 0))) / len(verts)
 
 
+def tip_of(by_name, name, fallback):
+    obj = by_name.get(name)
+    if obj is None:
+        return Vector(fallback)
+    return world_centroid(obj)
+
+
 def half_section_bisect(objs, keep_positive_y=True):
-    """
-    True half-section via mesh bisect. Boolean DIFFERENCE is a no-op on these
-    hollow CadQuery STLs in Blender 4.0; bisect with fill works.
-    """
     for obj in list(objs):
         if obj.type != "MESH":
             continue
@@ -284,7 +367,7 @@ def half_section_bisect(objs, keep_positive_y=True):
         bpy.ops.mesh.bisect(
             plane_co=(0.0, 0.0, 0.0),
             plane_no=(0.0, 1.0, 0.0),
-            clear_inner=keep_positive_y,   # remove -Y
+            clear_inner=keep_positive_y,
             clear_outer=not keep_positive_y,
             use_fill=True,
         )
@@ -293,10 +376,9 @@ def half_section_bisect(objs, keep_positive_y=True):
 
 
 def ghost_chassis(obj, alpha=0.18):
-    """Keep chassis as a faint shell so internals read."""
     if obj is None:
         return
-    mat = obj.data.materials[0] if obj.data.materials else make_mat("ghost_ch", (0.22, 0.26, 0.32))
+    mat = obj.data.materials[0]
     mat.blend_method = "BLEND"
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     bsdf.inputs["Alpha"].default_value = alpha
@@ -355,44 +437,71 @@ def load_assembly(include_electronics=True):
 def prism_z_range_m(by_name):
     obj = by_name.get("dove_prism")
     if obj is None:
-        return 0.0587, 0.0793
+        return 0.062, 0.082
     zs = [(obj.matrix_world @ v.co).z for v in obj.data.vertices]
     return min(zs), max(zs)
+
+
+def window_z_m(by_name):
+    obj = by_name.get("window_placeholder")
+    if obj is None:
+        return 0.108
+    return world_centroid(obj).z
 
 
 def render_cutaway():
     objs, by_name, _ = load_assembly(include_electronics=False)
     half_section_bisect(objs, keep_positive_y=True)
-    # Soften chassis shell so colored internals dominate
     if "chassis" in by_name:
-        ghost_chassis(by_name["chassis"], alpha=0.28)
-    z0, z1 = prism_z_range_m(by_name)
-    add_beam_through_prism(z0, z1, z0=0.004, z1=0.107)
-    # Legend and scale kept close to axis so they stay inside the frame
-    add_legend(origin=(0.028, -0.020, 0.100))
-    add_scale_bar(z=0.002, y=-0.032, x0=-0.018)
-    add_leader("CPS lasers", (0.008, 0.006, 0.024), (0.022, -0.022, 0.020))
-    add_leader("Dove prism", (0.002, 0.003, 0.069), (0.022, -0.022, 0.069))
-    add_leader("Balance ring", (0.014, 0.005, 0.069), (0.022, -0.022, 0.082))
-    add_leader("Bearings", (0.007, 0.004, 0.055), (0.022, -0.022, 0.052))
-    # Escape wheel sits near z~40 mm above lasers
-    add_leader("Escapement", (0.004, 0.004, 0.042), (0.022, -0.022, 0.042))
-    add_leader("Exit window", (0.004, 0.003, 0.106), (0.022, -0.022, 0.106))
-    add_text("Half-section cutaway [modeled]", (-0.020, -0.034, 0.118), size=0.0034)
-    # Pull back + wider FOV so legend/scale stay in frame
-    add_camera((0.045, -0.175, 0.055), (0.005, 0.0, 0.055), lens=40)
-    configure_render(OUT / "01_half_section_cutaway.png")
+        ghost_chassis(by_name["chassis"], alpha=0.22)
+    # Hide bay shell so dichroics + dogleg beams stay visible
+    if "combiner_bay" in by_name:
+        by_name["combiner_bay"].hide_render = True
+        by_name["combiner_bay"].hide_viewport = True
 
+    z0, z1 = prism_z_range_m(by_name)
+    add_optical_beams(z0, z1, window_z_m(by_name), include_cut_laser=True)
+
+    # Legend lower-right; exit callout stays on the left
+    add_legend(origin=(0.034, -0.015, 0.048))
+    add_scale_bar(z=-0.012, y=0.0, x0=-0.025, length_mm=50.0)
+
+    esc = tip_of(by_name, "escape_wheel", (0.012, 0.004, 0.082))
+    dove = tip_of(by_name, "dove_prism", (0.0, 0.002, 0.072))
+    bal = tip_of(by_name, "balance_ring", (0.014, 0.004, 0.068))
+    brg = tip_of(by_name, "bearing_1", (0.008, 0.003, 0.060))
+    win = tip_of(by_name, "window_placeholder", (0.0, 0.002, 0.106))
+    las635 = tip_of(by_name, "laser_CPS635", (0.008, 0.0, 0.024))
+    las520 = tip_of(by_name, "laser_CPS520", (-0.004, 0.006, 0.024))
+    dich = tip_of(by_name, "dichroic_DMLP550", (0.0, 0.002, 0.051))
+
+    # Left-side callouts for lasers; right-side for optics (avoids legend clash)
+    add_leader("CPS635", (las635.x, 0.003, las635.z), (-0.030, -0.012, 0.020), size=0.0025)
+    add_leader("CPS520", (las520.x, max(las520.y, 0.003), las520.z), (-0.030, -0.012, 0.032), size=0.0025)
+    add_leader("CPS450 in cut half", (0.004, 0.002, 0.026), (-0.030, -0.012, 0.010), size=0.0023)
+    # Point at the radial dogleg from CPS635 into the axis
+    add_leader("635 dogleg", (0.004, 0.003, 0.047), (0.028, -0.012, 0.040), size=0.0024)
+    add_leader("Combiner", (dich.x, 0.003, dich.z), (0.028, -0.012, 0.050), size=0.0025)
+    # Escapement sits high on the barrel (+X); keep leader away from lasers
+    add_leader("Escapement", (max(esc.x, 0.010), 0.004, max(esc.z, 0.078)), (0.028, -0.012, 0.086), size=0.0025)
+    add_leader("Bearings", (brg.x, max(brg.y, 0.002), brg.z), (0.028, -0.012, 0.058), size=0.0025)
+    add_leader("Dove prism", (dove.x, 0.003, dove.z), (0.028, -0.012, dove.z), size=0.0025)
+    add_leader("Balance ring", (bal.x, max(bal.y, 0.002), bal.z), (-0.030, -0.012, bal.z), size=0.0025)
+    add_leader("Exit window", (win.x, 0.003, win.z), (-0.030, -0.012, 0.102), size=0.0025)
+
+    add_text("Half-section cutaway [modeled]", (-0.030, -0.020, 0.122), size=0.0030)
+    # Orthographic: 50 mm bar and OD 38.1 must share true scale
+    add_camera((0.0, -0.25, 0.050), (0.0, 0.0, 0.050), lens=50, ortho_scale=0.145)
+    configure_render(OUT / "01_half_section_cutaway.png")
 
 def render_exploded():
     objs, by_name, _ = load_assembly(include_electronics=True)
-
-    # Ghost + half-cut chassis so it never hides the stack
     if "chassis" in by_name:
         half_section_bisect([by_name["chassis"]], keep_positive_y=True)
-        ghost_chassis(by_name["chassis"], alpha=0.14)
+        ghost_chassis(by_name["chassis"], alpha=0.12)
+    if "combiner_bay" in by_name:
+        ghost_chassis(by_name["combiner_bay"], alpha=0.10)
 
-    # Fixed axial explode order (bottom -> top) with large gaps
     order = [
         "electronics_placeholder",
         "rear_bulkhead",
@@ -403,7 +512,13 @@ def render_exploded():
         "adapter_CPS520",
         "adapter_CPS450",
         "heat_pad_placeholder",
-        "combiner_placeholder",
+        "fold_CPS635",
+        "fold_CPS520",
+        "fold_CPS450",
+        "dichroic_635",
+        "dichroic_DMLP550",
+        "dichroic_DMLP490",
+        "combiner_bay",
         "indexer_placeholder",
         "pallet_placeholder",
         "escape_wheel",
@@ -420,109 +535,131 @@ def render_exploded():
         "front_bulkhead",
     ]
 
-    gap = 0.016  # 16 mm between slots
-    cursor = -0.005
-    placed = set()
+    gap = 0.012
+    cursor = 0.0
     for name in order:
         obj = by_name.get(name)
         if obj is None:
             continue
         c = world_centroid(obj)
         obj.location.z += cursor - c.z
-        # Radial push for off-axis / lasers
-        if name.startswith("laser_") or name.startswith("adapter_"):
+        if name.startswith("laser_") or name.startswith("adapter_") or name.startswith("fold_"):
             radial = math.hypot(c.x, c.y)
             if radial > 1e-6:
-                push = 0.018
+                push = 0.020
                 obj.location.x += (c.x / radial) * push
                 obj.location.y += (c.y / radial) * push
+        if name.startswith("dichroic"):
+            obj.location.x += 0.015
         if name == "electronics_placeholder":
-            obj.location.x += 0.045
-            obj.location.y -= 0.01
+            obj.location.x += 0.040
         if name == "dove_prism":
-            obj.location.x += 0.022
-        if name == "balance_ring":
-            obj.location.x -= 0.018
-        if name == "escape_wheel":
             obj.location.x += 0.020
-        placed.add(name)
+        if name == "balance_ring":
+            obj.location.x -= 0.016
+        if name == "escape_wheel":
+            obj.location.x += 0.018
         cursor += gap
 
-    # Chassis stays near mid-height as faint reference shell (not in order)
     if "chassis" in by_name:
         ch = by_name["chassis"]
         c = world_centroid(ch)
-        ch.location.z += 0.08 - c.z
-        ch.location.x -= 0.035
+        ch.location.z += 0.10 - c.z
+        ch.location.x -= 0.040
 
-    add_legend(origin=(0.062, -0.040, 0.22))
-    add_scale_bar(z=-0.025, y=-0.055, x0=-0.005)
-    add_text("Exploded view [modeled]", (-0.01, -0.055, 0.30), size=0.0040)
+    add_legend(origin=(0.085, -0.055, 0.26))
+    add_scale_bar(z=-0.018, y=0.0, x0=0.005, length_mm=50.0)
+    add_text("Exploded view [modeled]", (0.00, -0.060, 0.40), size=0.0034)
 
-    def tip(name, fallback):
-        obj = by_name.get(name)
-        if obj is None:
-            return fallback
-        c = world_centroid(obj)
-        return (c.x, c.y, c.z)
+    def L(name, label, tx=0.070):
+        t = tip_of(by_name, name, (0, 0, 0.1))
+        add_leader(label, (t.x, t.y, t.z), (tx, -0.045, t.z), size=0.0025)
 
-    add_leader("Lasers", tip("laser_CPS635", (0.03, 0.0, 0.03)), (0.055, -0.035, tip("laser_CPS635", (0, 0, 0.03))[2]))
-    add_leader("Combiner", tip("combiner_placeholder", (0, 0, 0.07)), (0.055, -0.035, tip("combiner_placeholder", (0, 0, 0.07))[2]))
-    add_leader("Escapement", tip("escape_wheel", (0.02, 0, 0.12)), (0.055, -0.035, tip("escape_wheel", (0, 0, 0.12))[2]))
-    add_leader("Dove + carrier", tip("dove_carrier", (0, 0, 0.16)), (0.055, -0.035, tip("dove_carrier", (0, 0, 0.16))[2]))
-    add_leader("Balance", tip("balance_ring", (-0.02, 0, 0.18)), (0.055, -0.035, tip("balance_ring", (0, 0, 0.18))[2] + 0.01))
-    add_leader("Exit / window", tip("window_placeholder", (0, 0, 0.26)), (0.055, -0.035, tip("window_placeholder", (0, 0, 0.26))[2]))
+    L("laser_CPS635", "Lasers")
+    L("dichroic_DMLP550", "Combiner")
+    L("escape_wheel", "Escapement")
+    L("dove_carrier", "Dove + carrier")
+    L("balance_ring", "Balance")
+    L("window_placeholder", "Exit / window")
 
-    add_camera((0.20, -0.28, 0.14), (0.02, 0.0, 0.12), lens=35)
+    # Orthographic frame with margin above/below the full exploded stack
+    add_camera((0.05, -0.75, 0.18), (0.05, 0.0, 0.18), lens=24, ortho_scale=0.56)
     configure_render(OUT / "02_exploded.png")
-
 
 def render_side_section_beam():
     objs, by_name, _ = load_assembly(include_electronics=False)
     half_section_bisect(objs, keep_positive_y=True)
     if "chassis" in by_name:
-        ghost_chassis(by_name["chassis"], alpha=0.22)
+        ghost_chassis(by_name["chassis"], alpha=0.20)
+    if "combiner_bay" in by_name:
+        by_name["combiner_bay"].hide_render = True
+        by_name["combiner_bay"].hide_viewport = True
+
     z0, z1 = prism_z_range_m(by_name)
-    add_beam_through_prism(z0, z1, z0=0.004, z1=0.107)
-    add_legend(origin=(0.026, -0.018, 0.100))
-    add_scale_bar(z=0.002, y=-0.030, x0=-0.020)
-    add_leader("Beam through Dove", (0.0, 0.0015, (z0 + z1) / 2), (0.020, -0.022, (z0 + z1) / 2))
-    add_leader("CPS lasers", (0.008, 0.005, 0.024), (0.020, -0.022, 0.024))
-    add_leader("Hollow carrier", (0.005, 0.004, 0.060), (0.020, -0.022, 0.048))
-    add_leader("Exit window", (0.003, 0.002, 0.106), (0.020, -0.022, 0.106))
-    add_text("Side section + beam through Dove [modeled]", (-0.022, -0.032, 0.118), size=0.0032)
-    # Pull back so legend + 50 mm scale bar stay in frame
-    add_camera((0.015, -0.195, 0.055), (0.0, 0.0, 0.055), lens=42)
+    add_optical_beams(z0, z1, window_z_m(by_name), include_cut_laser=True)
+
+    add_legend(origin=(0.036, -0.015, 0.038))
+    add_scale_bar(z=-0.012, y=0.0, x0=-0.025, length_mm=50.0)
+
+    dove = tip_of(by_name, "dove_prism", (0, 0.002, 0.07))
+    las635 = tip_of(by_name, "laser_CPS635", (0.008, 0.0, 0.024))
+    las520 = tip_of(by_name, "laser_CPS520", (-0.004, 0.006, 0.024))
+    car = tip_of(by_name, "dove_carrier", (0.005, 0.003, 0.065))
+    win = tip_of(by_name, "window_placeholder", (0, 0.002, 0.106))
+    dich = tip_of(by_name, "dichroic_DMLP550", (0, 0.002, 0.051))
+    fold = tip_of(by_name, "fold_CPS635", (0.007, 0.0, 0.047))
+
+    add_leader("CPS635", (las635.x, 0.003, las635.z), (-0.030, -0.012, 0.020), size=0.0024)
+    add_leader("CPS520", (las520.x, max(las520.y, 0.003), las520.z), (-0.030, -0.012, 0.032), size=0.0024)
+    add_leader("CPS450 in cut half", (0.004, 0.002, 0.026), (-0.030, -0.012, 0.010), size=0.0022)
+    add_leader("635 dogleg", (0.004, 0.003, 0.047), (0.028, -0.012, 0.044), size=0.0024)
+    add_leader("Dichroic stack", (dich.x, 0.003, dich.z), (0.028, -0.012, 0.054), size=0.0024)
+    add_leader("Hollow carrier", (car.x, max(car.y, 0.002), car.z), (-0.030, -0.012, 0.062), size=0.0024)
+    add_leader("Beam through Dove", (0.0, 0.003, dove.z), (-0.030, -0.012, dove.z), size=0.0024)
+    add_leader("Exit window", (win.x, 0.003, win.z), (-0.030, -0.012, 0.100), size=0.0024)
+
+    add_text("Side section + beam through Dove [modeled]", (-0.030, -0.020, 0.122), size=0.0028)
+    add_camera((0.0, -0.25, 0.050), (0.0, 0.0, 0.050), lens=50, ortho_scale=0.145)
     configure_render(OUT / "03_side_section_beam.png")
 
 
 def render_scale_compare():
     objs, by_name, _ = load_assembly(include_electronics=False)
-    # Half-section the study so size + internals both read
     half_section_bisect(objs, keep_positive_y=True)
     if "chassis" in by_name:
-        ghost_chassis(by_name["chassis"], alpha=0.30)
+        ghost_chassis(by_name["chassis"], alpha=0.28)
+
+    # Same ground line z=0; side by side
+    study_x = -0.110
+    current_x = 0.110
+    for obj in objs:
+        obj.location.x += study_x
+
     if GHOST.exists():
         ghost = import_stl(GHOST, "current_tube_ghost", [0.55, 0.57, 0.60])
         apply_mm_to_m(ghost)
         mat = ghost.data.materials[0]
         mat.blend_method = "BLEND"
-        mat.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.28
-        ghost.location.x = 0.10
-    for obj in objs:
-        obj.location.x -= 0.055
-    add_legend(origin=(-0.100, -0.055, 0.145))
-    add_scale_bar(z=-0.022, y=-0.075, x0=-0.070)
-    add_text("Scale: study OD38.1x110 vs current OD120x280 [C]", (-0.070, -0.080, 0.175), size=0.0036)
-    add_text("study", (-0.065, -0.045, -0.018), size=0.0036)
-    add_text("current", (0.085, -0.045, -0.018), size=0.0036)
-    add_camera((0.04, -0.38, 0.12), (0.02, 0.0, 0.07), lens=32)
+        mat.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.26
+        # Ghost STL already starts at z=0; keep ground line shared
+        ghost.location = (current_x, 0.0, 0.0)
+
+    # Shared ground line graphic under both tubes
+    _solid_bar("ground_line", -0.20, 0.20, 0.0, -0.001, height=0.0006, depth=0.0010, rgb=(0.8, 0.8, 0.75), emit=1.5)
+
+    add_legend(origin=(-0.175, -0.040, 0.100))
+    add_scale_bar(z=-0.018, y=0.0, x0=-0.155, length_mm=50.0)
+    add_text("Scale: study OD38.1x110 vs current OD120x280 [C]", (-0.155, -0.050, 0.300), size=0.0030)
+    add_text("study", (study_x - 0.015, -0.030, -0.022), size=0.0030)
+    add_text("current", (current_x - 0.020, -0.030, -0.022), size=0.0030)
+
+    # Orthographic: same scale, margin above 280 mm current tube, shared z=0 ground
+    add_camera((0.0, -0.85, 0.140), (0.0, 0.0, 0.140), lens=35, ortho_scale=0.36)
     configure_render(OUT / "04_scale_compare.png")
 
 
 def main():
     only = None
-    import sys
     for a in sys.argv:
         if a.startswith("--only="):
             only = a.split("=", 1)[1]
@@ -536,10 +673,8 @@ def main():
         for key in only.split(","):
             jobs[key]()
     else:
-        render_cutaway()
-        render_exploded()
-        render_side_section_beam()
-        render_scale_compare()
+        for fn in jobs.values():
+            fn()
     print("Renders written to", OUT)
 
 

@@ -34,10 +34,11 @@ CHASSIS_LEN = 110.0  # [T]
 CLEAR_BORE = 6.0  # [T]
 
 # Hollow optical barrel (stationary) [T]
+# Starts after the dichroic combiner bay so off-axis CPS beams can fold onto axis.
 BARREL_OD = 18.0
 BARREL_ID = 15.2  # seats bearings
-BARREL_LEN = 50.0
-BARREL_Z0 = 44.0
+BARREL_LEN = 40.0
+BARREL_Z0 = 56.0
 
 # Carrier journals / bearings on OD of hollow carrier (beam stays clear) [T]
 # Bearing trade 6700: 10x15x3 does not fit this; use thin section on journal:
@@ -80,11 +81,16 @@ ELEC_OUTSIDE = True
 HEAT_PAD = (20.0, 20.0, 1.0)  # fits in ID 35.6
 
 EXIT_OD = 12.0
-EXIT_L = 10.0
+EXIT_L = 8.0
 WINDOW_D = 12.0
 WINDOW_T = 2.0
 
-COMBINER = (16.0, 16.0, 6.0)
+# Combiner bay: staggered 45-deg doglegs, one per CPS color [T]
+# Thorlabs dichroic candidates (45 deg AOI family): DMLP490, DMLP550 [T/S]
+COMBINER_Z0 = 44.0  # laser aperture plane
+COMBINER_Z1 = 56.0  # hands off to barrel
+DICHROIC = (9.0, 6.0, 1.0)  # plate envelope mm [T]
+FOLD = (7.0, 5.0, 1.0)
 
 CURRENT_OD = 120.0
 CURRENT_LEN = 280.0
@@ -128,6 +134,22 @@ def _box(size, center) -> cq.Workplane:
         .transformed(offset=(cx, cy, cz))
         .box(sx, sy, sz, centered=(True, True, True))
     )
+
+
+def _tilted_plate(size, center, yaw_deg: float, tip_deg: float = 45.0) -> cq.Workplane:
+    """Thin optic plate tipped for 45 deg AOI, then yawed about Z."""
+    sx, sy, sz = size
+    cx, cy, cz = center
+    solid = cq.Workplane("XY").box(sx, sy, sz, centered=(True, True, True))
+    solid = solid.rotate((0, 0, 0), (0, 1, 0), tip_deg)
+    solid = solid.rotate((0, 0, 0), (0, 0, 1), yaw_deg)
+    return solid.translate((cx, cy, cz))
+
+
+def triad_radius() -> float:
+    r_max = CHASSIS_ID / 2 - LASER_D / 2 - 0.5
+    spacing = min(13.0, r_max * math.sqrt(3.0))
+    return spacing / math.sqrt(3.0)
 
 
 def build_parts() -> list[Part]:
@@ -198,14 +220,49 @@ def build_parts() -> list[Part]:
             )
         )
 
-    combiner_z = laser_z + LASER_L + 3.0
+    # Staggered dogleg combiner: each CPS beam folds radially onto the axis.
+    # Cascade (low to high z): 635 mirror inject, 520 on DMLP550-class, 450 on DMLP490-class [T/S].
+    inject = [
+        ("CPS635", 0.0, 47.0, "fold_CPS635", "dichroic_635", (0.75, 0.20, 0.20),
+         "Protected fold + on-axis inject for 635 nm [T]; first onto axis"),
+        ("CPS520", 120.0, 51.0, "fold_CPS520", "dichroic_DMLP550", (0.20, 0.70, 0.35),
+         "Outer fold + Thorlabs DMLP550-class dichroic @45 deg [T/S]; reflects 520, transmits 635"),
+        ("CPS450", 240.0, 55.0, "fold_CPS450", "dichroic_DMLP490", (0.25, 0.35, 0.85),
+         "Outer fold + Thorlabs DMLP490-class dichroic @45 deg [T/S]; reflects 450, transmits 520+635"),
+    ]
+    for _tag, ang, z_inj, fold_name, dich_name, col, note in inject:
+        rad = math.radians(ang)
+        lx = triad_r * math.cos(rad)
+        ly = triad_r * math.sin(rad)
+        # Outer 45 deg fold at the laser radius: +Z -> toward axis
+        parts.append(
+            Part(
+                fold_name,
+                "study",
+                (0.55, 0.55, 0.60),
+                f"45 deg fold mirror for {_tag} [T]",
+                _tilted_plate(FOLD, (lx, ly, z_inj), yaw_deg=ang),
+            )
+        )
+        # On-axis dichroic / inject mirror: radial -> +Z
+        parts.append(
+            Part(
+                dich_name,
+                "catalog" if "DMLP" in dich_name else "study",
+                col,
+                note,
+                _tilted_plate(DICHROIC, (0.0, 0.0, z_inj), yaw_deg=ang + 180.0),
+            )
+        )
+
+    # Bay shell (ghost in renders) so the combiner volume stays readable
     parts.append(
         Part(
-            "combiner_placeholder",
+            "combiner_bay",
             "placeholder",
-            (0.55, 0.18, 0.70),
-            "Dichroic combiner bay: merges 3 beams onto axis [placeholder]",
-            _box(COMBINER, (0.0, 0.0, combiner_z + COMBINER[2] / 2)),
+            (0.45, 0.15, 0.55),
+            "Combiner bay envelope z=44..56 mm; three staggered 45 deg doglegs [T]",
+            _tube(CHASSIS_ID - 1.0, 22.0, COMBINER_Z1 - COMBINER_Z0, COMBINER_Z0),
         )
     )
 
@@ -380,7 +437,23 @@ def export_parts(parts: list[Part]) -> dict:
         "approval": "Caleb Dec 7, 2026: scale laser-compact variant to realistic sizes",
         "chassis_mm": {"od": CHASSIS_OD, "id": CHASSIS_ID, "len": CHASSIS_LEN},
         "clear_bore_mm": CLEAR_BORE,
-        "optical_path": "axis through combiner -> hollow carrier / Dove prism -> exit optic -> window",
+        "optical_path": (
+            "CPS triad apertures -> outer 45deg folds -> on-axis dichroics "
+            "(635 inject, DMLP550-class, DMLP490-class) -> hollow carrier / Dove -> exit -> window"
+        ),
+        "combiner": {
+            "layout": "staggered_dogleg_triad",
+            "z_mm": [COMBINER_Z0, COMBINER_Z1],
+            "dichroics": [
+                {"role": "635_inject", "pn": "protected fold / inject mirror [T]", "z_mm": 47.0},
+                {"role": "520_on_axis", "pn": "Thorlabs DMLP550 family [T/S]", "z_mm": 51.0, "aoi_deg": 45},
+                {"role": "450_on_axis", "pn": "Thorlabs DMLP490 family [T/S]", "z_mm": 55.0, "aoi_deg": 45},
+            ],
+            "notes": (
+                "Study sketch. Mount hardware and clear apertures are not sized. "
+                "DMLP* are catalog dichroic candidates, not a verified BOM fit check."
+            ),
+        },
         "parts": [],
     }
     assembly = None
@@ -430,7 +503,7 @@ def main() -> None:
             f"study_head_volume_mm3={vols['study_head_volume_mm3']:.3e}",
             f"current_tube_mm3={vols['current_tube_mm3']:.3e}",
             f"ratio_current_over_study={vols['ratio_current_over_study']:.2f}",
-            "optical_path: combiner -> hollow Dove carrier -> exit window (no on-axis shaft)",
+            "optical_path: CPS doglegs -> dichroics -> hollow Dove carrier -> exit window",
             "electronics placeholder excluded from head volume (remote brick)",
             "Caleb approved scaling for this laser variant (Dec 7, 2026).",
             f"part_count={len(parts)}",

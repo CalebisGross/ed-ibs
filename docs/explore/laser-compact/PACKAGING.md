@@ -120,7 +120,8 @@ Notes:
 1. Leaf free span in the CAD is clipped to the radial gap between balance OD and anchor ID. Sizing still uses L0 = 12 mm for frequency.
 2. Electronics placeholder is intentionally outside the tube as a remote-brick candidate.
 3. Full MK11F/M mounts are not packed inside the head; in-head collars are stand-ins.
-4. On-axis shaft was removed in pass 3 so the modeled beam path is combiner → hollow carrier / Dove → exit optic → window.
+4. On-axis shaft was removed in pass 3. Beam path: each CPS fires +Z into a 45 deg outer fold, doglegs radially onto a staggered on-axis dichroic (635 inject mirror, DMLP550-class for 520, DMLP490-class for 450), then combined +Z through the hollow carrier / Dove to the exit window. Combiner bay is z=44..56 mm. This is a study sketch; mount hardware is not sized.
+5. In +Y half-sections, CPS450 (at 240 deg, y<0) is cut away. CPS635 (on +X) and CPS520 (in +Y) remain visible.
 
 ---
 

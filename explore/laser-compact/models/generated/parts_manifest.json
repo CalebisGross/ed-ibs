@@ -6,7 +6,34 @@
     "len": 110.0
   },
   "clear_bore_mm": 6.0,
-  "optical_path": "axis through combiner -> hollow carrier / Dove prism -> exit optic -> window",
+  "optical_path": "CPS triad apertures -> outer 45deg folds -> on-axis dichroics (635 inject, DMLP550-class, DMLP490-class) -> hollow carrier / Dove -> exit -> window",
+  "combiner": {
+    "layout": "staggered_dogleg_triad",
+    "z_mm": [
+      44.0,
+      56.0
+    ],
+    "dichroics": [
+      {
+        "role": "635_inject",
+        "pn": "protected fold / inject mirror [T]",
+        "z_mm": 47.0
+      },
+      {
+        "role": "520_on_axis",
+        "pn": "Thorlabs DMLP550 family [T/S]",
+        "z_mm": 51.0,
+        "aoi_deg": 45
+      },
+      {
+        "role": "450_on_axis",
+        "pn": "Thorlabs DMLP490 family [T/S]",
+        "z_mm": 55.0,
+        "aoi_deg": 45
+      }
+    ],
+    "notes": "Study sketch. Mount hardware and clear apertures are not sized. DMLP* are catalog dichroic candidates, not a verified BOM fit check."
+  },
   "parts": [
     {
       "name": "chassis",
@@ -108,15 +135,81 @@
       "stl": "models/generated/parts/adapter_CPS450.stl"
     },
     {
-      "name": "combiner_placeholder",
-      "kind": "placeholder",
+      "name": "fold_CPS635",
+      "kind": "study",
       "color": [
         0.55,
-        0.18,
-        0.7
+        0.55,
+        0.6
       ],
-      "note": "Dichroic combiner bay: merges 3 beams onto axis [placeholder]",
-      "stl": "models/generated/parts/combiner_placeholder.stl"
+      "note": "45 deg fold mirror for CPS635 [T]",
+      "stl": "models/generated/parts/fold_CPS635.stl"
+    },
+    {
+      "name": "dichroic_635",
+      "kind": "study",
+      "color": [
+        0.75,
+        0.2,
+        0.2
+      ],
+      "note": "Protected fold + on-axis inject for 635 nm [T]; first onto axis",
+      "stl": "models/generated/parts/dichroic_635.stl"
+    },
+    {
+      "name": "fold_CPS520",
+      "kind": "study",
+      "color": [
+        0.55,
+        0.55,
+        0.6
+      ],
+      "note": "45 deg fold mirror for CPS520 [T]",
+      "stl": "models/generated/parts/fold_CPS520.stl"
+    },
+    {
+      "name": "dichroic_DMLP550",
+      "kind": "catalog",
+      "color": [
+        0.2,
+        0.7,
+        0.35
+      ],
+      "note": "Outer fold + Thorlabs DMLP550-class dichroic @45 deg [T/S]; reflects 520, transmits 635",
+      "stl": "models/generated/parts/dichroic_DMLP550.stl"
+    },
+    {
+      "name": "fold_CPS450",
+      "kind": "study",
+      "color": [
+        0.55,
+        0.55,
+        0.6
+      ],
+      "note": "45 deg fold mirror for CPS450 [T]",
+      "stl": "models/generated/parts/fold_CPS450.stl"
+    },
+    {
+      "name": "dichroic_DMLP490",
+      "kind": "catalog",
+      "color": [
+        0.25,
+        0.35,
+        0.85
+      ],
+      "note": "Outer fold + Thorlabs DMLP490-class dichroic @45 deg [T/S]; reflects 450, transmits 520+635",
+      "stl": "models/generated/parts/dichroic_DMLP490.stl"
+    },
+    {
+      "name": "combiner_bay",
+      "kind": "placeholder",
+      "color": [
+        0.45,
+        0.15,
+        0.55
+      ],
+      "note": "Combiner bay envelope z=44..56 mm; three staggered 45 deg doglegs [T]",
+      "stl": "models/generated/parts/combiner_bay.stl"
     },
     {
       "name": "optical_barrel",

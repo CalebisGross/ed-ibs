@@ -3,7 +3,7 @@ study chassis OD=38.1 mm ID=35.611 mm L=110.0 mm clear_bore=6.0 mm
 study_head_volume_mm3=1.254e+05
 current_tube_mm3=3.167e+06
 ratio_current_over_study=25.25
-optical_path: combiner -> hollow Dove carrier -> exit window (no on-axis shaft)
+optical_path: CPS doglegs -> dichroics -> hollow Dove carrier -> exit window
 electronics placeholder excluded from head volume (remote brick)
 Caleb approved scaling for this laser variant (Dec 7, 2026).
-part_count=25
+part_count=31

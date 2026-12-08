@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('Open CASCADE Model'),'2;1');
-FILE_NAME('Open CASCADE Shape Model','2026-12-08T03:58:04',('Author'),(
+FILE_NAME('Open CASCADE Shape Model','2026-12-08T04:19:12',('Author'),(
     'Open CASCADE'),'Open CASCADE STEP processor 7.9','Open CASCADE 7.9'
   ,'Unknown');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
@@ -15,8 +15,8 @@ DATA;
 #4 = PRODUCT_DEFINITION_SHAPE('','',#5);
 #5 = PRODUCT_DEFINITION('design','',#6,#9);
 #6 = PRODUCT_DEFINITION_FORMATION('','',#7);
-#7 = PRODUCT('Open CASCADE STEP translator 7.9 17',
-  'Open CASCADE STEP translator 7.9 17','',(#8));
+#7 = PRODUCT('Open CASCADE STEP translator 7.9 23',
+  'Open CASCADE STEP translator 7.9 23','',(#8));
 #8 = PRODUCT_CONTEXT('',#2,'mechanical');
 #9 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #10 = SHAPE_REPRESENTATION('',(#11,#15,#19,#23,#27),#31);
@@ -25,19 +25,19 @@ DATA;
 #13 = DIRECTION('',(0.,0.,1.));
 #14 = DIRECTION('',(1.,0.,-0.));
 #15 = AXIS2_PLACEMENT_3D('',#16,#17,#18);
-#16 = CARTESIAN_POINT('',(0.,0.,65.4));
+#16 = CARTESIAN_POINT('',(0.,0.,77.4));
 #17 = DIRECTION('',(0.,0.,1.));
 #18 = DIRECTION('',(1.,0.,0.));
 #19 = AXIS2_PLACEMENT_3D('',#20,#21,#22);
-#20 = CARTESIAN_POINT('',(0.,0.,65.4));
+#20 = CARTESIAN_POINT('',(0.,0.,77.4));
 #21 = DIRECTION('',(0.,0.,1.));
 #22 = DIRECTION('',(1.,0.,0.));
 #23 = AXIS2_PLACEMENT_3D('',#24,#25,#26);
-#24 = CARTESIAN_POINT('',(0.,0.,65.4));
+#24 = CARTESIAN_POINT('',(0.,0.,77.4));
 #25 = DIRECTION('',(0.,0.,1.));
 #26 = DIRECTION('',(1.,0.,0.));
 #27 = AXIS2_PLACEMENT_3D('',#28,#29,#30);
-#28 = CARTESIAN_POINT('',(0.,0.,65.4));
+#28 = CARTESIAN_POINT('',(0.,0.,77.4));
 #29 = DIRECTION('',(0.,0.,1.));
 #30 = DIRECTION('',(1.,0.,0.));
 #31 = ( GEOMETRIC_REPRESENTATION_CONTEXT(3) 
@@ -54,8 +54,8 @@ GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#35)) GLOBAL_UNIT_ASSIGNED_CONTEXT(
 #38 = PRODUCT_DEFINITION_SHAPE('','',#39);
 #39 = PRODUCT_DEFINITION('design','',#40,#43);
 #40 = PRODUCT_DEFINITION_FORMATION('','',#41);
-#41 = PRODUCT('Open CASCADE STEP translator 7.9 17.1',
-  'Open CASCADE STEP translator 7.9 17.1','',(#42));
+#41 = PRODUCT('Open CASCADE STEP translator 7.9 23.1',
+  'Open CASCADE STEP translator 7.9 23.1','',(#42));
 #42 = PRODUCT_CONTEXT('',#2,'mechanical');
 #43 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #44 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#45),#375);
@@ -459,8 +459,8 @@ SHAPE_REPRESENTATION_RELATIONSHIP() );
 #387 = PRODUCT_DEFINITION_SHAPE('','',#388);
 #388 = PRODUCT_DEFINITION('design','',#389,#392);
 #389 = PRODUCT_DEFINITION_FORMATION('','',#390);
-#390 = PRODUCT('Open CASCADE STEP translator 7.9 17.2',
-  'Open CASCADE STEP translator 7.9 17.2','',(#391));
+#390 = PRODUCT('Open CASCADE STEP translator 7.9 23.2',
+  'Open CASCADE STEP translator 7.9 23.2','',(#391));
 #391 = PRODUCT_CONTEXT('',#2,'mechanical');
 #392 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #393 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#394),#724);
@@ -864,8 +864,8 @@ SHAPE_REPRESENTATION_RELATIONSHIP() );
 #736 = PRODUCT_DEFINITION_SHAPE('','',#737);
 #737 = PRODUCT_DEFINITION('design','',#738,#741);
 #738 = PRODUCT_DEFINITION_FORMATION('','',#739);
-#739 = PRODUCT('Open CASCADE STEP translator 7.9 17.3',
-  'Open CASCADE STEP translator 7.9 17.3','',(#740));
+#739 = PRODUCT('Open CASCADE STEP translator 7.9 23.3',
+  'Open CASCADE STEP translator 7.9 23.3','',(#740));
 #740 = PRODUCT_CONTEXT('',#2,'mechanical');
 #741 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #742 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#743),#1073);
@@ -1269,8 +1269,8 @@ SHAPE_REPRESENTATION_RELATIONSHIP() );
 #1085 = PRODUCT_DEFINITION_SHAPE('','',#1086);
 #1086 = PRODUCT_DEFINITION('design','',#1087,#1090);
 #1087 = PRODUCT_DEFINITION_FORMATION('','',#1088);
-#1088 = PRODUCT('Open CASCADE STEP translator 7.9 17.4',
-  'Open CASCADE STEP translator 7.9 17.4','',(#1089));
+#1088 = PRODUCT('Open CASCADE STEP translator 7.9 23.4',
+  'Open CASCADE STEP translator 7.9 23.4','',(#1089));
 #1089 = PRODUCT_CONTEXT('',#2,'mechanical');
 #1090 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #1091 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#1092),#1422);
