@@ -1,5 +1,5 @@
 """
-Blender renders for the moving-head yoke (pass mover-1).
+Blender renders for the Run 6 compact moving-head yoke.
 
   blender --background --python explore/laser-compact/scripts/render_mover.py
 """
@@ -23,7 +23,8 @@ RES = 1800
 
 COLORS = {
     "mover_base": (0.22, 0.24, 0.28),
-    "pan_tube": (0.35, 0.38, 0.42),
+    "pan_bearing_post": (0.40, 0.42, 0.45),
+    "pan_flange": (0.35, 0.38, 0.42),
     "slip_ring": (0.85, 0.65, 0.15),
     "pan_motor_NEMA14": (0.15, 0.45, 0.80),
     "tilt_motor_NEMA11": (0.15, 0.65, 0.35),
@@ -37,7 +38,6 @@ COLORS = {
     "tilt_shaft": (0.75, 0.75, 0.78),
     "head_envelope": (0.28, 0.32, 0.40),
     "head_bore_hint": (0.45, 0.85, 0.95),
-    "clamp_pad": (0.18, 0.18, 0.20),
 }
 
 
@@ -138,7 +138,6 @@ def add_text(body, loc, size=0.006):
 
 
 def add_scale_bar(x0=-0.04, y=0.0, z=-0.01):
-    # 50 mm true bar
     bpy.ops.mesh.primitive_cube_add(size=1, location=(x0 + 0.025, y, z))
     bar = bpy.context.active_object
     bar.scale = (0.050, 0.0015, 0.0012)
@@ -186,8 +185,7 @@ def load_mover():
     return objs, by, man
 
 
-def half_section(objs, axis="X"):
-    """Bisect for drive cutaway (keep +X)."""
+def half_section(objs, axis="Y"):
     for obj in objs:
         if obj.type != "MESH":
             continue
@@ -204,47 +202,60 @@ def half_section(objs, axis="X"):
 
 
 def render_hero():
-    objs, by, _ = load_mover()
-    add_text("Moving head [modeled] pan 540 / tilt 270", (-0.08, -0.05, 0.30), size=0.007)
-    add_text("NEMA14 pan + NEMA11 tilt + capsule slip ring", (-0.08, -0.05, 0.285), size=0.0045)
-    add_scale_bar(x0=-0.05, z=-0.02)
-    add_camera((0.32, -0.38, 0.18), (0.0, 0.0, 0.12), ortho_scale=0.42)
+    objs, by, man = load_mover()
+    lay = man["layout_mm"]
+    z_tilt = lay["z_tilt"] * 0.001
+    add_text("Compact mover [modeled] pan 540 / tilt 270", (-0.07, -0.06, 0.22), size=0.0055)
+    add_text("Pan motor under base; tilt motor on arm -Y face", (-0.07, -0.06, 0.205), size=0.0038)
+    add_scale_bar(x0=-0.04, z=-0.07)
+    # Frame includes under-hung pan motor
+    add_camera((0.28, -0.34, 0.08), (0.0, 0.0, 0.06), ortho_scale=0.36)
     configure_render(OUT / "05_mover_hero.png")
 
 
 def render_drive_cutaway():
-    objs, by, _ = load_mover()
+    objs, by, man = load_mover()
+    lay = man["layout_mm"]
     half_section(objs, axis="Y")
     if "head_envelope" in by:
         by["head_envelope"].data.materials[0].blend_method = "BLEND"
         by["head_envelope"].data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.35
-    add_text("Drive cutaway [modeled]", (-0.08, -0.04, 0.30), size=0.007)
-    add_text("Pan belt + slip ring + tilt shaft through CM", (-0.08, -0.04, 0.285), size=0.0045)
-    # Callouts (modeled positions)
-    add_text("NEMA14 pan", (0.040, -0.02, 0.055), size=0.0035)
-    add_text("slip ring", (-0.055, -0.02, 0.035), size=0.0035)
-    add_text("NEMA11 tilt", (0.055, -0.02, 0.125), size=0.0035)
-    add_text("tilt through CM", (-0.070, -0.02, 0.120), size=0.0035)
-    add_scale_bar(x0=-0.05, z=-0.02)
-    add_camera((0.05, -0.45, 0.14), (0.0, 0.0, 0.12), ortho_scale=0.38)
+    add_text("Drive cutaway [modeled]", (-0.075, -0.05, 0.22), size=0.0055)
+    add_text("Bridge clearance = sweep R + 3 mm margin", (-0.075, -0.05, 0.205), size=0.0035)
+    # Labels placed in open space (not behind solids)
+    zt = lay["z_tilt"] * 0.001
+    add_text("NEMA14 pan (under base)", (0.030, -0.04, -0.040), size=0.0030)
+    add_text("slip ring", (-0.062, -0.04, 0.008), size=0.0030)
+    add_text("yoke bridge", (-0.062, -0.04, 0.022), size=0.0030)
+    add_text("tilt through predicted CM", (-0.078, -0.04, zt), size=0.0030)
+    add_text("NEMA11 tilt (arm -Y)", (0.072, -0.05, zt - 0.030), size=0.0030)
+    add_scale_bar(x0=-0.04, z=-0.080)
+    add_camera((0.12, -0.50, 0.05), (0.03, 0.0, 0.04), ortho_scale=0.38)
     configure_render(OUT / "06_mover_drive_cutaway.png")
 
 
 def render_scale_compare():
-    objs, by, _ = load_mover()
+    objs, by, man = load_mover()
+    # Shift mover right of center-left so it is not cropped
+    # Keep mover fully in frame: small left shift only
     for o in objs:
-        o.location.x -= 0.12
+        o.location.x += 0.00  # centered
     if GHOST.exists():
         g = import_stl(GHOST, "current_tube_ghost", [0.55, 0.57, 0.60])
         apply_mm_to_m(g)
         g.data.materials[0].blend_method = "BLEND"
         g.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.28
-        g.location.x = 0.14
-    add_text("Scale: mover envelope vs current OD120x280 [C]", (-0.12, -0.06, 0.32), size=0.006)
-    add_text("mover", (-0.14, -0.04, -0.03), size=0.005)
-    add_text("current", (0.10, -0.04, -0.03), size=0.005)
-    add_scale_bar(x0=-0.10, z=-0.025)
-    add_camera((0.02, -0.70, 0.14), (0.02, 0.0, 0.14), ortho_scale=0.40)
+        g.location.x = 0.18
+    env = man["envelope_mm"]
+    add_text(
+        f"Scale: mover {env['w']:.0f}x{env['d']:.0f}x{env['h_above_clamp']:.0f} mm vs current OD120x280 [C]",
+        (-0.18, -0.06, 0.28),
+        size=0.0038,
+    )
+    add_text(f"mover {env['volume_L_above_clamp']} L above clamp", (-0.12, -0.05, -0.11), size=0.0035)
+    add_text("current 3.17 L", (0.12, -0.05, -0.11), size=0.0035)
+    add_scale_bar(x0=-0.08, z=-0.13)
+    add_camera((0.06, -0.85, 0.07), (0.06, 0.0, 0.07), ortho_scale=0.64)
     configure_render(OUT / "07_mover_scale_compare.png")
 
 

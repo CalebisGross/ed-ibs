@@ -34,9 +34,9 @@ Current working tube OD 120 mm x L 280 mm: **3.17 L** exterior [C].
 
 Pass 3 study head OD 38.10 mm x L 110 mm, clear bore 6 mm, hollow Dove carrier: **0.125 L** exterior [C]. Ratio about **25:1**. Oscillator curb band ≈ 7.52 to 9.95 Hz (f0 ≈ 8.12 Hz) [C].
 
-Moving-head envelope (predicted): about **160 x 160 x 280 mm** ≈ **7.17 L**, mass about **1.4 kg** [A/T]. Accel budget about **1300 deg/s^2** for 0.5 deg oscillator bias [C]. See PAN-TILT.md and D-N14.
+Moving-head (Run 6 compact, predicted): envelope above clamp about **149 x 149 x 160 mm** ≈ **3.57 L** (including under-hung pan motor ≈ **4.81 L**), mass about **0.85 kg** [A/C]. Swept clearance gate >= 3 mm: tilt min ~6.8 mm, pan min ~3.6 mm [C]. Accel budget about **1300 deg/s^2** for a **0.5 deg study bias assumption** (not a locked target) [C]. See PAN-TILT.md and D-N14.
 
-Caleb approved scaling for this laser variant (Dec 7, 2026). LDI follow-up: explore motorized pan/tilt (this pass). Main locked targets stay untouched.
+Caleb approved scaling for this laser variant (Dec 7, 2026). LDI follow-up: motorized pan/tilt. Main locked targets stay untouched.
 
 ## Renders
 

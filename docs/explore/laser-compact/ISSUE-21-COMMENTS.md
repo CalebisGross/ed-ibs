@@ -56,16 +56,18 @@ I will paste the summary onto issue #21 when I am ready. Agents: commit and push
 
 ## Moving-head results (paste as Caleb)
 
-Moving-head pass is on `explore/laser-compact` (still no PR / no merge).
+Moving-head pass is on `explore/laser-compact` (still no PR / no merge). Run 6 fixed the geometry I flagged on ceca4d6.
 
-Why fixed: galvos already steer; FDA/CDRH variance and audience-scan geometry are easier on a fixed mount; diode/combiner alignment and thermal paths hate continuous reorientation; yoke + slip ring add cost and mass. Design approaches for a mover (not safety claims): hard pan/tilt stops, absolute encoders, position-based blanking / zone masks, scan-fail and motion-fail interlocks, kinematic optical seats. See WHY-FIXED.md.
+Why fixed: galvos already steer; FDA/CDRH variance and audience-scan geometry are easier on a fixed mount; diode/combiner alignment and thermal paths hate continuous reorientation; yoke + slip ring add cost and mass. Design approaches (not safety claims) in WHY-FIXED.md.
 
-Yoke (predicted, catalog dims): Moons NEMA14 AM14HS50A0-01 pan, NEMA11 AM11HS5008-01 tilt, Orbex 312M2-1200 capsule slip ring (SenRing SNM012A-12 alt), GT2 5:1 belts. Target ranges 540 deg pan / 270 deg tilt. Accel budget about 1300 deg/s^2 for 0.5 deg oscillator bias, about 1.53 s / 540 deg pan and 0.94 s / 270 deg tilt. Mover envelope about 160 x 160 x 280 mm (7.17 L), mass about 1.4 kg vs 0.125 L bare head. Prices unverified. PAN-TILT.md + BOM.
+Compact yoke (Run 6): pan NEMA14 AM14HS50A0-01 under the base (inside footprint), tilt NEMA11 AM11HS5008-01 on the drive-arm -Y face, Orbex 312M2-1200 slip ring, GT2 5:1. Fork inside 52 mm. Bridge clearance from 270 deg corner drop + 3 mm (~65 mm). Swept check gates on >= 3 mm: tilt min ~6.8 mm, pan min ~3.6 mm. Envelope above clamp about 149 x 149 x 160 mm ≈ 3.57 L (with under-hung pan motor ≈ 4.81 L) vs current fixed 3.17 L and bare head 0.125 L. Mass about 0.85 kg. The XY floor is the long-end sweep about a CM that sits 14 mm toward the lasers, not wasted plate. PAN-TILT.md + BOM. Prices unverified.
 
-Oscillator: study f0 about 8.12 Hz from EscapementSolver I/K. Gravity COM bias already about 0.55 deg vs 0.5 deg study budget; inertial bearing load at alpha_max is only about 0.012 g, so static gravity / compliance dominates the 0.25 mm D-37 story. Moving-head motion conflicts with locked any-orientation / 0.25 mm (D-37 OPEN). Listed as D-N14. Did not retune EscapementSolver.
+CM: lumped packaging CM 40.9 mm from the laser end (14 mm off mid). Tilt axis on that CM. Holding torque margin vs 2 mm residual gravity ~68x, vs study accel ~58x (catalog * 5:1 * 0.7, not measured).
 
-DMX (virtual only): keep torque / curb / brake / intensity; add pan, pan fine, tilt, tilt fine, speed, blackout-on-move / zone.
+Oscillator: f0 about 8.12 Hz. 0.5 deg bias for alpha_max (~1300 deg/s^2) is a study assumption, not a locked target. Gravity COM bias already ~0.55 deg. Moving head still conflicts with D-37 any-orientation / 0.25 mm → D-N14. Did not retune EscapementSolver.
 
-CAD: moving_head_yoke.py, clash check 0 clashes, STEP/STL exported. Renders 05 hero, 06 drive cutaway, 07 scale vs current tube; also reframed 02 explode.
+DMX virtual: pan / pan fine / tilt / tilt fine / speed / blackout-on-move beside the four existing faders.
 
-Unverified: all prices, FEA for 0.25 mm, real slip-ring noise on diode current, FDA path for a moving optical axis, motor torque margins under touring shock.
+Renders: 05 hero, 06 drive cutaway, 07 scale compare, 02 axial explode.
+
+Unverified: prices, weighed CM, FEA for 0.25 mm, slip-ring noise on diode current, FDA path for a moving optical axis.

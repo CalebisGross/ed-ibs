@@ -1,5 +1,6 @@
 {
   "tag": "modeled_predicted_not_measured",
+  "pass": 6,
   "oscillator": {
     "I_kg_m2": 2.98809813418995e-06,
     "K_N_m_per_rad": 0.0077838553999999985,
@@ -9,8 +10,17 @@
   },
   "tolerances_study": {
     "theta_bias_max_deg": 0.5,
+    "theta_bias_is_study_assumption_not_locked_target": true,
     "radial_shift_target_mm": 0.25,
     "Q_assumed": 40.0
+  },
+  "cm_and_axis": {
+    "cm_from_rear_mm": 40.908,
+    "cm_offset_from_geometric_mid_mm": -14.092,
+    "tilt_axis_at_predicted_cm": true,
+    "residual_cm_assumption_mm": 2.0,
+    "holding_torque_margin_vs_gravity": 68.2,
+    "holding_torque_margin_vs_accel": 58.5
   },
   "limits": {
     "alpha_max_rad_s2": 22.732503942004755,
@@ -24,31 +34,34 @@
   "gravity_and_shift": {
     "tau_gravity_bias_N_m": 7.535537968227097e-05,
     "theta_gravity_bias_deg": 0.5546795254444221,
-    "inertial_force_over_weight": 0.011586393446485602,
-    "note": "0.25 mm is a structural radial-center target under gravity [S D-37]. This script does not compute compliance; it only compares inertial load to 1 g."
+    "inertial_force_over_weight": 0.004634557378594241,
+    "note": "0.25 mm is a structural radial-center target under gravity [S D-37]. This script does not compute compliance; it only compares inertial load to 1 g. 0.5 deg bias is a study assumption for alpha_max, not a locked target."
   },
   "mass_volume_predicted": {
-    "head_mass_kg": 0.55,
-    "yoke_and_base_mass_kg": 0.85,
-    "mover_mass_kg": 1.4,
+    "head_mass_kg": 0.327,
+    "yoke_and_base_mass_kg": 0.52,
+    "mover_mass_kg": 0.847,
     "head_volume_L": 0.12541010107663067,
     "mover_envelope_mm": {
-      "w": 160,
-      "d": 160,
-      "h": 280
+      "w": 149.3,
+      "d": 149.3,
+      "h_above_clamp": 160.0
     },
-    "mover_envelope_volume_L": 7.168
+    "mover_envelope_volume_L_above_clamp": 3.568,
+    "mover_envelope_volume_L_including_pan_motor": 4.806,
+    "current_fixed_tube_L": 3.17
   },
   "conflicts_with_locked_targets": [
-    "Gravity COM bias on the balance already exceeds the 0.5 deg study bias budget; any-orientation / 0.25 mm (D-37) remains OPEN and is worse under continuous reorientation.",
+    "Gravity COM bias on the balance already exceeds the 0.5 deg STUDY bias budget; any-orientation / 0.25 mm (D-37) remains OPEN and is worse under continuous reorientation.",
     "EscapementSolver is 1-DOF and does not model gravity, tilt, or pan. These numbers are external estimates [C/A].",
     "Moving-head motion continuously exercises D-37 (any orientation + 0.25 mm). That is a product conflict to decide, not a solver tweak."
   ],
   "assumptions": [
     "Disturbance torque on the oscillator axis is I * alpha_coupled [A].",
     "No EscapementSolver constants were changed.",
+    "0.5 deg bias budget is a study assumption [T], not a locked main target.",
     "Q=40 is assumed for spectral pump estimate [A].",
-    "Head and yoke masses are order-of-magnitude packaging estimates [A].",
+    "Tilt axis placed at lumped-mass predicted CM; 2 mm residual for torque [A].",
     "Numbers are predictions for the explore branch only."
   ]
 }

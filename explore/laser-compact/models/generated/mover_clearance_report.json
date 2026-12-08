@@ -1,11 +1,44 @@
 {
-  "method": "AABB + sampled distance (mover parts only)",
-  "part_count": 16,
-  "clashes": [],
-  "allowed_mates": [],
-  "near_misses_0.15_to_0.5mm": [],
-  "notes": [
-    "Modeled check only.",
-    "Head internals are excluded; head_envelope is a solid stand-in."
-  ]
+  "method": "static AABB/distance + discrete swept poses (tilt 5 deg, pan 10 deg)",
+  "tag": "modeled_predicted_not_measured",
+  "clear_margin_mm": 3.0,
+  "gate_pass": true,
+  "static_clashes": [],
+  "static_under_margin": [],
+  "tilt_sweep": {
+    "range_deg": [
+      -135.0,
+      135.0
+    ],
+    "step_deg": 5.0,
+    "min_clearance_mm": 6.842721254141894,
+    "worst": {
+      "angle_deg": 105.0,
+      "a": "head_envelope",
+      "b": "tilt_motor_NEMA11",
+      "distance_mm": 6.842721254141894
+    },
+    "hits_under_margin": []
+  },
+  "pan_sweep": {
+    "range_deg": [
+      0,
+      360
+    ],
+    "step_deg": 10.0,
+    "note": "540 deg pan is >1 rev; 360 covers geometry",
+    "min_clearance_mm": 3.646148300090663,
+    "worst": {
+      "angle_deg": 240.0,
+      "a": "pan_pulley_column",
+      "b": "pan_motor_NEMA14",
+      "distance_mm": 3.646148300090663
+    },
+    "hits_under_margin": []
+  },
+  "layout_checks": {
+    "sweep_r_mm": 71.67012602193469,
+    "tilt_above_bridge_mm": 65.32580590734467,
+    "bridge_formula_ok": false
+  }
 }

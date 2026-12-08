@@ -324,7 +324,7 @@ def add_scale_bar(z=-0.008, y=0.0, x0=-0.025, length_mm=50.0):
     add_text("OD 38.1 mm (shorter)", (x0 + od_m + 0.002, y - 0.001, z + 0.007), size=0.0023, name="scale_od")
 
 
-def add_leader(label, part_point, text_point, size=0.0028):
+def add_leader(label, part_point, text_point, size=0.0028, align="LEFT"):
     p0 = Vector(part_point)
     p1 = Vector(text_point)
     mid = (p0 + p1) / 2
@@ -336,7 +336,7 @@ def add_leader(label, part_point, text_point, size=0.0028):
     line.name = f"leader_{label[:20]}"
     line.rotation_euler = (p1 - p0).to_track_quat("Z", "Y").to_euler()
     line.data.materials.append(make_mat("leader_" + label[:12], (0.9, 0.9, 0.85), metallic=0.0, roughness=0.7))
-    add_text(label, (text_point[0], text_point[1], text_point[2]), size=size)
+    add_text(label, (text_point[0], text_point[1], text_point[2]), size=size, align=align)
 
 
 def world_centroid(obj):
@@ -495,95 +495,73 @@ def render_cutaway():
     configure_render(OUT / "01_half_section_cutaway.png")
 
 def render_exploded():
-    objs, by_name, _ = load_assembly(include_electronics=True)
-    if "chassis" in by_name:
-        half_section_bisect([by_name["chassis"]], keep_positive_y=True)
-        ghost_chassis(by_name["chassis"], alpha=0.12)
-    if "combiner_bay" in by_name:
-        ghost_chassis(by_name["combiner_bay"], alpha=0.10)
+    """Clean axial explode in assembly order. No offset chassis block."""
+    objs, by_name, _ = load_assembly(include_electronics=False)
+    # Hide chassis / bay solids; explode is internals only
+    for hide in ("chassis", "combiner_bay", "rear_bulkhead", "front_bulkhead"):
+        if hide in by_name:
+            by_name[hide].hide_render = True
+            by_name[hide].hide_viewport = True
 
-    order = [
-        "electronics_placeholder",
-        "rear_bulkhead",
-        "laser_CPS635",
-        "laser_CPS520",
-        "laser_CPS450",
-        "adapter_CPS635",
-        "adapter_CPS520",
-        "adapter_CPS450",
-        "heat_pad_placeholder",
-        "fold_CPS635",
-        "fold_CPS520",
-        "fold_CPS450",
-        "dichroic_635",
-        "dichroic_DMLP550",
-        "dichroic_DMLP490",
-        "combiner_bay",
-        "indexer_placeholder",
-        "pallet_placeholder",
-        "escape_wheel",
-        "flexure_anchor_ring",
-        "flexure_leaves",
-        "bearing_1",
-        "dove_carrier",
-        "dove_prism",
-        "balance_ring",
-        "bearing_2",
-        "optical_barrel",
-        "exit_optic_placeholder",
-        "window_placeholder",
-        "front_bulkhead",
+    # Axial groups bottom -> top (assembly order). Small radial spread only within a layer.
+    stages = [
+        (["laser_CPS635", "laser_CPS520", "laser_CPS450", "adapter_CPS635", "adapter_CPS520", "adapter_CPS450"], 0.010),
+        (["fold_CPS635", "fold_CPS520", "fold_CPS450", "dichroic_635", "dichroic_DMLP550", "dichroic_DMLP490"], 0.008),
+        (["escape_wheel", "pallet_placeholder", "indexer_placeholder"], 0.010),
+        (["bearing_1", "dove_carrier", "dove_prism", "bearing_2"], 0.008),
+        (["flexure_anchor_ring", "flexure_leaves", "balance_ring"], 0.008),
+        (["optical_barrel", "exit_optic_placeholder", "window_placeholder"], 0.008),
     ]
 
-    gap = 0.012
-    cursor = 0.0
-    for name in order:
-        obj = by_name.get(name)
-        if obj is None:
+    cursor = 0.02
+    stage_z = []
+    for names, gap in stages:
+        present = [n for n in names if n in by_name]
+        if not present:
             continue
-        c = world_centroid(obj)
-        obj.location.z += cursor - c.z
-        if name.startswith("laser_") or name.startswith("adapter_") or name.startswith("fold_"):
-            radial = math.hypot(c.x, c.y)
-            if radial > 1e-6:
-                push = 0.020
-                obj.location.x += (c.x / radial) * push
-                obj.location.y += (c.y / radial) * push
-        if name.startswith("dichroic"):
-            obj.location.x += 0.015
-        if name == "electronics_placeholder":
-            obj.location.x += 0.040
-        if name == "dove_prism":
-            obj.location.x += 0.020
-        if name == "balance_ring":
-            obj.location.x -= 0.016
-        if name == "escape_wheel":
-            obj.location.x += 0.018
-        cursor += gap
+        zs = [world_centroid(by_name[n]).z for n in present]
+        z_mid = sum(zs) / len(zs)
+        for n in present:
+            obj = by_name[n]
+            c = world_centroid(obj)
+            obj.location.z += cursor - z_mid
+            # keep near axis; tiny radial fan for co-planar lasers only
+            if n.startswith("laser_") or n.startswith("adapter_"):
+                radial = math.hypot(c.x, c.y)
+                if radial > 1e-6:
+                    obj.location.x += (c.x / radial) * 0.006
+                    obj.location.y += (c.y / radial) * 0.006
+        stage_z.append((present[0], cursor))
+        cursor += gap + 0.018
 
-    if "chassis" in by_name:
-        ch = by_name["chassis"]
-        c = world_centroid(ch)
-        ch.location.z += 0.10 - c.z
-        ch.location.x -= 0.040
+    # Legend far right; leaders/text far left so neither overlaps geometry
+    add_legend(origin=(0.055, -0.032, 0.155))
+    add_scale_bar(z=-0.012, y=0.0, x0=-0.018, length_mm=50.0)
+    add_text("Exploded view [modeled] axial assembly order", (-0.050, -0.045, cursor + 0.018), size=0.0034)
 
-    add_legend(origin=(0.062, -0.040, 0.22))
-    add_scale_bar(z=-0.012, y=0.0, x0=0.000, length_mm=50.0)
-    add_text("Exploded view [modeled]", (-0.01, -0.045, 0.355), size=0.0040)
+    label_plan = [
+        ("laser_CPS635", "1 Lasers", 0.018),
+        ("dichroic_DMLP550", "2 Combiner", 0.042),
+        ("escape_wheel", "3 Escapement", 0.066),
+        ("dove_carrier", "4 Dove+carrier", 0.092),
+        ("balance_ring", "5 Balance/flex", 0.116),
+        ("window_placeholder", "6 Exit/window", 0.140),
+    ]
+    for name, label, z_txt in label_plan:
+        if name not in by_name:
+            continue
+        t = tip_of(by_name, name, (0, 0, z_txt))
+        # RIGHT align so label text grows away from the stack
+        add_leader(
+            label,
+            (min(t.x, 0.004), 0.003, t.z),
+            (-0.022, -0.040, z_txt),
+            size=0.0026,
+            align="RIGHT",
+        )
 
-    def L(name, label, tx=0.055):
-        t = tip_of(by_name, name, (0, 0, 0.1))
-        add_leader(label, (t.x, t.y, t.z), (tx, -0.035, t.z), size=0.0030)
-
-    L("laser_CPS635", "Lasers")
-    L("dichroic_DMLP550", "Combiner")
-    L("escape_wheel", "Escapement")
-    L("dove_carrier", "Dove + carrier")
-    L("balance_ring", "Balance")
-    L("window_placeholder", "Exit / window")
-
-    # Tight orthographic frame: smaller ortho_scale fills the stack (was tiny at 0.50)
-    add_camera((0.02, -0.55, 0.17), (0.02, 0.0, 0.17), lens=35, ortho_scale=0.36)
+    z_cam = cursor * 0.48
+    add_camera((0.0, -0.60, z_cam), (0.0, 0.0, z_cam), lens=35, ortho_scale=max(0.30, cursor * 1.05 + 0.06))
     configure_render(OUT / "02_exploded.png")
 
 def render_side_section_beam():

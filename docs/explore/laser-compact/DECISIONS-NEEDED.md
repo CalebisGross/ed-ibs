@@ -118,8 +118,9 @@ Format: conflict, why it bites a laser-compact layout, options (no silent pick).
 
 ## D-N14. Motorized pan/tilt moving head (Caleb LDI request)
 
-- **Conflict:** Pan/tilt continuously reorients gravity on the flexure oscillator and couples angular acceleration into the 1-DOF time base. Locked D-37 (any orientation + 0.25 mm radial shift) is already OPEN on main [S]. `EscapementSolver` does not model base motion [S]. Predicted α_max ≈ 1300 deg/s^2 for a 0.5 deg bias budget at study I/K [C `mover_oscillator_disturbance.py`]. Faster entertainment mover profiles exceed that budget. FDA/CDRH variance geometry also gets harder with a moving optical axis [S WHY-FIXED.md].
-- **Study action:** Document the mover (WHY-FIXED.md, PAN-TILT.md, CAD yoke) with an accel-limited profile. Do **not** retune EscapementSolver constants.
+- **Conflict:** Pan/tilt continuously reorients gravity on the flexure oscillator and couples angular acceleration into the 1-DOF time base. Locked D-37 (any orientation + 0.25 mm radial shift) is already OPEN on main [S]. `EscapementSolver` does not model base motion [S]. Predicted α_max ≈ 1300 deg/s^2 for a **0.5 deg study bias assumption** (not a locked target) at study I/K [C `mover_oscillator_disturbance.py`]. Faster entertainment mover profiles exceed that budget. FDA/CDRH variance geometry also gets harder with a moving optical axis [S WHY-FIXED.md].
+- **Packaging (Run 6):** Compact yoke clears swept pan/tilt with >= 3 mm margin [C]. Envelope above clamp ≈ 3.57 L vs current fixed 3.17 L; long-end CM-shifted sweep sets the floor [C]. Tilt axis at lumped CM (offset -14 mm from mid) [A/C].
+- **Study action:** Document the mover (WHY-FIXED.md, PAN-TILT.md, CAD yoke + swept check) with an accel-limited profile. Do **not** retune EscapementSolver constants.
 - **Options:**
   1. Keep moving head; enforce α_max / S-curve / blackout-on-move; keep D-37 as a FEA gate.
   2. Keep moving head; relax D-37 for this SKU.
