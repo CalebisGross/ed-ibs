@@ -71,3 +71,15 @@ DMX virtual: pan / pan fine / tilt / tilt fine / speed / blackout-on-move beside
 Renders: 05 hero, 06 drive cutaway, 07 scale compare, 02 axial explode.
 
 Unverified: prices, weighed CM, FEA for 0.25 mm, slip-ring noise on diode current, FDA path for a moving optical axis.
+
+## Stage awareness (paste as Caleb)
+
+I approved adding stage awareness on `explore/laser-compact` (still no PR / no merge). Simulation and design only. No real DMX, laser, or actuator control.
+
+What landed:
+1. STAGE-AWARE.md: absolute home (Omron EE-SX672A class on pan/tilt), LSM6DSO IMU under the base for hang / patch check, fixture patch + IK for 540/270 with shortest-path and singularity handling, stage keep-out boxes and half-spaces (3 m / 2.5 m as configurable geometry), and how that differs from Pangolin BAM/PASS. Design concept only. Not certified. FDA/CDRH variance for a moving-aim laser is unverified.
+2. Pure TypeScript in sim/src/stageAware/ with vitest coverage (pose, IK round trips, inverted hang, singularity, zone blanking on a sweep, blank on lost homing / IMU disagree).
+3. CAD placeholders for the two home sensors and the IMU on the Run 6 yoke; swept clearance still gates >= 3 mm. Blender render for sensors was skipped in this environment (no EGL).
+4. New decisions D-N16 (stage awareness), D-N17 (homing/IMU), D-N18 (aim-mode DMX). EscapementSolver untouched.
+
+I will paste this onto issue #21 myself if the agent comment API is still 403.

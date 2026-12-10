@@ -48,6 +48,14 @@ ALLOWED_STATIC = {
     frozenset({"pan_flange", "yoke_bridge"}),
     frozenset({"pan_flange", "yoke_arm_pos"}),
     frozenset({"pan_flange", "yoke_arm_neg"}),
+    frozenset({"mover_base", "pan_home_sensor"}),
+    frozenset({"pan_flange", "pan_home_flag"}),
+    frozenset({"yoke_arm_pos", "tilt_home_sensor"}),
+    frozenset({"tilt_shaft", "tilt_home_flag"}),
+    frozenset({"tilt_home_sensor", "tilt_home_flag"}),
+    frozenset({"pan_home_sensor", "pan_home_flag"}),
+    frozenset({"tilt_pulley_shaft", "tilt_home_flag"}),
+    frozenset({"tilt_pulley_shaft", "tilt_home_sensor"}),
 }
 
 
@@ -201,6 +209,8 @@ def main() -> int:
     pan_allowed |= {
         frozenset({"pan_bearing_post", "pan_pulley_column"}),
         frozenset({"slip_ring", "pan_pulley_column"}),
+        frozenset({"pan_home_sensor", "pan_home_flag"}),
+        frozenset({"mover_base", "pan_home_flag"}),
     }
 
     pan_hits = []

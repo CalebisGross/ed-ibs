@@ -12,6 +12,7 @@ Simulation and design study only. No real laser, DMX, or actuator control code. 
 | [PACKAGING.md](./PACKAGING.md) | Volume budget, layouts, touring checklist |
 | [WHY-FIXED.md](./WHY-FIXED.md) | Why touring lasers stay fixed-mount; moving-head design approaches |
 | [PAN-TILT.md](./PAN-TILT.md) | Yoke, motors, slip ring, accel budget, DMX channels |
+| [STAGE-AWARE.md](./STAGE-AWARE.md) | Homing, IMU, patch, IK, stage keep-outs, virtual DMX |
 | [TOOLS.md](./TOOLS.md) | Tools actually installed and run in the VM |
 | [DECISIONS-NEEDED.md](./DECISIONS-NEEDED.md) | Conflicts with locked targets, options for Caleb |
 | [BOM.md](./BOM.md) / [BOM.csv](./BOM.csv) | Off-the-shelf parts with vendor, PN, URL, price status |
@@ -27,6 +28,8 @@ Under `explore/laser-compact/`:
 - `scripts/mover_oscillator_disturbance.py` (predicted accel budget)
 - `renders/*.png`
 - `tools/` working examples
+
+Stage-awareness sim code (pure functions + tests): `sim/src/stageAware/` and `sim/tests/stageAware.test.ts`.
 
 ## Headline size result (pass 3 head + mover)
 

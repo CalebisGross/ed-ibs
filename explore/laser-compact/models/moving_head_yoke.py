@@ -358,6 +358,63 @@ def build_parts() -> list[Part]:
         )
     )
 
+    # --- Stage-awareness sensors (catalog envelopes) [S/T] ---
+    # Omron EE-SX672A class ~13 x 7.2 x 19.1 mm [S]
+    # Pan home UNDER the deck so the rotating yoke cannot hit it (Run 6 pan sweep) [C].
+    SX_W, SX_D, SX_H = 13.0, 7.2, 19.1
+    parts.append(
+        Part(
+            "pan_home_sensor",
+            "catalog",
+            (0.85, 0.25, 0.15),
+            "Omron EE-SX672A-class pan home under deck [S]",
+            _box(SX_W, SX_D, SX_H, -20.0, 22.0, -SX_H / 2 - 1.0),
+            "fixed",
+        )
+    )
+    parts.append(
+        Part(
+            "pan_home_flag",
+            "study",
+            (0.9, 0.9, 0.2),
+            "Pan index flag through base slot (sheet Al) [T]",
+            _box(1.5, 10.0, 18.0, -20.0, 22.0, z_deck - 6.0),
+            "yoke",
+        )
+    )
+    # Tilt index: outboard of 80T on +Y; stays with yoke (outside head |x|<=OD/2) [C]
+    parts.append(
+        Part(
+            "tilt_home_sensor",
+            "catalog",
+            (0.85, 0.25, 0.15),
+            "Omron EE-SX672A-class tilt home outboard of drive arm [S]",
+            _box(SX_W, SX_D, SX_H, pulley_x0 + PULLEY_H + SX_W / 2 + 2.0, 20.0, z_tilt),
+            "yoke",
+        )
+    )
+    parts.append(
+        Part(
+            "tilt_home_flag",
+            "study",
+            (0.9, 0.9, 0.2),
+            "Tilt index flag on shaft outboard [T]",
+            _box(2.0, 8.0, 6.0, pulley_x0 + PULLEY_H + 1.0, 20.0, z_tilt),
+            "yoke",
+        )
+    )
+    # IMU breakout under base, clear of pan motor (Adafruit LSM6DSOX ~25 x 18 mm [S])
+    parts.append(
+        Part(
+            "imu_breakout",
+            "catalog",
+            (0.2, 0.7, 0.85),
+            "ST LSM6DSO / Adafruit LSM6DSOX breakout under base [S]",
+            _box(25.0, 18.0, 3.0, -32.0, -22.0, -NEMA14_L - 2.0),
+            "fixed",
+        )
+    )
+
     yoke_x_extent = pulley_x0 + PULLEY_H
     yoke_y_extent = abs(tilt_motor_y) + NEMA11_L / 2
     build_parts.layout = {

@@ -63,6 +63,9 @@ Added for Caleb's LDI request (motorized moving head). Dims from vendor catalogs
 | TB1 | GT2 timing belt 6 mm | McMaster-Carr | GT2 6 mm family | 2 | Cut length to pan/tilt center distance [T] | not captured | 2026-12-08 | https://www.mcmaster.com/products/timing-belts/ | UNVERIFIED PN/price |
 | TP1 | GT2 pulley 16T / 80T | McMaster-Carr | GT2 pulley family | 4 | 16T motor + 80T load per axis [T] | not captured | 2026-12-08 | https://www.mcmaster.com/products/timing-belt-pulleys/ | UNVERIFIED PN/price |
 | DR1 | Microstep driver | Moons' | SR2/SR4 class (or TMC2209 lab stand-in) | 2 | Match motor current; stall detect with encoder [T/S] | price unverified | 2026-12-08 | https://www.moonsindustries.com/ | UNVERIFIED PN/price |
+| HS1 | Pan home slot sensor | Omron | EE-SX672A | 1 | Photomicrosensor, under deck [S] | price unverified | 2026-12-10 | https://www.ia.omron.com/product/item/ee_sx672a/ | UNVERIFIED price |
+| HS2 | Tilt home slot sensor | Omron | EE-SX672A | 1 | Photomicrosensor, outboard drive arm [S] | price unverified | 2026-12-10 | https://www.ia.omron.com/product/item/ee_sx672a/ | UNVERIFIED price |
+| IMU1 | 6-axis IMU | ST / Adafruit | LSM6DSO / LSM6DSOX breakout 4517 | 1 | Under base; hang / pitch-roll sense [S] | about 15 USD breakout list; unverified | 2026-12-10 | https://www.st.com/en/mems-and-sensors/lsm6dso.html ; https://www.adafruit.com/product/4517 | UNVERIFIED price |
 
 Yoke plates, pan column, and tilt shafts are cut from catalog Al plate / precision shaft stock (McMaster) but final machining is custom.
 

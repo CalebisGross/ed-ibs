@@ -287,6 +287,66 @@
       ],
       "note": "Clear bore hint 6 mm [T]",
       "stl": "models/generated/parts/mover/head_bore_hint.stl"
+    },
+    {
+      "name": "pan_home_sensor",
+      "kind": "catalog",
+      "group": "fixed",
+      "color": [
+        0.85,
+        0.25,
+        0.15
+      ],
+      "note": "Omron EE-SX672A-class pan home under deck [S]",
+      "stl": "models/generated/parts/mover/pan_home_sensor.stl"
+    },
+    {
+      "name": "pan_home_flag",
+      "kind": "study",
+      "group": "yoke",
+      "color": [
+        0.9,
+        0.9,
+        0.2
+      ],
+      "note": "Pan index flag through base slot (sheet Al) [T]",
+      "stl": "models/generated/parts/mover/pan_home_flag.stl"
+    },
+    {
+      "name": "tilt_home_sensor",
+      "kind": "catalog",
+      "group": "yoke",
+      "color": [
+        0.85,
+        0.25,
+        0.15
+      ],
+      "note": "Omron EE-SX672A-class tilt home outboard of drive arm [S]",
+      "stl": "models/generated/parts/mover/tilt_home_sensor.stl"
+    },
+    {
+      "name": "tilt_home_flag",
+      "kind": "study",
+      "group": "yoke",
+      "color": [
+        0.9,
+        0.9,
+        0.2
+      ],
+      "note": "Tilt index flag on shaft outboard [T]",
+      "stl": "models/generated/parts/mover/tilt_home_flag.stl"
+    },
+    {
+      "name": "imu_breakout",
+      "kind": "catalog",
+      "group": "fixed",
+      "color": [
+        0.2,
+        0.7,
+        0.85
+      ],
+      "note": "ST LSM6DSO / Adafruit LSM6DSOX breakout under base [S]",
+      "stl": "models/generated/parts/mover/imu_breakout.stl"
     }
   ]
 }

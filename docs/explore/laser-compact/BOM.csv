@@ -31,3 +31,6 @@ SR1b,Capsule slip ring alt,SenRing,SNM012A-12,0,"OD 12.5 mm L 25 mm alt",,UNVERI
 TB1,GT2 timing belt 6mm,McMaster-Carr,GT2-6mm-family,2,"Cut to pan/tilt centers",,UNVERIFIED_PN,2026-12-08,https://www.mcmaster.com/products/timing-belts/,mover
 TP1,GT2 pulley 16T/80T,McMaster-Carr,GT2-pulley-family,4,"16T motor + 80T load",,UNVERIFIED_PN,2026-12-08,https://www.mcmaster.com/products/timing-belt-pulleys/,mover
 DR1,Microstep driver,Moons,SR2-SR4-or-TMC2209,2,"Match motor current",,UNVERIFIED_PRICE,2026-12-08,https://www.moonsindustries.com/,mover
+HS1,Pan home slot sensor,Omron,EE-SX672A,1,"Photomicrosensor under deck",,UNVERIFIED_PRICE,2026-12-10,https://www.ia.omron.com/product/item/ee_sx672a/,mover
+HS2,Tilt home slot sensor,Omron,EE-SX672A,1,"Photomicrosensor drive arm",,UNVERIFIED_PRICE,2026-12-10,https://www.ia.omron.com/product/item/ee_sx672a/,mover
+IMU1,IMU breakout,ST-Adafruit,LSM6DSOX-4517,1,"Under base hang sense",,UNVERIFIED_PRICE,2026-12-10,https://www.adafruit.com/product/4517,mover

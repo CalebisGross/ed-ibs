@@ -135,6 +135,31 @@ Format: conflict, why it bites a laser-compact layout, options (no silent pick).
   2. Add virtual faders in sim later (separate change).
   3. Separate mover personality vs laser-fixed personality.
 
+## D-N16. Stage awareness (patch + IK + stage keep-outs)
+
+- **Conflict:** A moving-aim laser needs pose trust (home + IMU) and stage-frame keep-outs. That is **not** the same as Pangolin BAM/PASS (scanner-frame / projector hardware). FDA/CDRH variance for moving-aim remains unverified [S STAGE-AWARE.md]. Geometric blanking in sim is a design concept, not a certified safety function.
+- **Study action:** Document STAGE-AWARE.md; ship pure TS in `sim/src/stageAware/` with unit tests. Do **not** drive real DMX/laser hardware. Do **not** retune EscapementSolver.
+- **Options:**
+  1. Keep stage-XYZ aim + stage keep-outs as sim-only; operator owns variance.
+  2. Require fixed-mount for any variance-class show; mover is effects-only / blanked.
+  3. Pursue a formal variance path with third-party LSO (out of scope here).
+
+## D-N17. Homing / IMU absolute pose for the mover
+
+- **Conflict:** Without absolute home and hang sense, stage IK and keep-outs are untrusted. Homing repeatability (±0.05 deg) is an **assumption** [A]. IMU static tilt (~±1 deg class) is datasheet/practice [A/S], not measured on this fixture.
+- **Options:**
+  1. Omron EE-SX672A pan/tilt homes + LSM6DSO under base (STAGE-AWARE / CAD placeholders).
+  2. Hall + magnet homes instead of optical slots.
+  3. Absolute encoders on both axes (cost / slip-ring channels).
+
+## D-N18. Virtual DMX aim mode (raw pan/tilt vs stage XYZ)
+
+- **Conflict:** Extends D-N15 with aim mode, target X/Y/Z, zone enable. Zone bypass must not be silent in show mode [T STAGE-AWARE.md].
+- **Options:**
+  1. Docs + sim types only (this explore).
+  2. Wire virtual faders in ConsolePane later.
+  3. Separate personality for stage-aware mover vs fixed laser.
+
 ---
 
 ## Top decisions still open
@@ -147,3 +172,5 @@ Format: conflict, why it bites a laser-compact layout, options (no silent pick).
 6. Resolve leaf free-span vs radial gap (sizing L0=12 mm vs clipped CAD span).
 7. Moving head vs fixed mount for the escapement laser SKU (D-N14).
 8. Whether D-37 stays binding under continuous pan/tilt reorientation.
+9. Stage awareness vs fixed-mount for variance-class shows (D-N16).
+10. Homing / IMU part choice and measured repeatability (D-N17).

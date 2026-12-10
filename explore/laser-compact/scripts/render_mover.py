@@ -28,6 +28,11 @@ COLORS = {
     "slip_ring": (0.85, 0.65, 0.15),
     "pan_motor_NEMA14": (0.15, 0.45, 0.80),
     "tilt_motor_NEMA11": (0.15, 0.65, 0.35),
+    "pan_home_sensor": (0.85, 0.25, 0.15),
+    "tilt_home_sensor": (0.85, 0.25, 0.15),
+    "pan_home_flag": (0.9, 0.9, 0.2),
+    "tilt_home_flag": (0.9, 0.9, 0.2),
+    "imu_breakout": (0.2, 0.7, 0.85),
     "pan_pulley_motor": (0.55, 0.55, 0.58),
     "pan_pulley_column": (0.55, 0.55, 0.58),
     "tilt_pulley_motor": (0.55, 0.55, 0.58),
@@ -259,12 +264,30 @@ def render_scale_compare():
     configure_render(OUT / "07_mover_scale_compare.png")
 
 
+def render_sensors():
+    objs, by, man = load_mover()
+    lay = man["layout_mm"]
+    add_text("Stage-aware sensors [modeled]", (-0.08, -0.05, 0.22), size=0.0055)
+    add_text("Pan/tilt EE-SX homes + LSM6DSO under base", (-0.08, -0.05, 0.205), size=0.0035)
+    add_text("pan home EE-SX", (0.02, -0.04, 0.035), size=0.0030)
+    add_text("tilt home EE-SX", (0.045, -0.04, lay["z_tilt"] * 0.001 + 0.01), size=0.0030)
+    add_text("IMU LSM6DSO", (-0.070, -0.04, -0.050), size=0.0030)
+    add_scale_bar(x0=-0.04, z=-0.075)
+    add_camera((0.30, -0.36, 0.06), (0.0, 0.0, 0.05), ortho_scale=0.36)
+    configure_render(OUT / "08_stage_aware_sensors.png")
+
+
 def main():
     only = None
     for a in sys.argv:
         if a.startswith("--only="):
             only = a.split("=", 1)[1]
-    jobs = {"05": render_hero, "06": render_drive_cutaway, "07": render_scale_compare}
+    jobs = {
+        "05": render_hero,
+        "06": render_drive_cutaway,
+        "07": render_scale_compare,
+        "08": render_sensors,
+    }
     if only:
         for k in only.split(","):
             jobs[k]()
@@ -272,6 +295,7 @@ def main():
         render_hero()
         render_drive_cutaway()
         render_scale_compare()
+        render_sensors()
     print("Mover renders written to", OUT)
 
 
