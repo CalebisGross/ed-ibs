@@ -1,0 +1,320 @@
+{
+  "solidcraft_version": "solidcraft-cli 0.69.0",
+  "cadquery_version": "2.8.0",
+  "overall_parity_pass": true,
+  "parts": [
+    {
+      "part": "ed10_side_arm",
+      "parity_pass": true,
+      "volume_cq_mm3": 45704.5011,
+      "volume_sc_mm3": 45704.5011,
+      "volume_rel_err": 2.865521643621439e-15,
+      "bbox_cq_mm": [
+        -0.0,
+        -25.0,
+        -0.0,
+        160.0,
+        25.0,
+        6.0
+      ],
+      "bbox_sc_mm": [
+        -0.0,
+        -25.0,
+        -0.0,
+        160.0,
+        25.0,
+        6.0
+      ],
+      "bbox_max_err_mm": 8.881784197001252e-16,
+      "symmetric_diff_mm3": 0.0,
+      "symmetric_diff_ratio": 0.0,
+      "holes_cq": [
+        {
+          "cx": 30.0,
+          "cy": 0.0,
+          "dia": 20.0
+        },
+        {
+          "cx": 150.0,
+          "cy": -14.0,
+          "dia": 6.6
+        },
+        {
+          "cx": 150.0,
+          "cy": 14.0,
+          "dia": 6.6
+        }
+      ],
+      "holes_sc": [
+        {
+          "cx": 30.0,
+          "cy": 0.0,
+          "dia": 20.0
+        },
+        {
+          "cx": 150.0,
+          "cy": -14.0,
+          "dia": 6.6
+        },
+        {
+          "cx": 150.0,
+          "cy": 14.0,
+          "dia": 6.6
+        }
+      ],
+      "holes_match": true,
+      "max_hole_dia_err_mm": 0.0,
+      "max_hole_ctr_err_mm": 0.0,
+      "dxf_cq": {
+        "entity_types": {
+          "LINE": 4,
+          "CIRCLE": 3
+        },
+        "has_mesh": false,
+        "circles": [
+          {
+            "cx": 30.0,
+            "cy": 0.0,
+            "dia": 20.0
+          },
+          {
+            "cx": 150.0,
+            "cy": -14.0,
+            "dia": 6.6
+          },
+          {
+            "cx": 150.0,
+            "cy": 14.0,
+            "dia": 6.6
+          }
+        ],
+        "bbox_2d": [
+          0.0,
+          -25.0,
+          160.0,
+          25.0
+        ]
+      },
+      "dxf_sc": {
+        "entity_types": {
+          "LINE": 4,
+          "CIRCLE": 3
+        },
+        "has_mesh": false,
+        "circles": [
+          {
+            "cx": 30.0,
+            "cy": 0.0,
+            "dia": 20.0
+          },
+          {
+            "cx": 150.0,
+            "cy": -14.0,
+            "dia": 6.6
+          },
+          {
+            "cx": 150.0,
+            "cy": 14.0,
+            "dia": 6.6
+          }
+        ],
+        "bbox_2d": [
+          0.0,
+          -25.0,
+          160.0,
+          25.0
+        ]
+      },
+      "dxf_bbox_max_err_mm": 0.0,
+      "dxf_circles_match": true,
+      "tag": "C"
+    },
+    {
+      "part": "ed10_top_block",
+      "parity_pass": true,
+      "volume_cq_mm3": 176902.4518,
+      "volume_sc_mm3": 176902.4518,
+      "volume_rel_err": 1.1516336329425205e-15,
+      "bbox_cq_mm": [
+        -91.0,
+        -25.0,
+        -0.0,
+        91.0,
+        25.0,
+        20.0
+      ],
+      "bbox_sc_mm": [
+        -91.0,
+        -25.0,
+        -0.0,
+        91.0,
+        25.0,
+        20.0
+      ],
+      "bbox_max_err_mm": 0.0,
+      "symmetric_diff_mm3": 0.0,
+      "symmetric_diff_ratio": 0.0,
+      "holes_cq": [
+        {
+          "cx": -71.0,
+          "cy": -14.0,
+          "dia": 6.6
+        },
+        {
+          "cx": -71.0,
+          "cy": 14.0,
+          "dia": 6.6
+        },
+        {
+          "cx": 0.0,
+          "cy": 0.0,
+          "dia": 10.2
+        },
+        {
+          "cx": 42.0,
+          "cy": 0.0,
+          "dia": 6.8
+        },
+        {
+          "cx": 71.0,
+          "cy": -14.0,
+          "dia": 6.6
+        },
+        {
+          "cx": 71.0,
+          "cy": 14.0,
+          "dia": 6.6
+        }
+      ],
+      "holes_sc": [
+        {
+          "cx": -71.0,
+          "cy": -14.0,
+          "dia": 6.6
+        },
+        {
+          "cx": -71.0,
+          "cy": 14.0,
+          "dia": 6.6
+        },
+        {
+          "cx": 0.0,
+          "cy": -0.0,
+          "dia": 10.2
+        },
+        {
+          "cx": 42.0,
+          "cy": 0.0,
+          "dia": 6.8
+        },
+        {
+          "cx": 71.0,
+          "cy": -14.0,
+          "dia": 6.6
+        },
+        {
+          "cx": 71.0,
+          "cy": 14.0,
+          "dia": 6.6
+        }
+      ],
+      "holes_match": true,
+      "max_hole_dia_err_mm": 0.0,
+      "max_hole_ctr_err_mm": 0.0,
+      "dxf_cq": {
+        "entity_types": {
+          "LINE": 4,
+          "CIRCLE": 6
+        },
+        "has_mesh": false,
+        "circles": [
+          {
+            "cx": -71.0,
+            "cy": -14.0,
+            "dia": 6.6
+          },
+          {
+            "cx": -71.0,
+            "cy": 14.0,
+            "dia": 6.6
+          },
+          {
+            "cx": 0.0,
+            "cy": 0.0,
+            "dia": 10.2
+          },
+          {
+            "cx": 42.0,
+            "cy": 0.0,
+            "dia": 6.8
+          },
+          {
+            "cx": 71.0,
+            "cy": -14.0,
+            "dia": 6.6
+          },
+          {
+            "cx": 71.0,
+            "cy": 14.0,
+            "dia": 6.6
+          }
+        ],
+        "bbox_2d": [
+          -91.0,
+          -25.0,
+          91.0,
+          25.0
+        ]
+      },
+      "dxf_sc": {
+        "entity_types": {
+          "LINE": 4,
+          "CIRCLE": 6
+        },
+        "has_mesh": false,
+        "circles": [
+          {
+            "cx": -71.0,
+            "cy": -14.0,
+            "dia": 6.6
+          },
+          {
+            "cx": -71.0,
+            "cy": 14.0,
+            "dia": 6.6
+          },
+          {
+            "cx": 0.0,
+            "cy": 0.0,
+            "dia": 10.2
+          },
+          {
+            "cx": 42.0,
+            "cy": 0.0,
+            "dia": 6.8
+          },
+          {
+            "cx": 71.0,
+            "cy": -14.0,
+            "dia": 6.6
+          },
+          {
+            "cx": 71.0,
+            "cy": 14.0,
+            "dia": 6.6
+          }
+        ],
+        "bbox_2d": [
+          -91.0,
+          -25.0,
+          91.0,
+          25.0
+        ]
+      },
+      "dxf_bbox_max_err_mm": 0.0,
+      "dxf_circles_match": true,
+      "tag": "C"
+    }
+  ],
+  "note": "OCCT B-Rep symmetric boolean difference + hole + DXF parity check. Design files only."
+}

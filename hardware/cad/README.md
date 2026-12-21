@@ -1,0 +1,21 @@
+# ED-IBS Parametric CAD & Manufacturing Pipeline
+
+Script-based CadQuery 2.8+ (OCCT B-Rep) CAD generator driven from `ed_ibs_engine.schema.DeviceSpec`, with zero OpenSCAD and zero opaque meshes.
+
+## Contents
+
+- `ed_ibs_cad/baseline/`: Cut-part first pipeline (`ED-10` yoke + D-41 20 mm top block, `ED-02` bulkheads, `ED-03` sub-plate with D-40 pocket count `4|7|10` and D-11 outward relocation) plus full baseline assemblies for both D-39 OPEN chassis options (`round_od120_wall10`, `square_150x150`).
+- `ed_ibs_cad/compact/`: Issue #21 / `explore/laser-compact` Pass 3 laser head + Run 6 moving-head pan/tilt yoke with exact OCCT `BRepExtrema_DistShapeShape` swept-clearance check (`>= 3.0 mm` gate).
+- `ed_ibs_cad/solidcraft_pilot/`: Side-by-side SolidCraft CLI `v0.69.0` `ED-10` pilot and OCCT symmetric boolean difference / hole / DXF parity gate.
+- `ed_ibs_cad/dfm/`: Structured CSV/JSON BOM generators and OSH Cut / SendCutSend DFM pre-flight checker.
+
+## Running
+
+```bash
+"$HOME/.local/share/ed-ibs/engineering-venv/bin/python" -m ed_ibs_cad.cli all
+"$HOME/.local/share/ed-ibs/engineering-venv/bin/pytest" hardware/cad/tests -v
+```
+
+## Not claimed
+
+All STEP AP242, 2D DXF, BOM, and DFM files are **design files only**. They are not machine-ready, not quoted, not structurally certified, not proof-load tested, and not validated hardware.

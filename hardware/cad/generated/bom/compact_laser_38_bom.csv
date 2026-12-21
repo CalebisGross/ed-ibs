@@ -1,0 +1,16 @@
+part_id,name,material,thickness_mm,qty,process,decision_id,status
+C-TUBE,1.500 in x 0.049 in Wall Tube,6061-T6,1.245,1,COTS cut,D-N10,OPEN
+C-L1,Thorlabs CPS635 635 nm 4.5 mW,Diode module,11.0,1,COTS,D-N9,OPEN Class 3R stand-in
+C-L2,Thorlabs CPS520 520 nm 4.5 mW,Diode module,11.0,1,COTS,D-N9,OPEN Class 3R stand-in
+C-L3,Thorlabs CPS450 450 nm 4.5 mW,Diode module,11.0,1,COTS,D-N9,OPEN Class 3R stand-in
+C-D1,DMLP490-class Longpass Dichroic,Glass,1.0,1,COTS,D-N1,UNVERIFIED_PN
+C-D2,DMLP550-class Longpass Dichroic,Glass,1.0,1,COTS,D-N1,UNVERIFIED_PN
+C-P1,Edmund #49-424 5x5x20.64 Dove,N-BK7,5.0,1,COTS,D-N1,OPEN
+C-F1,McMaster 5747T31 0.005 in Ti Shim,Ti Grade 2,0.127,1,COTS shim,D-N4,OPEN Gr2 vs Gr5
+C-MT1,Moons AM14HS50A0-01 NEMA14 Pan,Stepper,35.0,1,COTS,D-N14,OPEN
+C-MT2,Moons AM11HS5008-01 NEMA11 Tilt,Stepper,28.0,1,COTS,D-N14,OPEN
+C-SR1,Orbex 312M2-1200 Slip Ring 12x2A,Capsule,12.4,1,COTS,D-N14,OPEN
+C-HS1/2,Omron EE-SX672A Home Sensors,Optical slot,12.0,2,COTS,D-N17,OPEN
+C-IMU1,ST LSM6DSO IMU Breakout (4517),PCB,3.0,1,COTS,D-N17,OPEN
+C-BASE,Mover Base Plate 100x100x10 mm,6061-T6,10.0,1,Waterjet/CNC,D-N14,OPEN
+C-YOKE,Yoke Bridge & Arms (8/10 mm),6061-T6,10.0,1,Waterjet/CNC,D-N14,OPEN

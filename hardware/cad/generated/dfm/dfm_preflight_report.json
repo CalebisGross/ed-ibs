@@ -1,0 +1,210 @@
+{
+  "notice": "Design files only. DFM pre-flight is NOT machine-ready, NOT a quote, and NOT a structural or proof-load check.",
+  "overall_preflight_pass": true,
+  "parts_checked": 9,
+  "parts": [
+    {
+      "part_id": "ED-10A/B",
+      "name": "Yoke Side Arms (pair)",
+      "material": "6061-T6",
+      "thickness_mm": 6.0,
+      "nearest_inch_stock_in": 0.25,
+      "nearest_inch_stock_mm": 6.35,
+      "min_hole_dia_mm": 6.6,
+      "min_hole_req_laser_mm": 6.0,
+      "min_web_mm": 8.0,
+      "min_web_req_mm": 3.0,
+      "web_ok": true,
+      "hole_ok_for_laser": true,
+      "recommended_route": "OSH Cut / SendCutSend fiber laser sheet",
+      "shop_fit": "SHEET_LASER",
+      "preflight_pass": true,
+      "notes": [
+        "Nearest inch stock: 0.25 in (6.35 mm, delta +0.35 mm).",
+        "Finish 'Powdercoat black': SendCutSend supports Type II anodize / powdercoat; mask H7 bearing bores, dowel holes, and tapped threads."
+      ],
+      "tag": "C"
+    },
+    {
+      "part_id": "ED-10C",
+      "name": "Yoke Top Mounting Block (D-41)",
+      "material": "6061-T6",
+      "thickness_mm": 20.0,
+      "nearest_inch_stock_in": 0.75,
+      "nearest_inch_stock_mm": 19.05,
+      "min_hole_dia_mm": 6.6,
+      "min_hole_req_laser_mm": 20.0,
+      "min_web_mm": 10.7,
+      "min_web_req_mm": 5.0,
+      "web_ok": true,
+      "hole_ok_for_laser": false,
+      "recommended_route": "SendCutSend waterjet / CNC billet (exceeds 0.25 in laser sheet)",
+      "shop_fit": "WATERJET_OR_CNC",
+      "preflight_pass": true,
+      "notes": [
+        "Nearest inch stock: 0.75 in (19.05 mm, delta -0.95 mm).",
+        "Smallest hole 6.60 mm < 20.00 mm (1.0x t); drill/ream post-cut or route to CNC/waterjet.",
+        "Finish 'Powdercoat black': SendCutSend supports Type II anodize / powdercoat; mask H7 bearing bores, dowel holes, and tapped threads."
+      ],
+      "tag": "C"
+    },
+    {
+      "part_id": "ED-02-100",
+      "name": "Front Bulkhead Plate",
+      "material": "6061-T6",
+      "thickness_mm": 12.0,
+      "nearest_inch_stock_in": 0.5,
+      "nearest_inch_stock_mm": 12.7,
+      "min_hole_dia_mm": 3.0,
+      "min_hole_req_laser_mm": 12.0,
+      "min_web_mm": 5.88,
+      "min_web_req_mm": 3.0,
+      "web_ok": true,
+      "hole_ok_for_laser": false,
+      "recommended_route": "SendCutSend waterjet / CNC billet (exceeds 0.25 in laser sheet)",
+      "shop_fit": "WATERJET_OR_CNC",
+      "preflight_pass": true,
+      "notes": [
+        "Nearest inch stock: 0.5 in (12.70 mm, delta +0.70 mm).",
+        "Smallest hole 3.00 mm < 12.00 mm (1.0x t); drill/ream post-cut or route to CNC/waterjet.",
+        "Finish 'Type III hard anodize': SendCutSend supports Type II anodize / powdercoat; mask H7 bearing bores, dowel holes, and tapped threads."
+      ],
+      "tag": "C"
+    },
+    {
+      "part_id": "ED-02-200",
+      "name": "Rear Bulkhead Plate",
+      "material": "6061-T6",
+      "thickness_mm": 12.0,
+      "nearest_inch_stock_in": 0.5,
+      "nearest_inch_stock_mm": 12.7,
+      "min_hole_dia_mm": 3.0,
+      "min_hole_req_laser_mm": 12.0,
+      "min_web_mm": 5.88,
+      "min_web_req_mm": 3.0,
+      "web_ok": true,
+      "hole_ok_for_laser": false,
+      "recommended_route": "SendCutSend waterjet / CNC billet (exceeds 0.25 in laser sheet)",
+      "shop_fit": "WATERJET_OR_CNC",
+      "preflight_pass": true,
+      "notes": [
+        "Nearest inch stock: 0.5 in (12.70 mm, delta +0.70 mm).",
+        "Smallest hole 3.00 mm < 12.00 mm (1.0x t); drill/ream post-cut or route to CNC/waterjet.",
+        "Finish 'Type III hard anodize': SendCutSend supports Type II anodize / powdercoat; mask H7 bearing bores, dowel holes, and tapped threads."
+      ],
+      "tag": "C"
+    },
+    {
+      "part_id": "ED-03",
+      "name": "Remontoire & Gear Sub-Plate (D-40)",
+      "material": "7075-T6",
+      "thickness_mm": 8.0,
+      "nearest_inch_stock_in": 0.3125,
+      "nearest_inch_stock_mm": 7.938,
+      "min_hole_dia_mm": 3.0,
+      "min_hole_req_laser_mm": 8.0,
+      "min_web_mm": 8.0,
+      "min_web_req_mm": 2.0,
+      "web_ok": true,
+      "hole_ok_for_laser": false,
+      "recommended_route": "SendCutSend waterjet / CNC billet (exceeds 0.25 in laser sheet)",
+      "shop_fit": "WATERJET_OR_CNC",
+      "preflight_pass": true,
+      "notes": [
+        "Nearest inch stock: 0.3125 in (7.94 mm, delta -0.06 mm).",
+        "Smallest hole 3.00 mm < 8.00 mm (1.0x t); drill/ream post-cut or route to CNC/waterjet.",
+        "Finish 'Clear Type II anodize': SendCutSend supports Type II anodize / powdercoat; mask H7 bearing bores, dowel holes, and tapped threads."
+      ],
+      "tag": "C"
+    },
+    {
+      "part_id": "C-BASE",
+      "name": "Compact Mover Base Plate",
+      "material": "6061-T6",
+      "thickness_mm": 10.0,
+      "nearest_inch_stock_in": 0.375,
+      "nearest_inch_stock_mm": 9.525,
+      "min_hole_dia_mm": 22.0,
+      "min_hole_req_laser_mm": 10.0,
+      "min_web_mm": 39.0,
+      "min_web_req_mm": 2.5,
+      "web_ok": true,
+      "hole_ok_for_laser": true,
+      "recommended_route": "SendCutSend waterjet / CNC billet (exceeds 0.25 in laser sheet)",
+      "shop_fit": "WATERJET_OR_CNC",
+      "preflight_pass": true,
+      "notes": [
+        "Nearest inch stock: 0.375 in (9.53 mm, delta -0.47 mm).",
+        "Finish 'Type II anodize': SendCutSend supports Type II anodize / powdercoat; mask H7 bearing bores, dowel holes, and tapped threads."
+      ],
+      "tag": "C"
+    },
+    {
+      "part_id": "C-BRIDGE",
+      "name": "Compact Yoke Bridge",
+      "material": "6061-T6",
+      "thickness_mm": 10.0,
+      "nearest_inch_stock_in": 0.375,
+      "nearest_inch_stock_mm": 9.525,
+      "min_hole_dia_mm": 16.0,
+      "min_hole_req_laser_mm": 10.0,
+      "min_web_mm": 8.0,
+      "min_web_req_mm": 2.5,
+      "web_ok": true,
+      "hole_ok_for_laser": true,
+      "recommended_route": "SendCutSend waterjet / CNC billet (exceeds 0.25 in laser sheet)",
+      "shop_fit": "WATERJET_OR_CNC",
+      "preflight_pass": true,
+      "notes": [
+        "Nearest inch stock: 0.375 in (9.53 mm, delta -0.47 mm).",
+        "Finish 'Type II anodize': SendCutSend supports Type II anodize / powdercoat; mask H7 bearing bores, dowel holes, and tapped threads."
+      ],
+      "tag": "C"
+    },
+    {
+      "part_id": "C-ARM-POS",
+      "name": "Compact Yoke Drive Arm",
+      "material": "6061-T6",
+      "thickness_mm": 10.0,
+      "nearest_inch_stock_in": 0.375,
+      "nearest_inch_stock_mm": 9.525,
+      "min_hole_dia_mm": 8.0,
+      "min_hole_req_laser_mm": 10.0,
+      "min_web_mm": 4.0,
+      "min_web_req_mm": 2.5,
+      "web_ok": true,
+      "hole_ok_for_laser": false,
+      "recommended_route": "SendCutSend waterjet / CNC billet (exceeds 0.25 in laser sheet)",
+      "shop_fit": "WATERJET_OR_CNC",
+      "preflight_pass": true,
+      "notes": [
+        "Nearest inch stock: 0.375 in (9.53 mm, delta -0.47 mm).",
+        "Smallest hole 8.00 mm < 10.00 mm (1.0x t); drill/ream post-cut or route to CNC/waterjet.",
+        "Finish 'Type II anodize': SendCutSend supports Type II anodize / powdercoat; mask H7 bearing bores, dowel holes, and tapped threads."
+      ],
+      "tag": "C"
+    },
+    {
+      "part_id": "C-ARM-NEG",
+      "name": "Compact Yoke Idler Arm",
+      "material": "6061-T6",
+      "thickness_mm": 8.0,
+      "nearest_inch_stock_in": 0.3125,
+      "nearest_inch_stock_mm": 7.938,
+      "min_hole_dia_mm": 8.0,
+      "min_hole_req_laser_mm": 8.0,
+      "min_web_mm": 4.0,
+      "min_web_req_mm": 2.0,
+      "web_ok": true,
+      "hole_ok_for_laser": true,
+      "recommended_route": "SendCutSend waterjet / CNC billet (exceeds 0.25 in laser sheet)",
+      "shop_fit": "WATERJET_OR_CNC",
+      "preflight_pass": true,
+      "notes": [
+        "Nearest inch stock: 0.3125 in (7.94 mm, delta -0.06 mm).",
+        "Finish 'Type II anodize': SendCutSend supports Type II anodize / powdercoat; mask H7 bearing bores, dowel holes, and tapped threads."
+      ],
+      "tag": "C"
+    }
+  ]
+}

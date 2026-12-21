@@ -1,0 +1,156 @@
+{
+  "notice": "Design files only. Not machine-ready, validated, or certified.",
+  "item_count": 15,
+  "items": [
+    {
+      "part_id": "C-TUBE",
+      "name": "1.500 in x 0.049 in Wall Tube",
+      "material": "6061-T6",
+      "thickness_mm": 1.245,
+      "qty": 1,
+      "process": "COTS cut",
+      "decision_id": "D-N10",
+      "status": "OPEN"
+    },
+    {
+      "part_id": "C-L1",
+      "name": "Thorlabs CPS635 635 nm 4.5 mW",
+      "material": "Diode module",
+      "thickness_mm": 11.0,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N9",
+      "status": "OPEN Class 3R stand-in"
+    },
+    {
+      "part_id": "C-L2",
+      "name": "Thorlabs CPS520 520 nm 4.5 mW",
+      "material": "Diode module",
+      "thickness_mm": 11.0,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N9",
+      "status": "OPEN Class 3R stand-in"
+    },
+    {
+      "part_id": "C-L3",
+      "name": "Thorlabs CPS450 450 nm 4.5 mW",
+      "material": "Diode module",
+      "thickness_mm": 11.0,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N9",
+      "status": "OPEN Class 3R stand-in"
+    },
+    {
+      "part_id": "C-D1",
+      "name": "DMLP490-class Longpass Dichroic",
+      "material": "Glass",
+      "thickness_mm": 1.0,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N1",
+      "status": "UNVERIFIED_PN"
+    },
+    {
+      "part_id": "C-D2",
+      "name": "DMLP550-class Longpass Dichroic",
+      "material": "Glass",
+      "thickness_mm": 1.0,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N1",
+      "status": "UNVERIFIED_PN"
+    },
+    {
+      "part_id": "C-P1",
+      "name": "Edmund #49-424 5x5x20.64 Dove",
+      "material": "N-BK7",
+      "thickness_mm": 5.0,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N1",
+      "status": "OPEN"
+    },
+    {
+      "part_id": "C-F1",
+      "name": "McMaster 5747T31 0.005 in Ti Shim",
+      "material": "Ti Grade 2",
+      "thickness_mm": 0.127,
+      "qty": 1,
+      "process": "COTS shim",
+      "decision_id": "D-N4",
+      "status": "OPEN Gr2 vs Gr5"
+    },
+    {
+      "part_id": "C-MT1",
+      "name": "Moons AM14HS50A0-01 NEMA14 Pan",
+      "material": "Stepper",
+      "thickness_mm": 35.0,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N14",
+      "status": "OPEN"
+    },
+    {
+      "part_id": "C-MT2",
+      "name": "Moons AM11HS5008-01 NEMA11 Tilt",
+      "material": "Stepper",
+      "thickness_mm": 28.0,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N14",
+      "status": "OPEN"
+    },
+    {
+      "part_id": "C-SR1",
+      "name": "Orbex 312M2-1200 Slip Ring 12x2A",
+      "material": "Capsule",
+      "thickness_mm": 12.4,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N14",
+      "status": "OPEN"
+    },
+    {
+      "part_id": "C-HS1/2",
+      "name": "Omron EE-SX672A Home Sensors",
+      "material": "Optical slot",
+      "thickness_mm": 12.0,
+      "qty": 2,
+      "process": "COTS",
+      "decision_id": "D-N17",
+      "status": "OPEN"
+    },
+    {
+      "part_id": "C-IMU1",
+      "name": "ST LSM6DSO IMU Breakout (4517)",
+      "material": "PCB",
+      "thickness_mm": 3.0,
+      "qty": 1,
+      "process": "COTS",
+      "decision_id": "D-N17",
+      "status": "OPEN"
+    },
+    {
+      "part_id": "C-BASE",
+      "name": "Mover Base Plate 100x100x10 mm",
+      "material": "6061-T6",
+      "thickness_mm": 10.0,
+      "qty": 1,
+      "process": "Waterjet/CNC",
+      "decision_id": "D-N14",
+      "status": "OPEN"
+    },
+    {
+      "part_id": "C-YOKE",
+      "name": "Yoke Bridge & Arms (8/10 mm)",
+      "material": "6061-T6",
+      "thickness_mm": 10.0,
+      "qty": 1,
+      "process": "Waterjet/CNC",
+      "decision_id": "D-N14",
+      "status": "OPEN"
+    }
+  ]
+}

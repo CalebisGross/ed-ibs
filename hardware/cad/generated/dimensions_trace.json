@@ -1,0 +1,1046 @@
+{
+  "notice": "Design files only. Not machine-ready, validated, or certified.",
+  "dimension_count": 104,
+  "dimensions": [
+    {
+      "part": "ED-10",
+      "name": "inner_span_mm",
+      "value": 170.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 10; BP p1 Datum C",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_plate_t_mm",
+      "value": 6.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2; MAN p7-p8 (0.25 in stock note)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_width_mm",
+      "value": 50.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Derived cut-part pilot width",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_height_mm",
+      "value": 160.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Clears 120 OD / 150 sq half-height + margin",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "trunnion_bore_dia_mm",
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 20 (Dia 20.00 H7)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "top_block_t_mm",
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p7-p8 (0.75 in stock note)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "top_block_width_mm",
+      "value": 182.0,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "inner_span + 2*side_plate_t",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "m12_tap_drill_mm",
+      "value": 10.2,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 20 M12x1.75 6H Doughty clamp",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "m8_tap_drill_mm",
+      "value": 6.8,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p15 DIN 582 M8 safety eye nut",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "inner_span_mm",
+      "value": 170.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 10; BP p1 Datum C",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_plate_t_mm",
+      "value": 6.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2; MAN p7-p8 (0.25 in stock note)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_width_mm",
+      "value": 50.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Derived cut-part pilot width",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_height_mm",
+      "value": 160.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Clears 120 OD / 150 sq half-height + margin",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "trunnion_bore_dia_mm",
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 20 (Dia 20.00 H7)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "top_block_t_mm",
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p7-p8 (0.75 in stock note)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "top_block_width_mm",
+      "value": 182.0,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "inner_span + 2*side_plate_t",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "m12_tap_drill_mm",
+      "value": 10.2,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 20 M12x1.75 6H Doughty clamp",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "m8_tap_drill_mm",
+      "value": 6.8,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p15 DIN 582 M8 safety eye nut",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "register_od_mm",
+      "value": 108.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 20 (108.00 mm f7)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "thickness_mm",
+      "value": 12.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 10 (12.00 mm ground from 15 mm)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "front_m78_bore_mm",
+      "value": 77.25,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 20 (M78x0.75 6H)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "rear_clear_bore_mm",
+      "value": 56.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "D-02 working clear bore",
+      "decision_id": "D-02",
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "dowel_dia_mm",
+      "value": 3.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 20 (2x Dia 3.00 H7)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "blank_size_mm",
+      "value": 130.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 / MAN p3 (130x130x8 plate)",
+      "decision_id": "D-11",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "thickness_mm",
+      "value": 8.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 / MAN p3",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "pocket_dia_mm",
+      "value": 7.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2-p3 HR-02 (7.00 H7)",
+      "decision_id": "D-40",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "pocket_depth_mm",
+      "value": 3.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3",
+      "decision_id": "D-40",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "pocket_count",
+      "value": 4,
+      "unit": "count",
+      "tag": "T",
+      "source_ref": "D-40 parameterized 4 (BP) | 7 (MAN) | 10 (BOM)",
+      "decision_id": "D-40",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "outward_relocate",
+      "value": "True",
+      "unit": "bool",
+      "tag": "T",
+      "source_ref": "D-11 clear of 85 mm bearing housing",
+      "decision_id": "D-11",
+      "note": ""
+    },
+    {
+      "part": "ED-01",
+      "name": "chassis_profile",
+      "value": "round_od120_wall10",
+      "unit": "variant",
+      "tag": "T",
+      "source_ref": "D-39 OPEN (round MAN p1 vs square BP p1)",
+      "decision_id": "D-39",
+      "note": ""
+    },
+    {
+      "part": "ED-01",
+      "name": "length_mm",
+      "value": 280.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p1 / MAN p1",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-01",
+      "name": "trunnion_z_mm",
+      "value": 140.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p1 Datum C / MAN p1 Op 30",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "register_od_mm",
+      "value": 108.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 20 (108.00 mm f7)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "thickness_mm",
+      "value": 12.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 10 (12.00 mm ground from 15 mm)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "front_m78_bore_mm",
+      "value": 77.25,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 20 (M78x0.75 6H)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "rear_clear_bore_mm",
+      "value": 56.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "D-02 working clear bore",
+      "decision_id": "D-02",
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "dowel_dia_mm",
+      "value": 3.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 20 (2x Dia 3.00 H7)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "inner_span_mm",
+      "value": 170.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 10; BP p1 Datum C",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_plate_t_mm",
+      "value": 6.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2; MAN p7-p8 (0.25 in stock note)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_width_mm",
+      "value": 50.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Derived cut-part pilot width",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_height_mm",
+      "value": 160.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Clears 120 OD / 150 sq half-height + margin",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "trunnion_bore_dia_mm",
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 20 (Dia 20.00 H7)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "top_block_t_mm",
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p7-p8 (0.75 in stock note)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "top_block_width_mm",
+      "value": 182.0,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "inner_span + 2*side_plate_t",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "m12_tap_drill_mm",
+      "value": 10.2,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 20 M12x1.75 6H Doughty clamp",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "m8_tap_drill_mm",
+      "value": 6.8,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p15 DIN 582 M8 safety eye nut",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "blank_size_mm",
+      "value": 130.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 / MAN p3 (130x130x8 plate)",
+      "decision_id": "D-11",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "thickness_mm",
+      "value": 8.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 / MAN p3",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "pocket_dia_mm",
+      "value": 7.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2-p3 HR-02 (7.00 H7)",
+      "decision_id": "D-40",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "pocket_depth_mm",
+      "value": 3.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3",
+      "decision_id": "D-40",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "pocket_count",
+      "value": 4,
+      "unit": "count",
+      "tag": "T",
+      "source_ref": "D-40 parameterized 4 (BP) | 7 (MAN) | 10 (BOM)",
+      "decision_id": "D-40",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "outward_relocate",
+      "value": "True",
+      "unit": "bool",
+      "tag": "T",
+      "source_ref": "D-11 clear of 85 mm bearing housing",
+      "decision_id": "D-11",
+      "note": ""
+    },
+    {
+      "part": "ED-04",
+      "name": "variant",
+      "value": "working_56mm_bore",
+      "unit": "variant",
+      "tag": "T",
+      "source_ref": "D-08 parameterized envelope",
+      "decision_id": "D-08",
+      "note": ""
+    },
+    {
+      "part": "ED-04",
+      "name": "blade_thickness_mm",
+      "value": 0.25,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "D-04 working 0.25 vs BP 0.18",
+      "decision_id": "D-04",
+      "note": ""
+    },
+    {
+      "part": "ED-04",
+      "name": "hard_stop_gap_mm",
+      "value": 0.08,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "D-09 working 0.08 vs 0.05",
+      "decision_id": "D-09",
+      "note": ""
+    },
+    {
+      "part": "ED-04",
+      "name": "clear_inner_id_mm",
+      "value": 56.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Must preserve D-02 bore in working variant",
+      "decision_id": "D-02",
+      "note": ""
+    },
+    {
+      "part": "ED-05",
+      "name": "tooth_count",
+      "value": 15,
+      "unit": "count",
+      "tag": "S",
+      "source_ref": "BP p3 ED-05 (Z=15)",
+      "decision_id": "D-10",
+      "note": ""
+    },
+    {
+      "part": "ED-05",
+      "name": "od_mm",
+      "value": 14.8,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 ED-05 (Dia 14.80 mm)",
+      "decision_id": "D-42",
+      "note": ""
+    },
+    {
+      "part": "ED-05",
+      "name": "root_r_mm",
+      "value": 2.7,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "D-10 root_mode=table_dia_5p40",
+      "decision_id": "D-10",
+      "note": ""
+    },
+    {
+      "part": "ED-05",
+      "name": "clip_crest_to_od",
+      "value": "True",
+      "unit": "bool",
+      "tag": "T",
+      "source_ref": "D-42 clip [outer_r+0.15, 1.35] to 7.40 mm",
+      "decision_id": "D-42",
+      "note": ""
+    },
+    {
+      "part": "ED-07",
+      "name": "carrier_id_mm",
+      "value": 56.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "D-02 working 56 mm clear bore",
+      "decision_id": "D-02",
+      "note": ""
+    },
+    {
+      "part": "ED-11",
+      "name": "hatch_placeholder",
+      "value": "OPEN",
+      "unit": "spec",
+      "tag": "T",
+      "source_ref": "D-43 material/thickness/qty OPEN sub-items",
+      "decision_id": "D-43",
+      "note": ""
+    },
+    {
+      "part": "ED-01",
+      "name": "chassis_profile",
+      "value": "square_150x150",
+      "unit": "variant",
+      "tag": "T",
+      "source_ref": "D-39 OPEN (round MAN p1 vs square BP p1)",
+      "decision_id": "D-39",
+      "note": ""
+    },
+    {
+      "part": "ED-01",
+      "name": "length_mm",
+      "value": 280.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p1 / MAN p1",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-01",
+      "name": "trunnion_z_mm",
+      "value": 140.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p1 Datum C / MAN p1 Op 30",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "register_od_mm",
+      "value": 108.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 20 (108.00 mm f7)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "thickness_mm",
+      "value": 12.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 10 (12.00 mm ground from 15 mm)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "front_m78_bore_mm",
+      "value": 77.25,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 20 (M78x0.75 6H)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "rear_clear_bore_mm",
+      "value": 56.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "D-02 working clear bore",
+      "decision_id": "D-02",
+      "note": ""
+    },
+    {
+      "part": "ED-02",
+      "name": "dowel_dia_mm",
+      "value": 3.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 20 (2x Dia 3.00 H7)",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "inner_span_mm",
+      "value": 170.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 10; BP p1 Datum C",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_plate_t_mm",
+      "value": 6.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2; MAN p7-p8 (0.25 in stock note)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_width_mm",
+      "value": 50.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Derived cut-part pilot width",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "side_height_mm",
+      "value": 160.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Clears 120 OD / 150 sq half-height + margin",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "trunnion_bore_dia_mm",
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 20 (Dia 20.00 H7)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "top_block_t_mm",
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p7-p8 (0.75 in stock note)",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "top_block_width_mm",
+      "value": 182.0,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "inner_span + 2*side_plate_t",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "m12_tap_drill_mm",
+      "value": 10.2,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 20 M12x1.75 6H Doughty clamp",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-10",
+      "name": "m8_tap_drill_mm",
+      "value": 6.8,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p15 DIN 582 M8 safety eye nut",
+      "decision_id": "D-41",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "blank_size_mm",
+      "value": 130.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 / MAN p3 (130x130x8 plate)",
+      "decision_id": "D-11",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "thickness_mm",
+      "value": 8.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 / MAN p3",
+      "decision_id": null,
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "pocket_dia_mm",
+      "value": 7.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2-p3 HR-02 (7.00 H7)",
+      "decision_id": "D-40",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "pocket_depth_mm",
+      "value": 3.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3",
+      "decision_id": "D-40",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "pocket_count",
+      "value": 4,
+      "unit": "count",
+      "tag": "T",
+      "source_ref": "D-40 parameterized 4 (BP) | 7 (MAN) | 10 (BOM)",
+      "decision_id": "D-40",
+      "note": ""
+    },
+    {
+      "part": "ED-03",
+      "name": "outward_relocate",
+      "value": "True",
+      "unit": "bool",
+      "tag": "T",
+      "source_ref": "D-11 clear of 85 mm bearing housing",
+      "decision_id": "D-11",
+      "note": ""
+    },
+    {
+      "part": "ED-04",
+      "name": "variant",
+      "value": "working_56mm_bore",
+      "unit": "variant",
+      "tag": "T",
+      "source_ref": "D-08 parameterized envelope",
+      "decision_id": "D-08",
+      "note": ""
+    },
+    {
+      "part": "ED-04",
+      "name": "blade_thickness_mm",
+      "value": 0.25,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "D-04 working 0.25 vs BP 0.18",
+      "decision_id": "D-04",
+      "note": ""
+    },
+    {
+      "part": "ED-04",
+      "name": "hard_stop_gap_mm",
+      "value": 0.08,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "D-09 working 0.08 vs 0.05",
+      "decision_id": "D-09",
+      "note": ""
+    },
+    {
+      "part": "ED-04",
+      "name": "clear_inner_id_mm",
+      "value": 56.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Must preserve D-02 bore in working variant",
+      "decision_id": "D-02",
+      "note": ""
+    },
+    {
+      "part": "ED-05",
+      "name": "tooth_count",
+      "value": 15,
+      "unit": "count",
+      "tag": "S",
+      "source_ref": "BP p3 ED-05 (Z=15)",
+      "decision_id": "D-10",
+      "note": ""
+    },
+    {
+      "part": "ED-05",
+      "name": "od_mm",
+      "value": 14.8,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 ED-05 (Dia 14.80 mm)",
+      "decision_id": "D-42",
+      "note": ""
+    },
+    {
+      "part": "ED-05",
+      "name": "root_r_mm",
+      "value": 2.7,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "D-10 root_mode=table_dia_5p40",
+      "decision_id": "D-10",
+      "note": ""
+    },
+    {
+      "part": "ED-05",
+      "name": "clip_crest_to_od",
+      "value": "True",
+      "unit": "bool",
+      "tag": "T",
+      "source_ref": "D-42 clip [outer_r+0.15, 1.35] to 7.40 mm",
+      "decision_id": "D-42",
+      "note": ""
+    },
+    {
+      "part": "ED-07",
+      "name": "carrier_id_mm",
+      "value": 56.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "D-02 working 56 mm clear bore",
+      "decision_id": "D-02",
+      "note": ""
+    },
+    {
+      "part": "ED-11",
+      "name": "hatch_placeholder",
+      "value": "OPEN",
+      "unit": "spec",
+      "tag": "T",
+      "source_ref": "D-43 material/thickness/qty OPEN sub-items",
+      "decision_id": "D-43",
+      "note": ""
+    },
+    {
+      "part": "COMPACT",
+      "name": "chassis_od_mm",
+      "value": 38.1,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "1.500 in tube stock (PACKAGING.md)",
+      "decision_id": "D-N10",
+      "note": ""
+    },
+    {
+      "part": "COMPACT",
+      "name": "chassis_len_mm",
+      "value": 110.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "PACKAGING.md Pass 3",
+      "decision_id": "D-N10",
+      "note": ""
+    },
+    {
+      "part": "COMPACT",
+      "name": "clear_bore_mm",
+      "value": 6.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "PACKAGING.md Pass 3",
+      "decision_id": "D-N1",
+      "note": ""
+    },
+    {
+      "part": "COMPACT",
+      "name": "dove_pocket_sq_mm",
+      "value": 5.15,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "Clears 5x5 mm prism 7.07 mm diagonal",
+      "decision_id": "D-N1",
+      "note": ""
+    },
+    {
+      "part": "MOVER",
+      "name": "head_od_mm",
+      "value": 38.1,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "DeviceSpec compact-laser-38",
+      "decision_id": "D-N14",
+      "note": ""
+    },
+    {
+      "part": "MOVER",
+      "name": "yoke_inside_mm",
+      "value": 52.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "PAN-TILT.md Run 6",
+      "decision_id": "D-N14",
+      "note": ""
+    },
+    {
+      "part": "MOVER",
+      "name": "cm_from_rear_mm",
+      "value": 40.908,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "Lumped mass CM",
+      "decision_id": "D-N14",
+      "note": ""
+    },
+    {
+      "part": "MOVER",
+      "name": "tilt_above_bridge_mm",
+      "value": 65.326,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "270 deg drop + 3 mm gate",
+      "decision_id": "D-N14",
+      "note": ""
+    },
+    {
+      "part": "MOVER",
+      "name": "clear_margin_mm",
+      "value": 3.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "Swept clearance gate >= 3 mm",
+      "decision_id": "D-N14",
+      "note": ""
+    }
+  ]
+}

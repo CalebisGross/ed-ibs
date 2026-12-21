@@ -1,0 +1,37 @@
+{
+  "method": "Exact OCCT BRepExtrema_DistShapeShape static + discrete swept poses",
+  "clear_margin_mm": 3.0,
+  "gate_pass": true,
+  "static_clashes": [],
+  "tilt_sweep": {
+    "range_deg": [
+      -135.0,
+      135.0
+    ],
+    "step_deg": 5.0,
+    "min_clearance_mm": 6.205,
+    "worst": {
+      "angle_deg": -135.0,
+      "a": "head_envelope",
+      "b": "yoke_arm_pos",
+      "distance_mm": 6.205
+    },
+    "hits_under_margin_count": 0
+  },
+  "pan_sweep": {
+    "range_deg": [
+      0.0,
+      360.0
+    ],
+    "step_deg": 10.0,
+    "min_clearance_mm": 20.0,
+    "worst": {
+      "angle_deg": 0.0,
+      "a": "yoke_bridge",
+      "b": "pan_pulley_motor",
+      "distance_mm": 20.0
+    },
+    "hits_under_margin_count": 0
+  },
+  "tag": "C"
+}

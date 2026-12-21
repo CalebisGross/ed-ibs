@@ -1,0 +1,141 @@
+{
+  "commands": [
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 182.0,
+        "width": 50.0,
+        "height": 20.0,
+        "center": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "body_name": "ED10_TopBlock"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": 10.2,
+        "height": 22.0,
+        "base": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "axis": "Z",
+        "operation": "cut",
+        "targets": [
+          "ED10_TopBlock"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": 6.8,
+        "height": 22.0,
+        "base": [
+          42.0,
+          0.0,
+          -1.0
+        ],
+        "axis": "Z",
+        "operation": "cut",
+        "targets": [
+          "ED10_TopBlock"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": 6.6,
+        "height": 22.0,
+        "base": [
+          -71.0,
+          -14.0,
+          -1.0
+        ],
+        "axis": "Z",
+        "operation": "cut",
+        "targets": [
+          "ED10_TopBlock"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": 6.6,
+        "height": 22.0,
+        "base": [
+          -71.0,
+          14.0,
+          -1.0
+        ],
+        "axis": "Z",
+        "operation": "cut",
+        "targets": [
+          "ED10_TopBlock"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": 6.6,
+        "height": 22.0,
+        "base": [
+          71.0,
+          -14.0,
+          -1.0
+        ],
+        "axis": "Z",
+        "operation": "cut",
+        "targets": [
+          "ED10_TopBlock"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": 6.6,
+        "height": 22.0,
+        "base": [
+          71.0,
+          14.0,
+          -1.0
+        ],
+        "axis": "Z",
+        "operation": "cut",
+        "targets": [
+          "ED10_TopBlock"
+        ]
+      }
+    },
+    {
+      "command": "file.export_step",
+      "params": {
+        "path": "/home/antigravity/CalebisGross/ed-ibs/hardware/cad/generated/solidcraft_pilot/ed10_top_block_solidcraft.step",
+        "bodies": [
+          "ED10_TopBlock"
+        ]
+      }
+    },
+    {
+      "command": "file.export_face_dxf",
+      "params": {
+        "body": "ED10_TopBlock",
+        "point": [
+          15.0,
+          15.0,
+          20.0
+        ],
+        "path": "/home/antigravity/CalebisGross/ed-ibs/hardware/cad/generated/solidcraft_pilot/ed10_top_block_solidcraft.dxf"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "round_od120_wall10": {
+    "chassis_profile": "round_od120_wall10",
+    "part_count": 21,
+    "interference_pairs_checked": 78,
+    "clashes": [],
+    "gate_pass": true
+  },
+  "square_150x150": {
+    "chassis_profile": "square_150x150",
+    "part_count": 21,
+    "interference_pairs_checked": 78,
+    "clashes": [],
+    "gate_pass": true
+  }
+}
