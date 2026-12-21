@@ -64,3 +64,31 @@ jobs:
 
       - name: Check statecharts (hold invariants)
         run: bash scripts/check-statecharts.sh
+
+  hardware-engine:
+    name: hardware-engine
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install FEA system solvers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gmsh calculix-ccx
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install engine dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy scikit-fem optiland pytest setuptools
+          pip install --no-deps -e hardware/engine
+
+      - name: Test sizing kernel and conflict auditor
+        run: |
+          pytest hardware/engine/tests -v
+          python -m ed_ibs_engine.cli audit

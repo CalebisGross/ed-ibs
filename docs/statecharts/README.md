@@ -58,3 +58,17 @@ Simulator (`docs/statecharts/simrun/chart.mmd`):
 - **DeadCenterByUnwind**: "Fifteen seconds with the source off" and "Unwind finished, source still lit". On that path the angle is "Away from the start angle".
 
 `sim/tests/statechart.test.ts` replays each shortest path against `EscapementSolver` and the power latch, one segment per action.
+
+## Control and interlock models (hold-only TLC)
+
+Three additional TLA+ architecture models are checked by `bash scripts/check-statecharts.sh` alongside `escapement` (74 distinct states) and `simrun` (320 distinct states). They model proposed control and safety-interlock invariants only; they do not drive hardware or certify safety.
+
+| Model | Config | Distinct states | Hold invariants |
+| --- | --- | --- | --- |
+| `indexer_remontoire.tla` | `indexer_remontoire.hold.cfg` | 41 | `TypeOK`, `NoReleaseWhileUnloadedOrFaulted`, `BeamBlankedDuringStepAndFault`, `FaultLockoutEngagesLatchAndBlanks`, `BacklashBlocksRelease`, `StarvedRemontoireCannotRelease` |
+| `power_cut_blanking.tla` | `power_cut_blanking.hold.cfg` | 30 | `TypeOK`, `MainsLossAlwaysKillsSource`, `EstopAlwaysKillsSource`, `SourceOffMeansNoBeam`, `MainsLossAllowsAtMostOneStep`, `TransitLockPreventsDrive`, `DmxSpiralRequiresMains` |
+| `dmx_stage_interlock.tla` | `dmx_stage_interlock.hold.cfg` | 800 | `TypeOK`, `BlankOnUnhomedOrLostHoming`, `BlankOnImuDisagreementOrFault`, `BlankOnKeepOutViolation`, `BlankOnEstop`, `NoStageXyzAimWithoutTrustedPose`, `ShowModeForbidsSilentZoneBypass` |
+
+- **indexer_remontoire**: spring-swing indexer cock/release/latch cycle (D-07/D-20/D-22 15 ms step), remontoire charge band (working 2.8e-3 N*m nominal / 4.2e-3 N*m clutch slip), D-30 backlash settle window, and fault lockout. Async rewinding from `"low"` to `"nominal"` during `"stepping"` is allowed while release from `"empty"` is forbidden.
+- **power_cut_blanking**: mains loss and E-stop immediately kill the source and blank the beam (D-33/D-34), allow at most one reserve step when the transit lock (D-23) is open, prohibit drive while transit-locked, and require mains and clear E-stop for the DMX spiral effect (D-35).
+- **dmx_stage_interlock**: reconciles 4ch/8ch/15ch/18ch DMX personalities (D-35/D-N16/D-N17 OPEN), Omron EE-SX672A pan/tilt homing, ST LSM6DSO IMU hang-sense disagreement/fault, `sim/src/stageAware/` keep-out zones, prohibition of silent zone bypass in show mode, `stage_xyz` requiring trusted pose, and dual-channel E-stop.
