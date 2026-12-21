@@ -1,0 +1,959 @@
+{
+  "schema_version": "1.0.0",
+  "config_id": "baseline-cob-56",
+  "name": "ED-IBS Baseline 56 mm COB Fixture",
+  "description": "Theoretical baseline 56 mm clear-bore COB fixture unifying main spec targets, Nov 15 2026 working revision, and issue #16 PDF conflict cleanups.",
+  "status": "WORKING_ANALYSIS_NOT_VALIDATED",
+  "chassis": {
+    "clear_bore_mm": {
+      "value": 56.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "sim/src/physics/constants.ts:28; docs/decisions-and-deviations.md",
+      "decision_id": "D-02",
+      "note": "Protected through-bore target; conflicts with BP p3 47.00 mm and 28.20 mm prism seat."
+    },
+    "chassis_profile_default": "round_od120_wall10",
+    "round_od_mm": {
+      "value": 120.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "hardware/source-documents/ed-ibs-build-manufacturing-service-manual.pdf p1",
+      "decision_id": "D-39",
+      "note": "MAN p1 round extruded tube OD; D-39 remains OPEN vs BP square 150 mm profile."
+    },
+    "round_wall_mm": {
+      "value": 10.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "hardware/source-documents/ed-ibs-build-manufacturing-service-manual.pdf p1",
+      "decision_id": "D-39",
+      "note": "MAN p1 wall thickness (102 mm ID after boring per Op 20)."
+    },
+    "square_size_mm": {
+      "value": 150.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "hardware/source-documents/ed-ibs-blueprints-bom-gcode-openscad.pdf p1",
+      "decision_id": "D-39",
+      "note": "BP p1 square chassis profile footprint; D-39 remains OPEN."
+    },
+    "length_mm": {
+      "value": 280.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p1; MAN p1",
+      "decision_id": null,
+      "note": "Overall optical barrel length excluding yoke."
+    },
+    "baseline_reference_od_mm": {
+      "value": 120.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p1",
+      "decision_id": null
+    },
+    "baseline_reference_len_mm": {
+      "value": 280.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p1",
+      "decision_id": null
+    },
+    "bulkhead_register_od_mm": {
+      "value": 108.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p1-p2",
+      "decision_id": null,
+      "note": "108.00 mm H7 chassis step register / f7 bulkhead outer register."
+    },
+    "bulkhead_thickness_mm": {
+      "value": 12.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p2 Op 10",
+      "decision_id": null,
+      "note": "Ground from 15.00 mm 6061-T6 plate."
+    },
+    "subplate_size_mm": {
+      "value": 130.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3; MAN p3",
+      "decision_id": "D-11",
+      "note": "PDF stock blank 130x130 mm conflicts with 102 mm ID round tube."
+    },
+    "subplate_thickness_mm": {
+      "value": 8.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3; MAN p3",
+      "decision_id": null
+    },
+    "subplate_pocket_dia_mm": {
+      "value": 7.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2-p3 HR-02",
+      "decision_id": "D-40",
+      "note": "H7 pocket matching 3x7x3 mm HR-02 bearings; rejects MAN p3 10.00 mm pocket."
+    },
+    "subplate_pocket_depth_mm": {
+      "value": 3.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3",
+      "decision_id": "D-40"
+    },
+    "subplate_pocket_count_default": {
+      "value": 4,
+      "unit": "count",
+      "tag": "S",
+      "source_ref": "BP p3-p4",
+      "decision_id": "D-40",
+      "note": "Unresolved count: BP has 4 arbor pocket coords, MAN says 7 pockets, BOM HR-02 qty is 10."
+    },
+    "yoke_inner_span_mm": {
+      "value": 170.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 10; BP p1 Datum C (X=+/-85 mm)",
+      "decision_id": "D-41"
+    },
+    "yoke_side_plate_mm": {
+      "value": 6.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 ED-10; MAN p7-p8",
+      "decision_id": "D-41",
+      "note": "Nearest inch stock note: 0.25 in (6.35 mm)."
+    },
+    "yoke_top_block_mm": {
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p7-p8",
+      "decision_id": "D-41",
+      "note": "Added BOM line per D-41; nearest inch stock note: 0.75 in (19.05 mm)."
+    },
+    "yoke_trunnion_bore_mm": {
+      "value": 20.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p8 Op 20",
+      "decision_id": "D-41",
+      "note": "Dia 20.00 mm H7 trunnion pivot bore."
+    },
+    "yoke_trunnion_z_mm": {
+      "value": 140.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p1 Datum C; MAN p1 Op 30",
+      "decision_id": null
+    },
+    "carrier_od_mm": {
+      "value": 65.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "docs/analysis/2026-11-15/working-revision-step1.md",
+      "decision_id": "D-02",
+      "note": "7075 carrier journal OD for SKF 61813-2RZ (65x85x10 mm)."
+    },
+    "carrier_id_mm": {
+      "value": 56.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "docs/decisions-and-deviations.md",
+      "decision_id": "D-02"
+    },
+    "carrier_length_mm": {
+      "value": 120.0,
+      "unit": "mm",
+      "tag": "T",
+      "source_ref": "working-revision-step1.py",
+      "decision_id": "D-02"
+    },
+    "carrier_bearing_id_mm": {
+      "value": 65.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "SKF 61813-2RZ table",
+      "decision_id": "D-02"
+    },
+    "carrier_bearing_od_mm": {
+      "value": 85.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "SKF 61813-2RZ table",
+      "decision_id": "D-02"
+    },
+    "carrier_bearing_w_mm": {
+      "value": 10.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "SKF 61813-2RZ table",
+      "decision_id": "D-02"
+    }
+  },
+  "flexure": {
+    "material": {
+      "id": "ti-6al-4v",
+      "name": "Ti-6Al-4V Grade 5",
+      "young_modulus_pa": {
+        "value": 114000000000.0,
+        "unit": "Pa",
+        "tag": "S",
+        "source_ref": "sim/src/physics/constants.ts:24",
+        "decision_id": "D-04"
+      },
+      "poisson_ratio": {
+        "value": 0.34,
+        "unit": "-",
+        "tag": "S",
+        "source_ref": "Typical handbook Ti-6Al-4V",
+        "decision_id": null
+      },
+      "density_kg_m3": {
+        "value": 4430.0,
+        "unit": "kg/m^3",
+        "tag": "S",
+        "source_ref": "working-revision-step1.py",
+        "decision_id": null
+      },
+      "allowable_stress_pa": {
+        "value": 510000000.0,
+        "unit": "Pa",
+        "tag": "T",
+        "source_ref": "sim/src/physics/constants.ts:23",
+        "decision_id": "D-03",
+        "note": "User endurance flag, not an endurance certificate."
+      },
+      "yield_stress_pa": {
+        "value": 880000000.0,
+        "unit": "Pa",
+        "tag": "S",
+        "source_ref": "Typical annealed Ti-6Al-4V handbook",
+        "decision_id": null
+      }
+    },
+    "alt_material": null,
+    "leaf_count": {
+      "value": 4,
+      "unit": "count",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:27",
+      "decision_id": "D-08"
+    },
+    "thickness_m": {
+      "value": 0.00025,
+      "unit": "m",
+      "tag": "T",
+      "source_ref": "docs/user-specification.md; docs/decisions-and-deviations.md",
+      "decision_id": "D-04"
+    },
+    "bp_thickness_m": {
+      "value": 0.00018,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "BP p3-p4; MAN p4",
+      "decision_id": "D-04",
+      "note": "Gemini BP/MAN thickness; not adopted as working baseline."
+    },
+    "width_m": {
+      "value": 0.003347,
+      "unit": "m",
+      "tag": "C",
+      "source_ref": "working-revision-step1-results.txt:86",
+      "decision_id": "D-04",
+      "note": "Blade width implied by K_base=0.1104 N m/rad at N=4, E=114 GPa, t=0.25 mm, L=18 mm."
+    },
+    "l0_m": {
+      "value": 0.018,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:15",
+      "decision_id": "D-05"
+    },
+    "l_long_m": {
+      "value": 0.018,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:15",
+      "decision_id": "D-05"
+    },
+    "l_short_spec_m": {
+      "value": 0.0085,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:16",
+      "decision_id": "D-05"
+    },
+    "amplitude_target_rad": {
+      "value": 0.3141592653589793,
+      "unit": "rad",
+      "tag": "T",
+      "source_ref": "sim/src/physics/constants.ts:22 (18 deg)",
+      "decision_id": "D-03"
+    },
+    "bp_amplitude_limit_rad": {
+      "value": 0.20943951023931956,
+      "unit": "rad",
+      "tag": "S",
+      "source_ref": "BP p3 (12 deg)",
+      "decision_id": "D-03"
+    },
+    "axial_separation_m": {
+      "value": 0.005,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "BP p3; MAN p4",
+      "decision_id": "D-08",
+      "note": "Conflicts with BP p4 OpenSCAD z=2 and z=8 (6 mm separation)."
+    },
+    "hard_stop_gap_m": {
+      "value": 0.00008,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "BP p3; MAN p4, p11",
+      "decision_id": "D-09"
+    },
+    "hard_stop_gap_alt_m": {
+      "value": 0.00005,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "docs/gemini-revision-deviations.md item 9",
+      "decision_id": "D-09"
+    },
+    "use_spec_curb_law": true,
+    "k_base_n_m_per_rad": {
+      "value": 0.1104,
+      "unit": "N*m/rad",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:14",
+      "decision_id": "D-01"
+    },
+    "l_ref_m": {
+      "value": 0.018,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:15",
+      "decision_id": "D-01"
+    },
+    "gravity_shift_target_m": {
+      "value": 0.00025,
+      "unit": "m",
+      "tag": "T",
+      "source_ref": "sim/src/physics/constants.ts:29",
+      "decision_id": "D-37",
+      "note": "OPEN target: all-orientation gravity shift <= 0.25 mm (unpassed)."
+    },
+    "ring_outer_radius_m": {
+      "value": 0.036,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:10",
+      "decision_id": "D-08"
+    },
+    "ring_inner_radius_m": {
+      "value": 0.028,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:11",
+      "decision_id": "D-08"
+    },
+    "ring_height_m": {
+      "value": 0.014,
+      "unit": "m",
+      "tag": "S",
+      "source_ref": "BP p3 ED-04 envelope height",
+      "decision_id": "D-08"
+    },
+    "ring_mass_kg": {
+      "value": 0.042,
+      "unit": "kg",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:9",
+      "decision_id": "D-01"
+    },
+    "ring_inertia_kg_m2": {
+      "value": 0.00004368,
+      "unit": "kg*m^2",
+      "tag": "C",
+      "source_ref": "sim/src/physics/constants.ts:12",
+      "decision_id": "D-01"
+    }
+  },
+  "escapement": {
+    "dt_s": {
+      "value": 0.00025,
+      "unit": "s",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:7",
+      "decision_id": null
+    },
+    "q_factor": {
+      "value": 350.0,
+      "unit": "-",
+      "tag": "T",
+      "source_ref": "sim/src/physics/constants.ts:18",
+      "decision_id": "D-34"
+    },
+    "tooth_count": {
+      "value": 15,
+      "unit": "count",
+      "tag": "T",
+      "source_ref": "sim/src/physics/constants.ts:25",
+      "decision_id": "D-10"
+    },
+    "facet_count": {
+      "value": 3,
+      "unit": "count",
+      "tag": "T",
+      "source_ref": "sim/src/physics/constants.ts:26",
+      "decision_id": null
+    },
+    "facet_tilt_deg": {
+      "value": 15.0,
+      "unit": "deg",
+      "tag": "T",
+      "source_ref": "sim/src/physics/constants.ts:21",
+      "decision_id": "D-35"
+    },
+    "lift_half_deg": {
+      "value": 3.5,
+      "unit": "deg",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:19",
+      "decision_id": "D-36"
+    },
+    "blank_half_deg": {
+      "value": 2.1,
+      "unit": "deg",
+      "tag": "S",
+      "source_ref": "sim/src/physics/constants.ts:20",
+      "decision_id": "D-33"
+    },
+    "unlock_amp_deg": {
+      "value": 3.5,
+      "unit": "deg",
+      "tag": "S",
+      "source_ref": "sim/src/physics/EscapementSolver.ts",
+      "decision_id": "D-36"
+    },
+    "omega_epsilon": {
+      "value": 1e-6,
+      "unit": "rad/s",
+      "tag": "T",
+      "source_ref": "sim/tests/statechart.test.ts:61",
+      "decision_id": null
+    },
+    "escapement_efficiency": {
+      "value": 0.35,
+      "unit": "-",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:27",
+      "decision_id": "D-12"
+    },
+    "target_freq_min_hz": {
+      "value": 4.0,
+      "unit": "Hz",
+      "tag": "T",
+      "source_ref": "sim/src/physics/constants.ts:32",
+      "decision_id": "D-01"
+    },
+    "target_freq_max_hz": {
+      "value": 20.0,
+      "unit": "Hz",
+      "tag": "T",
+      "source_ref": "sim/src/physics/constants.ts:32",
+      "decision_id": "D-01"
+    },
+    "bp_freq_min_hz": {
+      "value": 1.0,
+      "unit": "Hz",
+      "tag": "S",
+      "source_ref": "BP p1; MAN p17",
+      "decision_id": "D-01"
+    },
+    "bp_freq_max_hz": {
+      "value": 60.0,
+      "unit": "Hz",
+      "tag": "S",
+      "source_ref": "BP p1; MAN p17",
+      "decision_id": "D-01"
+    },
+    "escape_wheel_module_mm": {
+      "value": 0.45,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 ED-05",
+      "decision_id": "D-10"
+    },
+    "escape_wheel_od_mm": {
+      "value": 14.8,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 ED-05",
+      "decision_id": "D-42"
+    },
+    "escape_wheel_root_dia_mm": {
+      "value": 5.4,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 ED-05",
+      "decision_id": "D-10",
+      "note": "Conflicts with BP p4 OpenSCAD root_r=5.40 (10.80 mm dia)."
+    },
+    "escape_wheel_thickness_mm": {
+      "value": 1.2,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 ED-05",
+      "decision_id": "D-10"
+    },
+    "escape_wheel_bore_mm": {
+      "value": 2.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3 ED-05",
+      "decision_id": "D-10"
+    },
+    "escape_wheel_spoke_count": {
+      "value": 5,
+      "unit": "count",
+      "tag": "S",
+      "source_ref": "BP p3-p4 ED-05",
+      "decision_id": "D-10"
+    },
+    "escape_wheel_spoke_dia_mm": {
+      "value": 2.2,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3-p4 ED-05",
+      "decision_id": "D-10"
+    },
+    "escape_wheel_spoke_pcd_mm": {
+      "value": 6.8,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p3-p4 ED-05",
+      "decision_id": "D-10",
+      "note": "PCD 6.80 mm radius 3.4 mm cuts through 5.40 mm root diameter."
+    },
+    "escape_wheel_clip_crest": true
+  },
+  "remontoire": {
+    "working_nominal_torque_n_m": {
+      "value": 0.002832,
+      "unit": "N*m",
+      "tag": "C",
+      "source_ref": "item7-blend-sizing-results.txt:214",
+      "decision_id": "D-12"
+    },
+    "working_clutch_torque_n_m": {
+      "value": 0.004248,
+      "unit": "N*m",
+      "tag": "C",
+      "source_ref": "item7-blend-sizing-results.txt:215",
+      "decision_id": "D-12"
+    },
+    "bp_nominal_torque_n_m": {
+      "value": 0.12,
+      "unit": "N*m",
+      "tag": "S",
+      "source_ref": "MAN p17 Ch 5; working-revision-step1.py",
+      "decision_id": "D-12"
+    },
+    "bp_clutch_torque_n_m": {
+      "value": 0.18,
+      "unit": "N*m",
+      "tag": "S",
+      "source_ref": "MAN p7 ED-09 Op 30",
+      "decision_id": "D-12"
+    },
+    "bp_ribbon_t_mm": {
+      "value": 0.08,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 HR-03",
+      "decision_id": "D-12"
+    },
+    "bp_ribbon_b_mm": {
+      "value": 1.2,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 HR-03",
+      "decision_id": "D-12"
+    },
+    "bp_ribbon_L_mm": {
+      "value": 180.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 HR-03",
+      "decision_id": "D-12"
+    },
+    "working_ribbon_t_mm": {
+      "value": 0.08,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "item7-blend-sizing-results.txt:219",
+      "decision_id": "D-12"
+    },
+    "working_ribbon_b_mm": {
+      "value": 4.0,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "item7-blend-sizing-results.txt:219",
+      "decision_id": "D-12"
+    },
+    "working_ribbon_L_mm": {
+      "value": 177.0,
+      "unit": "mm",
+      "tag": "C",
+      "source_ref": "item7-blend-sizing-results.txt:219",
+      "decision_id": "D-12"
+    },
+    "wind_up_angle_deg": {
+      "value": 45.0,
+      "unit": "deg",
+      "tag": "S",
+      "source_ref": "BP p1",
+      "decision_id": "D-12"
+    },
+    "wind_band_deg": {
+      "value": 2.0,
+      "unit": "deg",
+      "tag": "S",
+      "source_ref": "BP p1",
+      "decision_id": "D-12"
+    },
+    "prewind_turns": {
+      "value": 2.0,
+      "unit": "turns",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:507",
+      "decision_id": "D-12"
+    },
+    "nivaflex_E_pa": {
+      "value": 220000000000.0,
+      "unit": "Pa",
+      "tag": "S",
+      "source_ref": "working-revision-step1.py (VAC datasheet)",
+      "decision_id": "D-12"
+    },
+    "nivaflex_allowable_static_pa": {
+      "value": 1000000000.0,
+      "unit": "Pa",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:65",
+      "decision_id": "D-12"
+    },
+    "spring_steel_E_pa": {
+      "value": 205000000000.0,
+      "unit": "Pa",
+      "tag": "S",
+      "source_ref": "working-revision-step1.py",
+      "decision_id": "D-12"
+    },
+    "trip_energy_share": {
+      "value": 0.1,
+      "unit": "-",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:55",
+      "decision_id": "D-20"
+    },
+    "trip_angle_deg": {
+      "value": 2.0,
+      "unit": "deg",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:54",
+      "decision_id": "D-20"
+    },
+    "headroom_factor": {
+      "value": 2.0,
+      "unit": "-",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:495",
+      "decision_id": "D-12"
+    }
+  },
+  "indexer_drive": {
+    "step_time_s": {
+      "value": 0.015,
+      "unit": "s",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:63; docs/decisions-and-deviations.md",
+      "decision_id": "D-21"
+    },
+    "settle_time_s": {
+      "value": 0.002,
+      "unit": "s",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:61",
+      "decision_id": "D-07"
+    },
+    "vca_jitter_s": {
+      "value": 0.0001,
+      "unit": "s",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:473",
+      "decision_id": "D-20"
+    },
+    "lock_radius_m": {
+      "value": 0.04,
+      "unit": "m",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:56",
+      "decision_id": "D-07"
+    },
+    "carrier_drag_min_n_m": {
+      "value": 0.002,
+      "unit": "N*m",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:60",
+      "decision_id": "D-38"
+    },
+    "carrier_drag_max_n_m": {
+      "value": 0.02,
+      "unit": "N*m",
+      "tag": "T",
+      "source_ref": "item7-blend-sizing.py:60",
+      "decision_id": "D-38"
+    },
+    "indexed_inertia_baseline_kg_m2": {
+      "value": 0.0003581,
+      "unit": "kg*m^2",
+      "tag": "C",
+      "source_ref": "working-revision-step1-results.txt:34",
+      "decision_id": "D-07"
+    },
+    "indexed_inertia_light_kg_m2": {
+      "value": 0.0002057,
+      "unit": "kg*m^2",
+      "tag": "C",
+      "source_ref": "working-revision-step1-results.txt:106",
+      "decision_id": "D-22"
+    },
+    "motor_model": "Maxon DCX 22 S 24V",
+    "motor_nom_torque_n_m": {
+      "value": 0.0153,
+      "unit": "N*m",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:34 (Maxon catalog p112)",
+      "decision_id": "D-07"
+    },
+    "motor_stall_torque_n_m": {
+      "value": 0.12,
+      "unit": "N*m",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:34",
+      "decision_id": "D-07"
+    },
+    "motor_nom_speed_rpm": {
+      "value": 10800.0,
+      "unit": "rpm",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:34",
+      "decision_id": "D-07"
+    },
+    "motor_kt_n_m_per_a": {
+      "value": 0.0184,
+      "unit": "N*m/A",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:34",
+      "decision_id": "D-07"
+    },
+    "motor_resistance_ohm": {
+      "value": 3.69,
+      "unit": "ohm",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:34",
+      "decision_id": "D-07"
+    },
+    "motor_rotor_inertia_kg_m2": {
+      "value": 5.55e-7,
+      "unit": "kg*m^2",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:34",
+      "decision_id": "D-07"
+    },
+    "gearhead_model": "Maxon GPX 22 HP 3-stage",
+    "gearhead_3stage_eta": {
+      "value": 0.65,
+      "unit": "-",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:37 (Maxon catalog p392)",
+      "decision_id": "D-07"
+    },
+    "gearhead_3stage_backlash_deg": {
+      "value": 1.2,
+      "unit": "deg",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:37",
+      "decision_id": "D-30"
+    },
+    "gearhead_3stage_cont_torque_n_m": {
+      "value": 3.3,
+      "unit": "N*m",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:37",
+      "decision_id": "D-07"
+    },
+    "gearhead_3stage_max_in_rpm": {
+      "value": 10000.0,
+      "unit": "rpm",
+      "tag": "S",
+      "source_ref": "item7-blend-sizing.py:37",
+      "decision_id": "D-07"
+    },
+    "reverse_catch_torque_n_m": {
+      "value": 1.0,
+      "unit": "N*m",
+      "tag": "T",
+      "source_ref": "D-30 reversing torque evaluation baseline",
+      "decision_id": "D-30"
+    },
+    "cock_hold_target_deg": {
+      "value": 0.1,
+      "unit": "deg",
+      "tag": "T",
+      "source_ref": "docs/decisions-and-deviations.md:173",
+      "decision_id": "D-30"
+    }
+  },
+  "optics": {
+    "source_kind": "cob",
+    "source_part_number": "Citizen CLU048-1818C4 (150 W COB)",
+    "source_power_w": {
+      "value": 150.0,
+      "unit": "W",
+      "tag": "S",
+      "source_ref": "BP p2 OPT-01",
+      "decision_id": "D-15"
+    },
+    "source_les_diameter_mm": {
+      "value": 22.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "flicker-study-results.txt:27 (CLU048-1818 LES)",
+      "decision_id": "D-15"
+    },
+    "collimator_aperture_mm": {
+      "value": 50.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 OPT-02 (Thorlabs ACL50832U-A)",
+      "decision_id": "D-15"
+    },
+    "collimator_focal_mm": {
+      "value": 60.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 OPT-02",
+      "decision_id": "D-15"
+    },
+    "output_aperture_mm": {
+      "value": 75.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 OPT-05 (Edmund #49-283)",
+      "decision_id": "D-15"
+    },
+    "output_focal_mm": {
+      "value": 150.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 OPT-05",
+      "decision_id": "D-15"
+    },
+    "claim_divergence_mrad": {
+      "value": 0.25,
+      "unit": "mrad",
+      "tag": "S",
+      "source_ref": "MAN p13-p14",
+      "decision_id": "D-15",
+      "note": "Unreachable source claim for 150 W COB."
+    },
+    "working_divergence_deg": {
+      "value": 2.4,
+      "unit": "deg",
+      "tag": "T",
+      "source_ref": "docs/decisions-and-deviations.md:157 (12:10 CT)",
+      "decision_id": "D-15"
+    },
+    "claim_beam_diameter_mm": {
+      "value": 75.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "MAN p14",
+      "decision_id": "D-15",
+      "note": "75 mm beam vs 25 mm Dove prism clear aperture."
+    },
+    "dove_aperture_mm": {
+      "value": 25.0,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 OPT-03",
+      "decision_id": "D-13"
+    },
+    "dove_length_mm": {
+      "value": 106.1,
+      "unit": "mm",
+      "tag": "S",
+      "source_ref": "BP p2 OPT-03 (#45-942)",
+      "decision_id": "D-31"
+    },
+    "dove_length_options_mm": {
+      "gemini_45_942": {
+        "value": 106.1,
+        "unit": "mm",
+        "tag": "S",
+        "source_ref": "BP p2 OPT-03 (#45-942)",
+        "decision_id": "D-31"
+      },
+      "edmund_45_403_uncoated": {
+        "value": 103.18,
+        "unit": "mm",
+        "tag": "S",
+        "source_ref": "working-revision-step1.py (Edmund #45-403)",
+        "decision_id": "D-31"
+      },
+      "edmund_49_429_coated": {
+        "value": 105.68,
+        "unit": "mm",
+        "tag": "S",
+        "source_ref": "working-revision-step1.py (Edmund #49-429)",
+        "decision_id": "D-31"
+      }
+    },
+    "dove_part_number": "Edmund Optics #45-942 / #45-403 / #49-429 (D-31 OPEN)",
+    "prism_material": "N-BK7",
+    "channels": [],
+    "dichroic_plates": [],
+    "throw_min_m": {
+      "value": 5.0,
+      "unit": "m",
+      "tag": "T",
+      "source_ref": "docs/user-specification.md §4.2",
+      "decision_id": null
+    },
+    "throw_max_m": {
+      "value": 50.0,
+      "unit": "m",
+      "tag": "T",
+      "source_ref": "docs/user-specification.md §4.2",
+      "decision_id": null
+    }
+  },
+  "mover": null,
+  "open_options": {
+    "d39_chassis_profile": ["round_od120_wall10", "square_150x150"],
+    "d40_ed03_pocket_count": [4, 7, 10],
+    "d08_ed04_variant": ["working_56mm_bore", "bp_68_52", "man_85_30"],
+    "d10_ed05_root_mode": ["table_dia_5p40", "openscad_r_5p40"],
+    "d43_ed11_hatch_material": "OPEN_UNSPECIFIED",
+    "d31_prism_length_mm": [106.1, 103.18, 105.68],
+    "d30_gearhead_option": "OPEN"
+  }
+}

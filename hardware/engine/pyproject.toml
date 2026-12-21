@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ed-ibs-engine"
+version = "0.1.0"
+description = "Unified DeviceSpec configuration schema, multi-physics sizing kernel, and automated conflict auditor for ED-IBS (theoretical prototype; not validated)."
+requires-python = ">=3.11"
+dependencies = [
+  "numpy",
+  "scipy",
+]
+
+[project.optional-dependencies]
+fea = ["scikit-fem"]
+optics = ["optiland"]
+test = ["pytest"]
+
+[project.scripts]
+ed-ibs-engine = "ed_ibs_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ed_ibs_engine*"]
