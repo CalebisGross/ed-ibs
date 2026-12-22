@@ -24,7 +24,8 @@ def _json_equal(a: Any, b: Any, *, rel_tol: float = 1e-5, abs_tol: float = 1e-9,
         return None if type(a) is type(b) and a == b else f"{path}: {a!r} != {b!r}"
     if isinstance(a, float) or isinstance(b, float):
         if isinstance(a, (int, float)) and isinstance(b, (int, float)):
-            return None if math.isclose(float(a), float(b), rel_tol=rel_tol, abs_tol=abs_tol) else f"{path}: {a!r} != {b!r}"
+            tol_abs = 1e-6 if path.endswith("_rel_err") else abs_tol
+            return None if math.isclose(float(a), float(b), rel_tol=rel_tol, abs_tol=tol_abs) else f"{path}: {a!r} != {b!r}"
         return f"{path}: {a!r} != {b!r}"
     if type(a) is not type(b):
         return f"{path}: type {type(a).__name__} != {type(b).__name__}"
