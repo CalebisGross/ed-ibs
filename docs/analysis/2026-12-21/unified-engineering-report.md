@@ -79,7 +79,7 @@ Design files only; NOT machine-ready, validated, or certified. `hardware/cad/gen
 | Compact mover swept clearance | `540 deg` pan / `270 deg` tilt, `3.0 mm` `[T]` gate | Pass (`0` static clashes) | Tilt min `6.205 mm`, pan min `20.0 mm`; fail-closed OCCT check |
 | SolidCraft `v0.69.0` `[S]` `ED-10` side arm parity | CadQuery vs SolidCraft STEP AP242 + DXF | Pass | `45704.5011 mm^3`, rel err `2.87e-15`, sym diff `0.0 mm^3`, holes & DXF match |
 | SolidCraft `v0.69.0` `[S]` `ED-10` top block parity | CadQuery vs SolidCraft STEP AP242 + DXF | Pass | `176902.4518 mm^3`, rel err `1.15e-15`, sym diff `0.0 mm^3`, holes & DXF match |
-| OSH Cut / SendCutSend DFM pre-flight | `9` cut plates (OCCT B-Rep measured) | Pass (`9/9`) | Thickness, min hole, and min web measured directly from B-Rep solids |
+| OSH Cut / SendCutSend DFM pre-flight | `9` cut plates (OCCT B-Rep measured) | Pass (`9/9`) | Thickness, min hole/slot width, and min web measured from B-Rep solids; gated on web, hole/slot size, and process route |
 
 ## 7. Formal Statecharts (Hold-Only TLC)
 

@@ -150,24 +150,74 @@ def test_bom_and_dfm_preflight(tmp_path: Path):
     rep = run_dfm_preflight(tmp_path / "dfm", base_spec=base_spec, comp_spec=comp_spec)
     assert rep["measurement_source"] == "occt_brep_measured"
     assert rep["overall_preflight_pass"] is True
-    assert all(p["source"] == "occt_brep_measured" for p in rep["parts"])
+    assert all(p["source"] == "occt_brep_measured" and p["hole_ok"] and p["web_ok"] for p in rep["parts"])
     assert "NOT machine-ready" in rep["notice"]
 
-    # Mutate a real CadQuery plate with a 1.0 mm thin edge web and undersized hole -> must FAIL DFM.
-    bad_plate = (
+    # 1. Hole-only mutation on laser sheet (t=6.0 mm, generous web, Dia 3.0 mm < 6.0 mm).
+    small_hole_laser = (
         cq.Workplane("XY")
-        .rect(40.0, 20.0)
+        .rect(40.0, 40.0)
         .extrude(6.0)
-        .cut(cq.Workplane("XY").workplane(offset=-1.0).center(17.5, 0.0).circle(1.5).extrude(8.0))
+        .cut(cq.Workplane("XY").workplane(offset=-1.0).circle(1.5).extrude(8.0))
     )
-    geom = measure_cut_part_geometry(bad_plate, normal_axis="Z")
-    assert geom["thickness_mm"] == pytest.approx(6.0, abs=0.01)
-    assert geom["min_hole_dia_mm"] == pytest.approx(3.0, abs=0.01)
-    assert geom["min_web_mm"] == pytest.approx(1.0, abs=0.01)
-    bad_eval = evaluate_cut_part_dfm(
-        "MUT-1", "Mutated thin-web plate", "6061-T6",
-        geom["thickness_mm"], geom["min_hole_dia_mm"], geom["min_web_mm"], "None",
+    g1 = measure_cut_part_geometry(small_hole_laser, normal_axis="Z")
+    e1 = evaluate_cut_part_dfm("MUT-H-LASER", "Laser hole-only fail", "6061-T6", g1["thickness_mm"], g1["min_feature_mm"], g1["min_web_mm"], "None")
+    assert e1["shop_fit"] == "SHEET_LASER"
+    assert e1["web_ok"] is True
+    assert e1["hole_ok"] is False
+    assert e1["preflight_pass"] is False
+
+    # 2. Hole-only mutation on waterjet/CNC plate (t=12.0 mm, generous web, Dia 1.5 mm < 3.0 mm).
+    small_hole_plate = (
+        cq.Workplane("XY")
+        .rect(40.0, 40.0)
+        .extrude(12.0)
+        .cut(cq.Workplane("XY").workplane(offset=-1.0).circle(0.75).extrude(14.0))
     )
-    assert bad_eval["web_ok"] is False
-    assert bad_eval["hole_ok_for_laser"] is False
-    assert bad_eval["preflight_pass"] is False
+    g2 = measure_cut_part_geometry(small_hole_plate, normal_axis="Z")
+    e2 = evaluate_cut_part_dfm("MUT-H-PLATE", "Plate hole-only fail", "6061-T6", g2["thickness_mm"], g2["min_feature_mm"], g2["min_web_mm"], "None")
+    assert e2["shop_fit"] == "WATERJET_OR_CNC"
+    assert e2["web_ok"] is True
+    assert e2["hole_ok"] is False
+    assert e2["preflight_pass"] is False
+
+    # 3. Non-circular rotated rectangular slot mutation (t=6.0 mm, 20 x 2.0 mm slot rotated 30 deg).
+    narrow_slot = (
+        cq.Workplane("XY")
+        .rect(60.0, 60.0)
+        .extrude(6.0)
+        .cut(
+            cq.Workplane("XY")
+            .workplane(offset=-1.0)
+            .transformed(rotate=(0.0, 0.0, 30.0))
+            .rect(20.0, 2.0)
+            .extrude(8.0)
+        )
+    )
+    g3 = measure_cut_part_geometry(narrow_slot, normal_axis="Z")
+    assert g3["min_feature_mm"] == pytest.approx(2.0, abs=0.01)
+    assert g3["noncircular_cutout_count"] == 1
+    e3 = evaluate_cut_part_dfm(
+        "MUT-SLOT", "Narrow rotated slot fail", "6061-T6",
+        g3["thickness_mm"], g3["min_feature_mm"], g3["min_web_mm"], "None",
+        noncircular_cutout_count=g3["noncircular_cutout_count"],
+    )
+    assert e3["shop_fit"] == "SHEET_LASER"
+    assert e3["web_ok"] is True
+    assert e3["hole_ok"] is False
+    assert e3["preflight_pass"] is False
+
+    # 4. Web-only mutation on laser sheet (t=6.0 mm, valid Dia 6.6 mm hole 1.0 mm from edge).
+    thin_web_plate = (
+        cq.Workplane("XY")
+        .rect(40.0, 30.0)
+        .extrude(6.0)
+        .cut(cq.Workplane("XY").workplane(offset=-1.0).center(15.7, 0.0).circle(3.3).extrude(8.0))
+    )
+    g4 = measure_cut_part_geometry(thin_web_plate, normal_axis="Z")
+    assert g4["min_web_mm"] == pytest.approx(1.0, abs=0.01)
+    e4 = evaluate_cut_part_dfm("MUT-WEB", "Web-only fail", "6061-T6", g4["thickness_mm"], g4["min_feature_mm"], g4["min_web_mm"], "None")
+    assert e4["shop_fit"] == "SHEET_LASER"
+    assert e4["hole_ok"] is True
+    assert e4["web_ok"] is False
+    assert e4["preflight_pass"] is False
