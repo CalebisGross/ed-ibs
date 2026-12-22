@@ -39,8 +39,8 @@ ALLOWED_STATIC = frozenset({
 def _min_dist_mm(a_wp, b_wp) -> float:
     dss = BRepExtrema_DistShapeShape(a_wp.val().wrapped, b_wp.val().wrapped)
     dss.Perform()
-    if not dss.IsDone():
-        return float("inf")
+    if not dss.IsDone() or dss.NbSolution() < 1:
+        raise RuntimeError("BRepExtrema_DistShapeShape failed to compute clearance")
     return float(dss.Value())
 
 

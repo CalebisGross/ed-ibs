@@ -36,3 +36,5 @@ def test_compact_optics_dichroic_and_square_pocket_finding():
     for plate in res["dichroic_walkoff"]:
         assert 0.25 < plate["walkoff_per_transmission_mm"] < 0.45
     assert res["optiland"]["available"] is True
+    assert 0.5 < res["optiland"]["on_axis_rms_radius_at_5m_mm"] < 2.5
+    assert 2.0 < res["optiland"]["half_div_0p5mrad_centroid_at_5m_mm"] < 3.0

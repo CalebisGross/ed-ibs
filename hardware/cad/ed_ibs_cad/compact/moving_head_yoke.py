@@ -118,15 +118,30 @@ def build_moving_head_yoke(
     parts.append(MoverPart("pan_flange", "custom", "yoke", _tube(46.0, 14.5, pan_flange_h, z_deck)))
     bridge_w = yoke_in + arm_idler_t + arm_drive_t
     bridge_cx = (arm_drive_t - arm_idler_t) / 2.0
-    parts.append(
-        MoverPart("yoke_bridge", "custom", "yoke", _box(bridge_w, bridge_d, bridge_h, bridge_cx, 0.0, z_bridge_bot + bridge_h / 2.0))
+    bridge = _box(bridge_w, bridge_d, bridge_h, bridge_cx, 0.0, z_bridge_bot + bridge_h / 2.0).cut(
+        _cyl(8.0, bridge_h + 2.0, z_bridge_bot - 1.0)
     )
+    parts.append(MoverPart("yoke_bridge", "custom", "yoke", bridge))
     arm_h = z_tilt + 14.0 - z_bridge_top
     arm_zc = z_bridge_top + arm_h / 2.0
     arm_neg_x = -(yoke_in / 2.0 + arm_idler_t / 2.0)
     arm_pos_x = yoke_in / 2.0 + arm_drive_t / 2.0
-    parts.append(MoverPart("yoke_arm_neg", "custom", "yoke", _box(arm_idler_t, bridge_d, arm_h, arm_neg_x, 0.0, arm_zc)))
-    parts.append(MoverPart("yoke_arm_pos", "custom", "yoke", _box(arm_drive_t, bridge_d, arm_h, arm_pos_x, 0.0, arm_zc)))
+    arm_neg_bore = (
+        cq.Workplane("YZ")
+        .workplane(offset=-(yoke_in / 2.0 + arm_idler_t + 1.0))
+        .center(0.0, z_tilt)
+        .circle(4.0)
+        .extrude(arm_idler_t + 2.0)
+    )
+    arm_pos_bore = (
+        cq.Workplane("YZ")
+        .workplane(offset=yoke_in / 2.0 - 1.0)
+        .center(0.0, z_tilt)
+        .circle(4.0)
+        .extrude(arm_drive_t + 2.0)
+    )
+    parts.append(MoverPart("yoke_arm_neg", "custom", "yoke", _box(arm_idler_t, bridge_d, arm_h, arm_neg_x, 0.0, arm_zc).cut(arm_neg_bore)))
+    parts.append(MoverPart("yoke_arm_pos", "custom", "yoke", _box(arm_drive_t, bridge_d, arm_h, arm_pos_x, 0.0, arm_zc).cut(arm_pos_bore)))
 
     # Tilt shaft & outboard GT2 5:1 pulleys + NEMA11 on drive arm face
     shaft_len = yoke_in + arm_idler_t + arm_drive_t + 14.0

@@ -85,10 +85,67 @@ jobs:
       - name: Install engine dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy scipy scikit-fem optiland pytest setuptools
-          pip install --no-deps -e hardware/engine
+          pip install setuptools==84.2.1 numpy==2.5.5 scipy==1.18.1 scikit-fem==12.0.2 optiland==0.7.0 pytest==9.2.0
+          pip install --no-deps --no-build-isolation -e hardware/engine
 
-      - name: Test sizing kernel and conflict auditor
+      - name: Test sizing kernel and conflict auditor freshness
         run: |
           pytest hardware/engine/tests -v
-          python -m ed_ibs_engine.cli audit
+          python -m ed_ibs_engine.cli audit --check-freshness
+
+  hardware-cad:
+    name: hardware-cad
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install headless OCCT system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libx11-6 libxrender1 libxi6 libexpat1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned CAD dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install setuptools==84.2.1 cadquery==2.8.0 ezdxf==1.4.5 numpy==2.5.5 scipy==1.18.1 pytest==9.2.0
+          pip install --no-deps --no-build-isolation -e hardware/engine
+          pip install --no-deps --no-build-isolation -e hardware/cad
+
+      - name: Install pinned SolidCraft CLI v0.69.0
+        run: |
+          SC_VERSION="0.69.0"
+          SC_ARCHIVE="solidcraft-cli-${SC_VERSION}-linux-x86_64.tar.gz"
+          SC_SHA256="75d004defb771c5d93f77529f68646dfcf52db4fe8417fc0f99a33057a8f1c3f"
+          SC_CACHE="$HOME/.cache/ed-ibs/solidcraft/v${SC_VERSION}"
+          mkdir -p "$SC_CACHE"
+          curl -fsSL -o "$SC_CACHE/${SC_ARCHIVE}" "https://github.com/tangency-labs/solidcraft/releases/download/v${SC_VERSION}/${SC_ARCHIVE}"
+          actual="$(sha256sum "$SC_CACHE/${SC_ARCHIVE}" | awk '{print $1}')"
+          if [ "$actual" != "$SC_SHA256" ]; then
+            echo "SolidCraft SHA-256 mismatch: got $actual, expected $SC_SHA256" >&2
+            exit 1
+          fi
+          tar -xzf "$SC_CACHE/${SC_ARCHIVE}" -C "$SC_CACHE"
+          found="$(find "$SC_CACHE" -maxdepth 3 -type f -name 'solidcraft-cli' | head -n 1)"
+          if [ "$found" != "$SC_CACHE/solidcraft-cli" ]; then
+            cp "$found" "$SC_CACHE/solidcraft-cli"
+          fi
+          chmod +x "$SC_CACHE/solidcraft-cli"
+          "$SC_CACHE/solidcraft-cli" --version
+
+      - name: Generate CAD outputs and run CAD/parity/DFM tests
+        run: |
+          python -m ed_ibs_cad.cli all
+          pytest hardware/cad/tests -v
+
+      - name: Upload generated CAD artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardware-cad-artifacts
+          path: hardware/cad/generated/
+          retention-days: 30

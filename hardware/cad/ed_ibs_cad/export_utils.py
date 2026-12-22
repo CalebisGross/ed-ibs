@@ -35,7 +35,7 @@ def intersection_volume_mm3(a: cq.Workplane, b: cq.Workplane) -> float:
     common = BRepAlgoAPI_Common(sa, sb)
     common.Build()
     if not common.IsDone():
-        return 0.0
+        raise RuntimeError("BRepAlgoAPI_Common failed during interference check")
     props = GProp_GProps()
     BRepGProp.VolumeProperties_s(common.Shape(), props)
     return max(0.0, float(props.Mass()))

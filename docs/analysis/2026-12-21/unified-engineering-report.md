@@ -62,7 +62,7 @@ All computed figures below are `[C]` except source specifications `[S]` and desi
 
 ## 5. Automated Spec-Conflict Audit
 
-`python -m ed_ibs_engine.cli all` emitted `hardware/engine/generated/conflict-audit.json` and `conflict-audit.md` with:
+`python -m ed_ibs_engine.cli all` emitted `hardware/engine/generated/conflict-audit.json` and `conflict-audit.md` (freshness verified non-destructively in CI via `python -m ed_ibs_engine.cli audit --check-freshness`) with:
 
 - `43` baseline decisions tracked (`10` OPEN: `D-21`, `D-26`, `D-30`, `D-31`, `D-33`..`D-37`, `D-39`) `[C]`.
 - `18` compact decisions tracked (all `18` OPEN: `D-N1`..`D-N18`) `[C]`.
@@ -70,16 +70,16 @@ All computed figures below are `[C]` except source specifications `[S]` and desi
 
 ## 6. Parametric CAD, SolidCraft ED-10 Parity, and DFM Gates
 
-Design files only; NOT machine-ready, validated, or certified.
+Design files only; NOT machine-ready, validated, or certified. `hardware/cad/generated/` is gitignored and built on demand / uploaded as the `hardware-cad-artifacts` CI artifact (`hardware-cad` job).
 
 | Gate | Scope | Result `[C]` | Key metric `[C]` |
 | --- | --- | --- | --- |
-| Baseline interference (`round_od120_wall10`) | `78` structural/optical pairs | Pass (`0` clashes) | Both D-39 options modeled cleanly |
-| Baseline interference (`square_150x150`) | `78` structural/optical pairs | Pass (`0` clashes) | Both D-39 options modeled cleanly |
-| Compact mover swept clearance | `540 deg` pan / `270 deg` tilt, `3.0 mm` `[T]` gate | Pass (`0` static clashes) | Tilt min `6.205 mm`, pan min `20.0 mm` |
+| Baseline interference (`round_od120_wall10`) | `210` pairs (`21` parts) | Pass (`0` clashes) | All `21` baseline parts checked; fail-closed OCCT check |
+| Baseline interference (`square_150x150`) | `210` pairs (`21` parts) | Pass (`0` clashes) | All `21` baseline parts checked; fail-closed OCCT check |
+| Compact mover swept clearance | `540 deg` pan / `270 deg` tilt, `3.0 mm` `[T]` gate | Pass (`0` static clashes) | Tilt min `6.205 mm`, pan min `20.0 mm`; fail-closed OCCT check |
 | SolidCraft `v0.69.0` `[S]` `ED-10` side arm parity | CadQuery vs SolidCraft STEP AP242 + DXF | Pass | `45704.5011 mm^3`, rel err `2.87e-15`, sym diff `0.0 mm^3`, holes & DXF match |
 | SolidCraft `v0.69.0` `[S]` `ED-10` top block parity | CadQuery vs SolidCraft STEP AP242 + DXF | Pass | `176902.4518 mm^3`, rel err `1.15e-15`, sym diff `0.0 mm^3`, holes & DXF match |
-| OSH Cut / SendCutSend DFM pre-flight | `9` cut plates | Pass (`9/9`) | Process-aware rules (`SHEET_LASER` vs `WATERJET_OR_CNC`), ED-02 bolt circle at `46.2 mm` (`5.88 mm` min web) |
+| OSH Cut / SendCutSend DFM pre-flight | `9` cut plates (OCCT B-Rep measured) | Pass (`9/9`) | Thickness, min hole, and min web measured directly from B-Rep solids |
 
 ## 7. Formal Statecharts (Hold-Only TLC)
 

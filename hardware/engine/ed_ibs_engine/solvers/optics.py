@@ -172,65 +172,66 @@ def run_optiland_check(spec: DeviceSpec) -> dict[str, Any]:
     except ImportError:
         return {"available": False, "reason": "optiland not installed", "tag": "C"}
 
-    try:
-        optic = Optic()
-        if spec.optics.source_kind == "cob":
-            # Model OPT-02 collimator (f~60 mm, N-BK7 thick lens stand-in) + OPT-05 output (f~150 mm)
-            f_col = spec.optics.collimator_focal_mm.num if spec.optics.collimator_focal_mm else 60.0
-            optic.surfaces.add(index=0, thickness=f_col)
-            optic.surfaces.add(index=1, radius=62.0, thickness=12.0, material="N-BK7", is_stop=True)
-            optic.surfaces.add(index=2, radius=-62.0, thickness=120.0)
-            optic.surfaces.add(index=3, radius=155.0, thickness=15.0, material="N-BK7")
-            optic.surfaces.add(index=4, radius=-155.0, thickness=5000.0)
-            optic.surfaces.add(index=5)
-            optic.set_aperture(aperture_type="EPD", value=min(spec.optics.dove_aperture_mm.num, 25.0))
-            optic.fields.set_type(field_type="angle")
-            optic.fields.add(y=0.0)
-            # Half-angle from LES radius / f_col
-            les_r = (spec.optics.source_les_diameter_mm.num / 2.0) if spec.optics.source_les_diameter_mm else 11.0
-            half_deg = math.degrees(math.atan(les_r / f_col))
-            optic.fields.add(y=half_deg)
-            optic.wavelengths.add(value=0.488)
-            optic.wavelengths.add(value=0.577, is_primary=True)
-            optic.wavelengths.add(value=0.638)
-            rays_on = optic.trace(Hx=0.0, Hy=0.0, wavelength=0.577, num_rays=9)
-            rays_edge = optic.trace(Hx=0.0, Hy=1.0, wavelength=0.577, num_rays=9)
-            y_on = np.asarray(rays_on.y)
-            y_edge = np.asarray(rays_edge.y)
-            return {
-                "available": True,
-                "model": "optiland sequential COB collimator + output lens stand-in (thick N-BK7)",
-                "on_axis_rms_radius_at_5m_mm": float(np.sqrt(np.mean(y_on**2))),
-                "field_edge_centroid_at_5m_mm": float(np.mean(y_edge)),
-                "input_half_field_deg": half_deg,
-                "implied_full_div_from_collimator_deg": 2.0 * half_deg,
-                "tag": "C",
-            }
-        else:
-            # Compact laser: equivalent N-BK7 Dove optical block + exit window to 5 m throw
-            L = spec.optics.dove_length_mm.num
-            optic.surfaces.add(index=0, thickness=50.0)
-            optic.surfaces.add(index=1, thickness=L, material="N-BK7", is_stop=True)
-            optic.surfaces.add(index=2, thickness=5000.0)
-            optic.surfaces.add(index=3)
-            optic.set_aperture(aperture_type="EPD", value=spec.optics.dove_aperture_mm.num)
-            optic.fields.set_type(field_type="angle")
-            optic.fields.add(y=0.0)
-            optic.fields.add(y=math.degrees(0.0005))
-            optic.wavelengths.add(value=0.450)
-            optic.wavelengths.add(value=0.520, is_primary=True)
-            optic.wavelengths.add(value=0.635)
-            rays_g = optic.trace(Hx=0.0, Hy=0.0, wavelength=0.520, num_rays=9)
-            y_g = np.asarray(rays_g.y)
-            return {
-                "available": True,
-                "model": "optiland sequential compact RGB Dove equivalent glass block to 5 m",
-                "on_axis_rms_radius_at_5m_mm": float(np.sqrt(np.mean(y_g**2))),
-                "dove_aperture_mm": spec.optics.dove_aperture_mm.num,
-                "tag": "C",
-            }
-    except Exception as exc:
-        return {"available": False, "reason": f"optiland trace error: {exc}", "tag": "C"}
+    optic = Optic()
+    if spec.optics.source_kind == "cob":
+        # Model OPT-02 collimator (f~60 mm, N-BK7 thick lens stand-in) + OPT-05 output (f~150 mm)
+        f_col = spec.optics.collimator_focal_mm.num if spec.optics.collimator_focal_mm else 60.0
+        optic.surfaces.add(index=0, thickness=f_col)
+        optic.surfaces.add(index=1, radius=62.0, thickness=12.0, material="N-BK7", is_stop=True)
+        optic.surfaces.add(index=2, radius=-62.0, thickness=120.0)
+        optic.surfaces.add(index=3, radius=155.0, thickness=15.0, material="N-BK7")
+        optic.surfaces.add(index=4, radius=-155.0, thickness=5000.0)
+        optic.surfaces.add(index=5)
+        optic.set_aperture(aperture_type="EPD", value=min(spec.optics.dove_aperture_mm.num, 25.0))
+        optic.fields.set_type(field_type="angle")
+        optic.fields.add(y=0.0)
+        # Half-angle from LES radius / f_col
+        les_r = (spec.optics.source_les_diameter_mm.num / 2.0) if spec.optics.source_les_diameter_mm else 11.0
+        half_deg = math.degrees(math.atan(les_r / f_col))
+        optic.fields.add(y=half_deg)
+        optic.wavelengths.add(value=0.488)
+        optic.wavelengths.add(value=0.577, is_primary=True)
+        optic.wavelengths.add(value=0.638)
+        rays_on = optic.trace(Hx=0.0, Hy=0.0, wavelength=0.577, num_rays=9)
+        rays_edge = optic.trace(Hx=0.0, Hy=1.0, wavelength=0.577, num_rays=9)
+        y_on = np.asarray(rays_on.y)
+        y_edge = np.asarray(rays_edge.y)
+        return {
+            "available": True,
+            "model": "optiland sequential COB collimator + output lens stand-in (thick N-BK7)",
+            "on_axis_rms_radius_at_5m_mm": float(np.sqrt(np.mean(y_on**2))),
+            "field_edge_centroid_at_5m_mm": float(np.mean(y_edge)),
+            "input_half_field_deg": half_deg,
+            "implied_full_div_from_collimator_deg": 2.0 * half_deg,
+            "tag": "C",
+        }
+    else:
+        # Compact laser: collimated (infinite-object) beam through equivalent N-BK7 Dove glass block to 5 m throw
+        L = spec.optics.dove_length_mm.num
+        optic.surfaces.add(index=0, thickness=np.inf)
+        optic.surfaces.add(index=1, thickness=L, material="N-BK7", is_stop=True)
+        optic.surfaces.add(index=2, thickness=5000.0)
+        optic.surfaces.add(index=3)
+        optic.set_aperture(aperture_type="EPD", value=spec.optics.dove_aperture_mm.num)
+        optic.fields.set_type(field_type="angle")
+        optic.fields.add(y=0.0)
+        optic.fields.add(y=math.degrees(0.0005))
+        optic.wavelengths.add(value=0.450)
+        optic.wavelengths.add(value=0.520, is_primary=True)
+        optic.wavelengths.add(value=0.635)
+        rays_on = optic.trace(Hx=0.0, Hy=0.0, wavelength=0.520, num_rays=9)
+        rays_div = optic.trace(Hx=0.0, Hy=1.0, wavelength=0.520, num_rays=9)
+        y_on = np.asarray(rays_on.y)
+        y_div = np.asarray(rays_div.y)
+        return {
+            "available": True,
+            "model": "optiland sequential collimated (infinite-object) compact RGB Dove equivalent N-BK7 block to 5 m",
+            "on_axis_rms_radius_at_5m_mm": float(np.sqrt(np.mean(y_on**2))),
+            "on_axis_max_radius_at_5m_mm": float(np.max(np.abs(y_on))),
+            "half_div_0p5mrad_centroid_at_5m_mm": float(np.mean(y_div)),
+            "dove_aperture_mm": spec.optics.dove_aperture_mm.num,
+            "tag": "C",
+        }
 
 
 def mpe_teaching_iec_60825_1(t_s: float = 10.0) -> dict[str, float]:

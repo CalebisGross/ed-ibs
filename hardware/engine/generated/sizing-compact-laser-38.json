@@ -1005,8 +1005,10 @@
     },
     "optiland": {
       "available": true,
-      "model": "optiland sequential compact RGB Dove equivalent glass block to 5 m",
-      "on_axis_rms_radius_at_5m_mm": 133.1903763454402,
+      "model": "optiland sequential collimated (infinite-object) compact RGB Dove equivalent N-BK7 block to 5 m",
+      "on_axis_rms_radius_at_5m_mm": 1.3151824196848019,
+      "on_axis_max_radius_at_5m_mm": 2.4957703956781705,
+      "half_div_0p5mrad_centroid_at_5m_mm": 2.5067889688879164,
       "dove_aperture_mm": 5.0,
       "tag": "C"
     },

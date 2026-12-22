@@ -88,6 +88,8 @@ def test_baseline_assemblies_both_d39_options_no_clashes():
     spec = load_device_spec("baseline-cob-56")
     for prof in ("round_od120_wall10", "square_150x150"):
         _, _, irep = build_baseline_assembly(spec, chassis_profile=prof)
+        assert irep["part_count"] == 21
+        assert irep["interference_pairs_checked"] == 210
         assert irep["gate_pass"] is True, f"Clashes in {prof}: {irep['clashes']}"
 
 
@@ -106,7 +108,37 @@ def test_compact_head_and_mover_swept_clearance_gate():
     assert clr["pan_sweep"]["min_clearance_mm"] >= 3.0
 
 
+def test_swept_clearance_fails_closed_when_occt_distance_fails(monkeypatch):
+    import cadquery as cq
+    from ed_ibs_cad.compact import swept_clearance
+
+    class FakeDss:
+        def __init__(self, a, b):
+            pass
+
+        def Perform(self):
+            pass
+
+        def IsDone(self):
+            return False
+
+        def NbSolution(self):
+            return 0
+
+        def Value(self):
+            return 999.0
+
+    monkeypatch.setattr(swept_clearance, "BRepExtrema_DistShapeShape", FakeDss)
+    a = cq.Workplane("XY").box(5.0, 5.0, 5.0)
+    b = cq.Workplane("XY").transformed(offset=(20.0, 0.0, 0.0)).box(5.0, 5.0, 5.0)
+    with pytest.raises(RuntimeError, match="BRepExtrema_DistShapeShape failed"):
+        swept_clearance._min_dist_mm(a, b)
+
+
 def test_bom_and_dfm_preflight(tmp_path: Path):
+    import cadquery as cq
+    from ed_ibs_cad.dfm.dfm_checker import evaluate_cut_part_dfm, measure_cut_part_geometry
+
     base_spec = load_device_spec("baseline-cob-56")
     comp_spec = load_device_spec("compact-laser-38")
     b_bom = build_baseline_bom(base_spec)
@@ -115,6 +147,27 @@ def test_bom_and_dfm_preflight(tmp_path: Path):
     assert any(r["part_id"] == "ED-11" and r["material"] == "OPEN_UNSPECIFIED" for r in b_bom)
     assert any(r["part_id"] == "C-SR1" for r in c_bom)
 
-    rep = run_dfm_preflight(tmp_path / "dfm")
+    rep = run_dfm_preflight(tmp_path / "dfm", base_spec=base_spec, comp_spec=comp_spec)
+    assert rep["measurement_source"] == "occt_brep_measured"
     assert rep["overall_preflight_pass"] is True
+    assert all(p["source"] == "occt_brep_measured" for p in rep["parts"])
     assert "NOT machine-ready" in rep["notice"]
+
+    # Mutate a real CadQuery plate with a 1.0 mm thin edge web and undersized hole -> must FAIL DFM.
+    bad_plate = (
+        cq.Workplane("XY")
+        .rect(40.0, 20.0)
+        .extrude(6.0)
+        .cut(cq.Workplane("XY").workplane(offset=-1.0).center(17.5, 0.0).circle(1.5).extrude(8.0))
+    )
+    geom = measure_cut_part_geometry(bad_plate, normal_axis="Z")
+    assert geom["thickness_mm"] == pytest.approx(6.0, abs=0.01)
+    assert geom["min_hole_dia_mm"] == pytest.approx(3.0, abs=0.01)
+    assert geom["min_web_mm"] == pytest.approx(1.0, abs=0.01)
+    bad_eval = evaluate_cut_part_dfm(
+        "MUT-1", "Mutated thin-web plate", "6061-T6",
+        geom["thickness_mm"], geom["min_hole_dia_mm"], geom["min_web_mm"], "None",
+    )
+    assert bad_eval["web_ok"] is False
+    assert bad_eval["hole_ok_for_laser"] is False
+    assert bad_eval["preflight_pass"] is False

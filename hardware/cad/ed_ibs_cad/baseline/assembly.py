@@ -48,20 +48,20 @@ def build_baseline_assembly(
         "ed10_arm_pos": yoke["ed10_arm_pos"],
         "ed10_arm_neg": yoke["ed10_arm_neg"],
         "ed10_top_block": yoke["ed10_top_block"],
-        "ed03_subplate": ed03.translate((0.0, 0.0, 62.0)),
+        "ed03_subplate": ed03.translate((0.0, 0.0, 63.0)),
         "ed04_flexure_cage": ed04.translate((0.0, 0.0, 74.0)),
-        "ed05_escape_wheel": ed05.translate((36.0, 28.0, 56.0)),
-        "ed06_pallet_fork": rem["ed06_pallet_fork"].translate((36.0, 14.0, 56.0)),
+        "ed05_escape_wheel": ed05.translate((32.0, 24.0, 56.0)),
+        "ed06_pallet_fork": rem["ed06_pallet_fork"].translate((32.0, 12.0, 56.0)),
         "ed07_prism_carrier": rem["ed07_prism_carrier"].translate((0.0, 0.0, 96.0)),
         "hr01_bearing_rear": rem["hr01_carrier_bearing"].translate((0.0, 0.0, 100.0)),
         "hr01_bearing_front": rem["hr01_carrier_bearing"].translate((0.0, 0.0, 202.0)),
         "opt01_cob_source": rem["opt01_cob_source"].translate((0.0, 0.0, 14.0)),
         "opt02_collimator": rem["opt02_collimator"].translate((0.0, 0.0, 32.0)),
         "opt05_output_lens": rem["opt05_output_lens"].translate((0.0, 0.0, 240.0)),
-        "ed08_transit_cam": rem["ed08_transit_cam"].translate((-34.0, -18.0, 50.0)),
-        "ed09_slip_clutch": rem["ed09_slip_clutch"].translate((-34.0, 18.0, 46.0)),
-        "hr03_remontoire_spring": rem["hr03_remontoire_spring"].translate((0.0, -40.0, 46.0)),
-        "hr05_winding_motor": rem["hr05_winding_motor"].translate((-28.0, -28.0, 210.0)),
+        "ed08_transit_cam": rem["ed08_transit_cam"].translate((-26.0, -18.0, 50.0)),
+        "ed09_slip_clutch": rem["ed09_slip_clutch"].translate((-24.0, 18.0, 48.0)),
+        "hr03_remontoire_spring": rem["hr03_remontoire_spring"].translate((0.0, -38.0, 46.0)),
+        "hr05_winding_motor": rem["hr05_winding_motor"].translate((0.0, 38.0, 12.5)),
     }
     # Correctly orient Dove prism lengthwise along Z centered inside ED-07 (Z=103..209 mm)
     a = spec.optics.dove_aperture_mm.num
@@ -75,24 +75,9 @@ def build_baseline_assembly(
     )
     placed["opt03_dove_prism"] = dove_z
 
-    # Exact OCCT BRepAlgoAPI_Common interference check on key structural/optical pairs
+    # Exact OCCT BRepAlgoAPI_Common interference check across ALL placed parts (210 pairs)
     clashes = []
-    # Check structural pairs (excluding deliberate seated mates if any)
-    check_names = [
-        "ed01_chassis",
-        "ed02_rear_bulkhead",
-        "ed02_front_bulkhead",
-        "ed10_arm_pos",
-        "ed10_arm_neg",
-        "ed10_top_block",
-        "ed03_subplate",
-        "ed04_flexure_cage",
-        "ed07_prism_carrier",
-        "opt01_cob_source",
-        "opt02_collimator",
-        "opt03_dove_prism",
-        "opt05_output_lens",
-    ]
+    check_names = list(placed.keys())
     for na, nb in combinations(check_names, 2):
         # Allow deliberate register contact (0 volume overlap) -- flag only real penetration > 1.0 mm^3
         vol = intersection_volume_mm3(placed[na], placed[nb])

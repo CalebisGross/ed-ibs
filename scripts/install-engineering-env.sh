@@ -2,16 +2,28 @@
 # Idempotent setup for the ED-IBS unified engineering, FEA, optics, CAD, and
 # SolidCraft parity toolchain. No interactive prompts.
 #
+# Target platform: Ubuntu/Debian Linux x86_64 (Cursor cloud devboxes and GitHub
+# Actions ubuntu-latest). macOS and non-x86_64 contributors should install
+# gmsh/calculix-ccx via their package manager, install the pinned Python wheels
+# into a venv, and download the matching SolidCraft CLI release archive.
+#
 # Installs:
 # 1. sim/ dependencies via scripts/cloud-install.sh (npm ci + analysis numpy/scipy)
 # 2. System packages: python3-venv, gmsh, calculix-ccx
 # 3. Unified engineering venv at $ED_IBS_ENGINEERING_VENV (default:
-#    $HOME/.local/share/ed-ibs/engineering-venv) with cadquery==2.8.0,
-#    scikit-fem, optiland, pytest. Do NOT install build123d here because of
-#    cadquery-ocp version pin conflicts.
+#    $HOME/.local/share/ed-ibs/engineering-venv) with pinned versions.
+#    Do NOT install build123d here because of cadquery-ocp version pin conflicts.
 # 4. Pinned SolidCraft CLI v0.69.0 in $ED_IBS_SOLIDCRAFT_CACHE (default:
-#    $HOME/.cache/ed-ibs/solidcraft/v0.69.0) with SHA-256 verification.
+#    $HOME/.cache/ed-ibs/solidcraft/v0.69.0) verified against a hardcoded SHA-256.
 set -euo pipefail
+
+OS_NAME="$(uname -s)"
+ARCH_NAME="$(uname -m)"
+if [ "$OS_NAME" != "Linux" ] || [ "$ARCH_NAME" != "x86_64" ]; then
+  echo "install-engineering-env: supports Ubuntu/Debian Linux x86_64 only (detected ${OS_NAME} ${ARCH_NAME})." >&2
+  echo "Install gmsh, calculix-ccx, the pinned Python packages, and the matching SolidCraft release binary manually." >&2
+  exit 1
+fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENG_VENV="${ED_IBS_ENGINEERING_VENV:-$HOME/.local/share/ed-ibs/engineering-venv}"
@@ -19,6 +31,7 @@ SC_VERSION="0.69.0"
 SC_CACHE="${ED_IBS_SOLIDCRAFT_CACHE:-$HOME/.cache/ed-ibs/solidcraft/v${SC_VERSION}}"
 SC_BASE_URL="https://github.com/tangency-labs/solidcraft/releases/download/v${SC_VERSION}"
 SC_ARCHIVE="solidcraft-cli-${SC_VERSION}-linux-x86_64.tar.gz"
+SC_SHA256="75d004defb771c5d93f77529f68646dfcf52db4fe8417fc0f99a33057a8f1c3f"
 
 echo "=== [1/4] sim/ dependencies + analysis venv ==="
 bash "$ROOT/scripts/cloud-install.sh"
@@ -42,18 +55,21 @@ if [ ! -x "$ENG_VENV/bin/python" ]; then
 fi
 "$ENG_VENV/bin/python" -m pip install --upgrade --disable-pip-version-check pip
 "$ENG_VENV/bin/python" -m pip install --disable-pip-version-check \
-  "setuptools>=68" \
+  "setuptools==84.2.1" \
   "cadquery==2.8.0" \
-  "scikit-fem" \
-  "optiland" \
-  "pytest"
+  "ezdxf==1.4.5" \
+  "numpy==2.5.5" \
+  "scipy==1.18.1" \
+  "scikit-fem==12.0.2" \
+  "optiland==0.7.0" \
+  "pytest==9.2.0"
 
 # Install local packages in editable mode when present.
 if [ -f "$ROOT/hardware/engine/pyproject.toml" ]; then
-  "$ENG_VENV/bin/python" -m pip install --disable-pip-version-check --no-build-isolation -e "$ROOT/hardware/engine"
+  "$ENG_VENV/bin/python" -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e "$ROOT/hardware/engine"
 fi
 if [ -f "$ROOT/hardware/cad/pyproject.toml" ]; then
-  "$ENG_VENV/bin/python" -m pip install --disable-pip-version-check --no-build-isolation -e "$ROOT/hardware/cad"
+  "$ENG_VENV/bin/python" -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e "$ROOT/hardware/cad"
 fi
 
 "$ENG_VENV/bin/python" -c '
@@ -70,17 +86,11 @@ print("pytest", pytest.__version__)
 echo "=== [4/4] Pinned SolidCraft CLI v${SC_VERSION} ==="
 mkdir -p "$SC_CACHE"
 if [ ! -x "$SC_CACHE/solidcraft-cli" ]; then
-  curl -fsSL -o "$SC_CACHE/SHA256SUMS.txt" "${SC_BASE_URL}/SHA256SUMS.txt"
   curl -fsSL -o "$SC_CACHE/${SC_ARCHIVE}" "${SC_BASE_URL}/${SC_ARCHIVE}"
-  expected="$(awk -v f="${SC_ARCHIVE}" '$2 == f || $2 == "*"f {print $1; exit}' "$SC_CACHE/SHA256SUMS.txt")"
-  if [ -z "$expected" ]; then
-    echo "install-engineering-env: could not find checksum for ${SC_ARCHIVE} in SHA256SUMS.txt" >&2
-    exit 1
-  fi
   actual="$(sha256sum "$SC_CACHE/${SC_ARCHIVE}" | awk '{print $1}')"
-  if [ "$actual" != "$expected" ]; then
+  if [ "$actual" != "$SC_SHA256" ]; then
     rm -f "$SC_CACHE/${SC_ARCHIVE}"
-    echo "install-engineering-env: SolidCraft SHA-256 mismatch: got $actual, expected $expected" >&2
+    echo "install-engineering-env: SolidCraft SHA-256 mismatch: got $actual, expected $SC_SHA256" >&2
     exit 1
   fi
   tar -xzf "$SC_CACHE/${SC_ARCHIVE}" -C "$SC_CACHE"

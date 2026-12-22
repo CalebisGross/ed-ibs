@@ -1,8 +1,9 @@
 """Tests for automated spec-conflict auditor and end-to-end CLI artifact generation."""
 
+import re
 from pathlib import Path
 from ed_ibs_engine.auditor import BASELINE_DECISIONS, COMPACT_DECISIONS, run_conflict_audit, verify_decision_sync
-from ed_ibs_engine.cli import solve_config
+from ed_ibs_engine.cli import main as cli_main, solve_config
 
 
 def test_decision_ledger_syncs_with_repo_docs():
@@ -33,7 +34,20 @@ def test_conflict_audit_catches_all_known_conflicts_and_open_decisions():
 
 def test_no_v_tag_or_em_dash_in_engine_sources():
     eng_dir = Path(__file__).resolve().parents[1]
+    tag_rule_files = {"schema.py", "test_schema.py", "test_conflict_auditor.py"}
+    v_bracket_re = re.compile(r"\[V\b[^\]]*\]")
+    v_kwarg_re = re.compile(r'\btag\s*=\s*["\']V["\']')
     for p in eng_dir.rglob("*"):
         if p.is_file() and p.suffix in {".py", ".json", ".md"}:
             txt = p.read_text(encoding="utf-8")
             assert "\u2014" not in txt, f"Found em dash in {p}"
+            if p.suffix in {".md", ".json"}:
+                assert not v_bracket_re.search(txt), f"Found [V] tag in {p}"
+                assert '"tag": "V"' not in txt, f'Found "tag": "V" in {p}'
+            elif p.name not in tag_rule_files:
+                assert not v_bracket_re.search(txt), f"Found [V] tag in {p}"
+                assert not v_kwarg_re.search(txt), f"Found tag='V' in {p}"
+
+
+def test_cli_audit_subcommand_runs_cleanly():
+    assert cli_main(["audit", "--no-fea"]) == 0

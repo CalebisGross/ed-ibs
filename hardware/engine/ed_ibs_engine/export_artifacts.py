@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -31,11 +32,26 @@ def generate_ts_snapshot(
         ),
         "baselineCob56": {
             "configId": baseline_spec.config_id,
+            "dtS": baseline_spec.escapement.dt_s.num,
+            "massKg": baseline_spec.flexure.ring_mass_kg.num,
+            "rOuterM": baseline_spec.flexure.ring_outer_radius_m.num,
+            "rInnerM": baseline_spec.flexure.ring_inner_radius_m.num,
             "clearBoreMm": baseline_spec.chassis.clear_bore_mm.num,
             "ringInertiaKgM2": baseline_spec.flexure.ring_inertia_kg_m2.num,
             "kBaseNmPerRad": baseline_spec.flexure.k_base_n_m_per_rad.num if baseline_spec.flexure.k_base_n_m_per_rad else 0.0,
             "l0M": baseline_spec.flexure.l0_m.num,
             "lMinSpecM": baseline_spec.flexure.l_short_spec_m.num,
+            "sourceQ": baseline_spec.escapement.q_factor.num,
+            "sourceLiftDeg": baseline_spec.escapement.lift_half_deg.num,
+            "sourceBlankDeg": baseline_spec.escapement.blank_half_deg.num,
+            "sourceFacetTiltDeg": baseline_spec.escapement.facet_tilt_deg.num,
+            "sourceAmplitudeTargetDeg": round(math.degrees(baseline_spec.flexure.amplitude_target_rad.num), 9),
+            "sourceEnduranceMpa": baseline_spec.flexure.material.allowable_stress_pa.num / 1e6,
+            "sourceYoungTiPa": baseline_spec.flexure.material.young_modulus_pa.num,
+            "sourceToothCount": baseline_spec.escapement.tooth_count.integer,
+            "sourceFacetCount": baseline_spec.escapement.facet_count.integer,
+            "sourceLeafCount": baseline_spec.flexure.leaf_count.integer,
+            "gravityShiftTargetM": baseline_spec.flexure.gravity_shift_target_m.num,
             "stressFloorLM": baseline_result["flexure"]["stress_floor_length_mm"] / 1e3,
             "f0Hz": baseline_result["escapement"]["oscillator"]["f0_hz"],
             "fStressCappedHiHz": baseline_result["escapement"]["oscillator"]["f_stress_capped_hi_hz"],

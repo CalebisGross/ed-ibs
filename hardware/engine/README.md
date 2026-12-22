@@ -11,6 +11,7 @@ Declarative `DeviceSpec` configuration schema, coupled multi-physics sizing kern
 
 ```bash
 "$HOME/.local/share/ed-ibs/engineering-venv/bin/python" -m ed_ibs_engine.cli all
+"$HOME/.local/share/ed-ibs/engineering-venv/bin/python" -m ed_ibs_engine.cli audit --check-freshness
 "$HOME/.local/share/ed-ibs/engineering-venv/bin/pytest" hardware/engine/tests -v
 ```
 

@@ -55,10 +55,12 @@ def run_all(out_root: Path) -> dict:
     export_step_ap242(ed02["ed02_rear_bulkhead"], cut_dir / "ed02_rear_bulkhead.step")
     export_planar_face_dxf(ed02["ed02_rear_bulkhead"], "Z", True, cut_dir / "ed02_rear_bulkhead.dxf")
 
+    ed03_p4 = None
     for count in (4, 7, 10):
         sp = build_ed03_subplate(base_spec, pocket_count=count, outward_relocate=True, trace=trace if count == 4 else None)
         export_step_ap242(sp, cut_dir / f"ed03_subplate_p{count}.step")
         if count == 4:
+            ed03_p4 = sp
             export_planar_face_dxf(sp, "Z", True, cut_dir / "ed03_subplate_p4.dxf")
 
     # 2. Full baseline assemblies (BOTH D-39 OPEN chassis options!)
@@ -110,10 +112,27 @@ def run_all(out_root: Path) -> dict:
     else:
         parity_report = {"available": False, "overall_parity_pass": False, "reason": sc_out["reason"]}
 
-    # 5. Structured BOM + DFM pre-flight
+    # 5. Structured BOM + OCCT B-Rep measured DFM pre-flight
     b_bom = write_bom_files(build_baseline_bom(base_spec), bom_dir, "baseline_cob_56_bom")
     c_bom = write_bom_files(build_compact_bom(comp_spec), bom_dir, "compact_laser_38_bom")
-    dfm_report = run_dfm_preflight(dfm_dir)
+    mv_map = {p.name: p.solid for p in mover_parts}
+    assert ed03_p4 is not None
+    dfm_report = run_dfm_preflight(
+        dfm_dir,
+        base_spec=base_spec,
+        comp_spec=comp_spec,
+        part_solids={
+            "ED-10A/B": (ed10_parts["ed10_side_arm_flat"], "Z"),
+            "ED-10C": (ed10_parts["ed10_top_block_flat"], "Z"),
+            "ED-02-100": (ed02["ed02_front_bulkhead"], "Z"),
+            "ED-02-200": (ed02["ed02_rear_bulkhead"], "Z"),
+            "ED-03": (ed03_p4, "Z"),
+            "C-BASE": (mv_map["mover_base"], "Z"),
+            "C-BRIDGE": (mv_map["yoke_bridge"], "Z"),
+            "C-ARM-POS": (mv_map["yoke_arm_pos"], "X"),
+            "C-ARM-NEG": (mv_map["yoke_arm_neg"], "X"),
+        },
+    )
 
     # 6. Traceability ledger
     trace.write_json(out_root / "dimensions_trace.json")
