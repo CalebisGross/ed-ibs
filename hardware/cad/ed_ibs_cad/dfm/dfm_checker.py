@@ -66,7 +66,7 @@ def measure_cut_part_geometry(wp: cq.Workplane, normal_axis: str = "Z") -> dict[
 
     Inner-wire width is rotation-invariant: a true circular hole uses the exact
     OCCT diameter; convex non-circular cutouts use minimum Feret width; non-convex
-    cutouts such as crescents use inscribed-circle diameter. Partial circular
+    cutouts use the narrowest sustained neck or channel width. Partial circular
     arcs, rotated ellipses/triangles, and rounded slots are measured from
     geometry, not from full-circle diameters or an axis-aligned bounding box.
     """
@@ -307,7 +307,7 @@ def run_dfm_preflight(
         "measurement_source": "occt_brep_measured",
         "width_measurement": (
             "Circular holes use exact OCCT diameter. Convex non-circular cutouts use rotation-invariant "
-            "minimum Feret width. Non-convex cutouts such as crescents use inscribed-circle diameter."
+            "minimum Feret width. Non-convex cutouts use the narrowest sustained neck or channel width."
         ),
         "plate_hole_rule": (
             "Plates thicker than 6.5 mm use finished-size floor max(2.0 mm, 0.25 * t) [T]. "

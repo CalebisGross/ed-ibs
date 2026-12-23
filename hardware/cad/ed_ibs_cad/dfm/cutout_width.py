@@ -1,9 +1,10 @@
 """Rotation-invariant inner-wire width measurement for DFM pre-flight.
 
 Circular holes use the exact OCCT diameter. Convex non-circular cutouts use
-the minimum Feret (caliper) width. Non-convex cutouts such as crescents use
-the inscribed-circle diameter, because min Feret overstates a thin curved
-sliver. All three measures are rotation-invariant.
+the minimum Feret (caliper) width. Non-convex cutouts use the narrowest
+sustained neck or channel on the medial-axis ridge of the cutout interior.
+Tapering tips such as a crescent are ignored so the reported width stays the
+characteristic sliver width. All measures are rotation-invariant.
 """
 
 from __future__ import annotations
@@ -11,12 +12,14 @@ from __future__ import annotations
 import math
 from typing import Iterable
 
+import numpy as np
 from OCP.BRepAdaptor import BRepAdaptor_Curve
 from OCP.BRepTools import BRepTools_WireExplorer
 from OCP.GeomAbs import GeomAbs_Circle
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_REVERSED
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
+from scipy import ndimage
 
 _SAMPLE_STEP_MM = 0.05
 _CIRCLE_RADIUS_TOL_MM = 1e-4
@@ -24,6 +27,11 @@ _CIRCLE_CENTER_TOL_MM = 1e-3
 _FULL_CIRCLE_ANGLE_TOL_RAD = 1e-3
 _CONVEX_AREA_REL_TOL = 0.02
 _INSCRIBED_GRID = 48
+_RASTER_PITCH_MM = 0.04
+_RASTER_PAD_PX = 4
+_TAPER_RISE_MM = 0.10
+_TAPER_RADIUS_MM = 2.5
+_NEAR_MIN_BAND_MM = 0.15
 
 
 def _project_xy(point, axis: str) -> tuple[float, float]:
@@ -255,6 +263,97 @@ def inscribed_diameter_mm(polygon: list[tuple[float, float]]) -> float:
     return 2.0 * best_r
 
 
+def _rasterize_polygon(polygon: list[tuple[float, float]], pitch: float = _RASTER_PITCH_MM) -> tuple[np.ndarray, float]:
+    if len(polygon) < 3:
+        raise ValueError("Need a closed polygon to rasterize a cutout")
+    xs = [p[0] for p in polygon]
+    ys = [p[1] for p in polygon]
+    xmin, xmax = min(xs), max(xs)
+    ymin, ymax = min(ys), max(ys)
+    nx = int(math.ceil((xmax - xmin) / pitch)) + 2 * _RASTER_PAD_PX
+    ny = int(math.ceil((ymax - ymin) / pitch)) + 2 * _RASTER_PAD_PX
+    if nx < 3 or ny < 3:
+        raise ValueError("Cutout raster is too small to measure width")
+    img = np.zeros((ny, nx), dtype=bool)
+    n = len(polygon)
+    for j in range(ny):
+        y = ymin + (j - _RASTER_PAD_PX + 0.5) * pitch
+        crossings: list[float] = []
+        for i in range(n):
+            x0, y0 = polygon[i]
+            x1, y1 = polygon[(i + 1) % n]
+            if (y0 <= y < y1) or (y1 <= y < y0):
+                crossings.append(x0 + (y - y0) * (x1 - x0) / (y1 - y0))
+        crossings.sort()
+        for left, right in zip(crossings[0::2], crossings[1::2]):
+            i0 = int(math.floor((left - xmin) / pitch)) + _RASTER_PAD_PX
+            i1 = int(math.ceil((right - xmin) / pitch)) + _RASTER_PAD_PX
+            img[j, max(0, i0) : min(nx, i1)] = True
+    if int(img.sum()) < 8:
+        raise ValueError("Cutout raster produced too few interior samples")
+    return img, pitch
+
+
+def _medial_ridge_mask(dist: np.ndarray, interior: np.ndarray) -> np.ndarray:
+    gy, gx = np.gradient(dist)
+    mag = np.hypot(gx, gy)
+    ny, nx = dist.shape
+    yy, xx = np.mgrid[0:ny, 0:nx]
+    ux = np.zeros_like(dist)
+    uy = np.zeros_like(dist)
+    nonzero = mag > 1e-9
+    ux[nonzero] = gx[nonzero] / mag[nonzero]
+    uy[nonzero] = gy[nonzero] / mag[nonzero]
+
+    def _sample(shift_x: np.ndarray, shift_y: np.ndarray) -> np.ndarray:
+        xi = np.clip(np.rint(xx + shift_x).astype(int), 0, nx - 1)
+        yi = np.clip(np.rint(yy + shift_y).astype(int), 0, ny - 1)
+        return dist[yi, xi]
+
+    ridge = (
+        interior
+        & (dist >= _sample(ux, uy) - 1e-9)
+        & (dist >= _sample(-ux, -uy) - 1e-9)
+        & (dist > 0.0)
+    )
+    local_max = interior & (dist >= ndimage.maximum_filter(dist, size=3) - 1e-12) & (dist > 0.0)
+    ridge = ridge | local_max
+    if not bool(ridge.any()):
+        raise ValueError("Failed to extract a medial-axis ridge for non-convex cutout width")
+    return ridge
+
+
+def narrowest_channel_width_mm(polygon: list[tuple[float, float]]) -> float:
+    """Narrowest sustained neck or channel width of a non-convex cutout."""
+    interior, pitch = _rasterize_polygon(polygon)
+    dist = ndimage.distance_transform_edt(interior) * pitch
+    ridge = _medial_ridge_mask(dist, interior)
+    widths = 2.0 * dist
+    ridge_min = float(widths[ridge].min())
+    if not math.isfinite(ridge_min) or ridge_min <= 0.0:
+        raise ValueError("Non-convex cutout produced a non-finite channel width")
+
+    inscribed = inscribed_diameter_mm(polygon)
+    near_min = ridge & (widths <= ridge_min + _NEAR_MIN_BAND_MM)
+    radius_px = max(2, int(round(_TAPER_RADIUS_MM / pitch)))
+    rises: list[float] = []
+    ys, xs = np.nonzero(near_min)
+    step = max(1, len(ys) // 40)
+    for y, x in list(zip(ys, xs))[::step]:
+        y0, y1 = max(0, y - radius_px), min(interior.shape[0], y + radius_px + 1)
+        x0, x1 = max(0, x - radius_px), min(interior.shape[1], x + radius_px + 1)
+        local = ridge[y0:y1, x0:x1]
+        if not bool(local.any()):
+            continue
+        rises.append(float(np.median(widths[y0:y1, x0:x1][local]) - ridge_min))
+    median_rise = float(np.median(rises)) if rises else 0.0
+    # A crescent or similar sliver tapers to tips, so the raw ridge minimum is
+    # the tip width. The characteristic width is the inscribed diameter.
+    if ridge_min < 0.90 * inscribed and median_rise > _TAPER_RISE_MM:
+        return inscribed
+    return ridge_min
+
+
 def measure_inner_wire_width_mm(wire, axis: str) -> float:
     """Minimum cutout width of one inner wire, in millimetres."""
     diameter = circular_hole_diameter_mm(wire)
@@ -269,4 +368,4 @@ def measure_inner_wire_width_mm(wire, axis: str) -> float:
     convex = hull_area <= 1e-12 or (hull_area - area) / hull_area <= _CONVEX_AREA_REL_TOL
     if convex:
         return feret
-    return inscribed_diameter_mm(samples)
+    return narrowest_channel_width_mm(samples)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import cadquery as cq
 import ezdxf
 import pytest
 from ed_ibs_engine.schema import load_device_spec
@@ -18,7 +19,8 @@ from ed_ibs_cad.baseline import (
     ed10_dims_from_spec,
 )
 from ed_ibs_cad.compact import build_compact_laser_head, build_moving_head_yoke, check_mover_swept_clearance
-from ed_ibs_cad.dfm import build_baseline_bom, build_compact_bom, run_dfm_preflight
+from ed_ibs_cad.dfm import build_baseline_bom, build_compact_bom, dfm_checker, run_dfm_preflight
+from ed_ibs_cad.dfm.dfm_checker import evaluate_cut_part_dfm, measure_cut_part_geometry
 from ed_ibs_cad.export_utils import export_planar_face_dxf, export_step_ap242, solid_volume_mm3
 from ed_ibs_cad.solidcraft_pilot import compare_part_parity, run_ed10_solidcraft_pilot, write_parity_report
 
@@ -235,16 +237,11 @@ def test_bom_and_dfm_preflight(tmp_path: Path):
 
 
 def _cut_plate(cutter, thickness_mm: float = 6.0, plate_mm: float = 80.0):
-    import cadquery as cq
-
     return cq.Workplane("XY").rect(plate_mm, plate_mm).extrude(thickness_mm).cut(cutter)
 
 
 def test_dfm_narrow_noncircular_cutout_measurement():
     """Caleb's three inner-wire failure modes plus the 9 real plates stay honest."""
-    import cadquery as cq
-    from ed_ibs_cad.dfm.dfm_checker import evaluate_cut_part_dfm, measure_cut_part_geometry
-
     # 1. Crescent from two R=10 mm arcs, 2 mm wide at the middle.
     crescent_cut = (
         cq.Workplane("XY")
@@ -315,3 +312,100 @@ def test_dfm_narrow_noncircular_cutout_measurement():
     assert e_slot["hole_ok"] is True
     assert e_slot["web_ok"] is True
     assert e_slot["preflight_pass"] is True
+
+
+def _assert_narrow_cutout_fails(part_id: str, name: str, cutter, expected_mm: float, abs_tol: float = 0.15):
+    geom = measure_cut_part_geometry(_cut_plate(cutter, plate_mm=100.0), normal_axis="Z")
+    assert geom["min_feature_mm"] == pytest.approx(expected_mm, abs=abs_tol)
+    assert geom["min_feature_mm"] < 6.0
+    assert geom["noncircular_cutout_count"] == 1
+    evaluated = evaluate_cut_part_dfm(
+        part_id, name, "6061-T6",
+        geom["thickness_mm"], geom["min_feature_mm"], geom["min_web_mm"], "None",
+    )
+    assert evaluated["hole_ok"] is False
+    assert evaluated["preflight_pass"] is False
+    return geom
+
+
+def test_dfm_nonconvex_neck_and_channel_widths():
+    """Non-convex necks and channels must measure the narrow opening, not the lobes."""
+
+    def dumbbell(neck_mm: float, lobe_mm: float, rotate_deg: float = 0.0):
+        radius = lobe_mm / 2.0
+        sep = lobe_mm + 4.0
+        body = (
+            cq.Workplane("XY").workplane(offset=-1.0).center(-sep / 2.0, 0.0).circle(radius).extrude(8.0)
+            .union(cq.Workplane("XY").workplane(offset=-1.0).center(sep / 2.0, 0.0).circle(radius).extrude(8.0))
+            .union(cq.Workplane("XY").workplane(offset=-1.0).rect(sep, neck_mm).extrude(8.0))
+        )
+        if rotate_deg:
+            body = body.rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), rotate_deg)
+        return body
+
+    def keyhole(slot_mm: float, circle_mm: float):
+        radius = circle_mm / 2.0
+        return (
+            cq.Workplane("XY").workplane(offset=-1.0).circle(radius).extrude(8.0)
+            .union(
+                cq.Workplane("XY").workplane(offset=-1.0).center(0.0, -(radius + 4.0)).rect(slot_mm, 10.0).extrude(8.0)
+            )
+        )
+
+    def z_slot(channel_mm: float = 2.0):
+        top = cq.Workplane("XY").workplane(offset=-1.0).center(0.0, 8.0).rect(18.0, channel_mm).extrude(8.0)
+        bot = cq.Workplane("XY").workplane(offset=-1.0).center(0.0, -8.0).rect(18.0, channel_mm).extrude(8.0)
+        diag = cq.Workplane("XY").workplane(offset=-1.0).transformed(rotate=(0.0, 0.0, 45.0)).rect(22.0, channel_mm).extrude(8.0)
+        return top.union(diag).union(bot)
+
+    def cross(arm_mm: float):
+        return (
+            cq.Workplane("XY").workplane(offset=-1.0).rect(24.0, arm_mm).extrude(8.0)
+            .union(cq.Workplane("XY").workplane(offset=-1.0).rect(arm_mm, 24.0).extrude(8.0))
+        )
+
+    def l_channel(width_mm: float = 2.0):
+        return (
+            cq.Workplane("XY").workplane(offset=-1.0).center(0.0, -6.0).rect(16.0, width_mm).extrude(8.0)
+            .union(cq.Workplane("XY").workplane(offset=-1.0).center(-7.0, 0.0).rect(width_mm, 14.0).extrude(8.0))
+        )
+
+    def c_channel(width_mm: float = 2.0):
+        return (
+            cq.Workplane("XY").workplane(offset=-1.0).center(0.0, 6.0).rect(16.0, width_mm).extrude(8.0)
+            .union(cq.Workplane("XY").workplane(offset=-1.0).center(0.0, -6.0).rect(16.0, width_mm).extrude(8.0))
+            .union(cq.Workplane("XY").workplane(offset=-1.0).center(-7.0, 0.0).rect(width_mm, 14.0).extrude(8.0))
+        )
+
+    def t_slot(width_mm: float = 2.0):
+        return (
+            cq.Workplane("XY").workplane(offset=-1.0).center(0.0, 6.0).rect(16.0, width_mm).extrude(8.0)
+            .union(cq.Workplane("XY").workplane(offset=-1.0).center(0.0, -1.0).rect(width_mm, 14.0).extrude(8.0))
+        )
+
+    _assert_narrow_cutout_fails("DUMBBELL-2", "Dumbbell 2 mm neck / 10 mm lobes", dumbbell(2.0, 10.0), 2.0)
+    _assert_narrow_cutout_fails(
+        "DUMBBELL-15-R25", "Dumbbell 1.5 mm neck / 12 mm lobes rotated 25 deg",
+        dumbbell(1.5, 12.0, 25.0), 1.5,
+    )
+    _assert_narrow_cutout_fails("KEYHOLE-2", "Keyhole 2 mm slot / 10 mm circle", keyhole(2.0, 10.0), 2.0)
+    _assert_narrow_cutout_fails("KEYHOLE-55", "Keyhole 5.5 mm slot / 12 mm circle", keyhole(5.5, 12.0), 5.5)
+    _assert_narrow_cutout_fails("Z-SLOT-2", "Z-shaped 2 mm channel", z_slot(2.0), 2.0)
+    _assert_narrow_cutout_fails("CROSS-5", "Cross with 5 mm arms", cross(5.0), 5.0)
+    _assert_narrow_cutout_fails("CROSS-2", "Cross with 2 mm arms", cross(2.0), 2.0)
+    _assert_narrow_cutout_fails("L-CHAN-2", "L channel 2 mm", l_channel(2.0), 2.0)
+    _assert_narrow_cutout_fails("C-CHAN-2", "C channel 2 mm", c_channel(2.0), 2.0)
+    _assert_narrow_cutout_fails("T-SLOT-2", "T slot 2 mm", t_slot(2.0), 2.0)
+
+
+def test_dfm_width_measurement_fails_closed(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("forced width failure")
+
+    monkeypatch.setattr(dfm_checker, "measure_inner_wire_width_mm", boom)
+    plate = (
+        cq.Workplane("XY").rect(40.0, 40.0).extrude(6.0)
+        .cut(cq.Workplane("XY").workplane(offset=-1.0).circle(4.0).extrude(8.0))
+    )
+    with pytest.raises(RuntimeError, match="forced width failure"):
+        dfm_checker.measure_cut_part_geometry(plate, normal_axis="Z")

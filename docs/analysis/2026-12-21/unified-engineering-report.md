@@ -79,7 +79,7 @@ Design files only; NOT machine-ready, validated, or certified. `hardware/cad/gen
 | Compact mover swept clearance | `540 deg` pan / `270 deg` tilt, `3.0 mm` `[T]` gate | Pass (`0` static clashes) | Tilt min `6.205 mm`, pan min `20.0 mm`; fail-closed OCCT check |
 | SolidCraft `v0.69.0` `[S]` `ED-10` side arm parity | CadQuery vs SolidCraft STEP AP242 + DXF | Pass | `45704.5011 mm^3`, rel err `2.87e-15`, sym diff `0.0 mm^3`, holes & DXF match |
 | SolidCraft `v0.69.0` `[S]` `ED-10` top block parity | CadQuery vs SolidCraft STEP AP242 + DXF | Pass | `176902.4518 mm^3`, rel err `1.15e-15`, sym diff `0.0 mm^3`, holes & DXF match |
-| OSH Cut / SendCutSend DFM pre-flight | `9` cut plates (OCCT B-Rep measured) | Pass (`9/9`) | Thickness, rotation-invariant min hole/slot width (Feret / inscribed), and min web measured from B-Rep solids. Plate holes below `1.0 * t` (ED-02 `3.0 mm` holes in `12 mm` plate) are flagged for post-cut drilling/reaming under the documented `max(2.0 mm, 0.25 * t)` finished-size floor `[T]`. |
+| OSH Cut / SendCutSend DFM pre-flight | `9` cut plates (OCCT B-Rep measured) | Pass (`9/9`) | Thickness, rotation-invariant min hole/slot width (Feret / narrowest neck or channel), and min web measured from B-Rep solids. Plate holes below `1.0 * t` (ED-02 `3.0 mm` holes in `12 mm` plate) are flagged for post-cut drilling/reaming under the documented `max(2.0 mm, 0.25 * t)` finished-size floor `[T]`. |
 
 ## 7. Formal Statecharts (Hold-Only TLC)
 
