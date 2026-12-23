@@ -386,9 +386,11 @@ def analyze_d30_backlash_and_windup(
             "downstream_ratio": 1.0,
             "upstream_lash_deg": 1.2,
             "downstream_lost_motion_deg": 0.0,
-            "torsional_stiffness_n_m_per_rad": 260.0,  # [T] representative small planetary
+            "torsional_stiffness_n_m_per_rad": 260.0,
+            "torsional_stiffness_tag": "T",
+            "torsional_stiffness_note": "[T] planning assumption for a small planetary class; not a vendor datasheet value.",
             "eta": 0.65,
-            "note": "Direct baseline; 1.2 deg catalog avg no-load backlash [S].",
+            "note": "Direct baseline; 1.2 deg catalog avg no-load backlash [S]. Stiffness 260 N*m/rad is [T], not a datasheet value.",
         },
         {
             "id": "gpx22_hp_186",
@@ -398,8 +400,10 @@ def analyze_d30_backlash_and_windup(
             "upstream_lash_deg": 1.2,
             "downstream_lost_motion_deg": 0.0,
             "torsional_stiffness_n_m_per_rad": 260.0,
+            "torsional_stiffness_tag": "T",
+            "torsional_stiffness_note": "[T] planning assumption for a small planetary class; not a vendor datasheet value.",
             "eta": 0.65,
-            "note": "Direct baseline high ratio; same 1.2 deg catalog lash [S].",
+            "note": "Direct baseline high ratio; same 1.2 deg catalog lash [S]. Stiffness 260 N*m/rad is [T], not a datasheet value.",
         },
         {
             "id": "gpx22_5p3_csf8_30",
@@ -408,9 +412,11 @@ def analyze_d30_backlash_and_windup(
             "downstream_ratio": 30.0,
             "upstream_lash_deg": 0.7,  # [S/T] 1-stage planetary class
             "downstream_lost_motion_deg": 1.0 / 30.0,  # ~2 arcmin = 0.033 deg class
-            "torsional_stiffness_n_m_per_rad": 1800.0,  # [S/T] CSF-8 low-torque region (~1800-3400)
+            "torsional_stiffness_n_m_per_rad": 1800.0,
+            "torsional_stiffness_tag": "T",
+            "torsional_stiffness_note": "[T] planning assumption in the CSF-8 low-torque class (~1800-3400 N*m/rad range cited as context); not a selected vendor datasheet value.",
             "eta": 0.85 * 0.65,
-            "note": "Downstream ratio 30 >= 12 attenuates upstream lash by 30x.",
+            "note": "Downstream ratio 30 >= 12 attenuates upstream lash by 30x. Stiffness 1800 N*m/rad is [T], not a datasheet pick.",
         },
         {
             "id": "direct_csf5_100",
@@ -419,9 +425,11 @@ def analyze_d30_backlash_and_windup(
             "downstream_ratio": 100.0,
             "upstream_lash_deg": 0.0,
             "downstream_lost_motion_deg": 1.0 / 30.0,  # ~2 arcmin = 0.033 deg class
-            "torsional_stiffness_n_m_per_rad": 600.0,  # [S/T] CSF-5 lower stiffness (~600-840)
+            "torsional_stiffness_n_m_per_rad": 600.0,
+            "torsional_stiffness_tag": "T",
+            "torsional_stiffness_note": "[T] planning assumption in the CSF-5 lower-stiffness class (~600-840 N*m/rad range cited as context); not a selected vendor datasheet value.",
             "eta": 0.65,
-            "note": "Eliminates upstream lash; elastic windup dominates at 1.0 N m!",
+            "note": "Eliminates upstream lash; elastic windup dominates at 1.0 N m. Stiffness 600 N*m/rad is [T], not a datasheet pick.",
         },
         {
             "id": "gpx22_16_ab12",
@@ -430,9 +438,11 @@ def analyze_d30_backlash_and_windup(
             "downstream_ratio": 12.0,
             "upstream_lash_deg": 1.05,  # [S] GPX 2-stage catalog class
             "downstream_lost_motion_deg": 0.01,  # [T] preloaded scissor residual
-            "torsional_stiffness_n_m_per_rad": 1400.0,  # [T] scissor stage estimate
+            "torsional_stiffness_n_m_per_rad": 1400.0,
+            "torsional_stiffness_tag": "T",
+            "torsional_stiffness_note": "[T] scissor-stage planning estimate; not a vendor datasheet value.",
             "eta": 0.75 * 0.85,
-            "note": "Minimum downstream ratio = 12; upstream 1.05/12 = 0.0875 deg alone.",
+            "note": "Minimum downstream ratio = 12; upstream 1.05/12 = 0.0875 deg alone. Stiffness 1400 N*m/rad is [T], not a datasheet value.",
         },
     ]
 
@@ -468,10 +478,20 @@ def analyze_d30_backlash_and_windup(
         "reverse_catch_torque_n_m": t_rev,
         "cock_hold_target_deg": target_deg,
         "candidates": results,
+        "torsional_stiffness_assumption": (
+            "[T] Candidate torsional stiffnesses 260 / 1800 / 600 / 1400 N*m/rad are planning "
+            "assumptions, not vendor datasheet values and not ED-IBS measurements."
+        ),
+        "reporting": (
+            "Each candidate reports both single-sided total (lash + windup) and full-reversal "
+            "swing (2x single-sided). A single-sided figure below 0.1 deg is not a D-30 selection."
+        ),
         "note": (
             "Separates no-load lash (reflected upstream + downstream lost motion) from "
-            "elastic windup (T_rev / K_torsional). CSF-5-100 shows elastic windup exceeding "
-            "lash at 1.0 N m. D-30 remains OPEN pending Caleb's selection and supplier data."
+            "elastic windup (T_rev / K_torsional). Example only: GPX 5.3 + CSF-8-30 is about "
+            "0.088 deg single-sided and about 0.177 deg full-reversal under the [T] 1800 N*m/rad "
+            "assumption. CSF-5-100 shows elastic windup exceeding lash at 1.0 N m. "
+            "D-30 remains OPEN pending Caleb's selection and supplier data. No candidate is selected."
         ),
     }
 

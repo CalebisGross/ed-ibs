@@ -25,6 +25,9 @@ def test_baseline_optics_etendue_and_d31_dove_lengths():
         assert tr["center_587"]["clipped"] is False
     assert res["optiland"]["available"] is True
     assert "CALCULATION / TEACHING ONLY" in res["mpe_nohd_calculation_only"]["warning"]
+    assert res["gaussian_abcd"]["w0_mm"] == pytest.approx(11.0)
+    assert "[T]" in res["gaussian_abcd"]["w0_assumption"]
+    assert "LES" in res["gaussian_abcd"]["w0_assumption"]
 
 
 def test_compact_optics_dichroic_and_square_pocket_finding():

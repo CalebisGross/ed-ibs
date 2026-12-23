@@ -50,7 +50,9 @@
       "D-N9"
     ],
     "conflicts_count": 17,
-    "open_decisions_count": 28
+    "open_decisions_count": 28,
+    "baseline_decisions_scope": "D-01..D-43 are cross-checked against the Decision index in docs/gemini-revision-deviations.md, docs/requirements-matrix.md, and docs/decisions-and-deviations.md on this branch (those IDs exist on main).",
+    "compact_decisions_scope": "D-N1..D-N18 track issue #21 / explore/laser-compact. They are not yet on main and are not part of the main Decision index. All 18 remain OPEN."
   },
   "findings": [
     {
@@ -325,7 +327,7 @@
       "severity": "OPEN_DECISION",
       "summary": "Gearhead backlash and elastic windup vs 0.1 deg cock-hold under reversing 1.0 N*m catch torque",
       "source_claim": "GPX 22 HP catalog avg no-load backlash: 1.2 deg; target cock-hold: 0.1 deg",
-      "computed": "Direct GPX 150:1 = 1.200 deg lash + 0.220 deg windup (FAIL). GPX 5.3 + CSF-8-30 = 0.057 deg lash + 0.032 deg windup (single-sided 0.088 deg). Direct CSF-5-100 = 0.033 deg lash + 0.095 deg windup (windup dominates!).",
+      "computed": "Direct GPX 150:1 = 1.200 deg lash + 0.220 deg windup (single-sided 1.420 deg, full-reversal 2.841 deg). GPX 5.3 + CSF-8-30 = 0.057 deg lash + 0.032 deg windup (single-sided 0.088 deg, full-reversal 0.177 deg). Direct CSF-5-100 = 0.033 deg lash + 0.095 deg windup (single-sided 0.129 deg, full-reversal 0.258 deg; windup dominates). Torsional stiffnesses 260/1800/600/1400 N*m/rad are [T] assumptions, not vendor datasheet values. D-30 remains OPEN; no candidate is selected.",
       "options_for_caleb": [
         "GPX 22 5.3:1 + Harmonic Drive CSF-8-30",
         "Direct Harmonic Drive CSF-8/CSF-11 (higher stiffness)",
@@ -459,7 +461,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "56 mm clear bore vs 6 mm compact laser bore / dual SKU",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Compact 6 mm bore, OD 38.1x110 mm = 0.1254 L (25.3x smaller than 3.17 L). 5 mm Dove diagonal 7.07 mm vs 6.2 mm round ID (-0.87 mm corner gap -> requires square pocket!).",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -473,7 +475,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Frequency band 4-20 Hz vs compact study 7.52-9.95 Hz (f0 ~8.12 Hz)",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Compact f0=8.13 Hz, curb band 7.52-9.95 Hz (does not reach 4 Hz).",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -487,7 +489,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Any orientation + 0.25 mm gravity shift (D-37) on compact variant",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "D-37 0.25 mm target carried as OPEN gate on compact SKU.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -501,7 +503,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Amplitude +/-18 deg and 0.127 mm Grade 2 Ti shim vs Grade 5 / 0.25 mm min",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "0.127 mm leaf at L0=12 mm: Grade 5=189.5 MPa, Grade 2=174.6 MPa; at L=8 mm: Grade 2=261.8 MPa vs 275 MPa yield!",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -515,7 +517,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Prism motion D-07 scaled 15 ms spring-swing vs micro servo vs D-21",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Scaled carrier inertia 8e-7 kg*m^2 drops indexer torque sharply; architecture still OPEN.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -529,7 +531,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Timing B / blanking with sharp laser pencil smear",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Timing B without blanking is harsher with sharp laser pencils.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -543,7 +545,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Divergence D-15 (>=2.4 deg) vs ~0.02 deg laser pencil",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "CPS diodes ~0.02 deg pencil class vs D-15 >=2.4 deg target.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -557,7 +559,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Source / DMX map (COB vs RGB diode modules)",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "RGB 3-diode source (635/520/450 nm) requires per-color DMX + interlocks.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -571,7 +573,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Output power and US laser regulation (Class 3R 4.5 mW vs 3B/4 variance)",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "3x 4.5 mW (13.5 mW combined) Class 3R stand-in; touring Class 3B/4 needs FDA/CDRH variance.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -585,7 +587,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Chassis envelope D-39 vs OD 38.1 x 110 mm round tube",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Round OD 38.10 x 110 mm tube (0.1254 L) vs baseline D-39 square/round OPEN.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -599,7 +601,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Carousel / tourbillon features in compact volume budget",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Carousel/winding ring excluded from compact volume budget.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -613,7 +615,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Dead-center pinspot / power cut with sharp laser",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Off-center 15 deg facet tilt parks a sharp pencil beam off center.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -627,7 +629,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Custom horological identity parts vs COTS movement/crystal",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Escapement, pallet fork, flexure cage, and Dove carrier remain custom.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -641,7 +643,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Motorized pan/tilt moving head vs D-37 and alpha_max ~1300 deg/s^2",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "alpha_max=1304 deg/s^2 (0.5 deg study bias); gravity COM bias=0.55 deg EXCEEDS study bias! Mover above clamp=3.57 L (vs 3.17 L fixed).",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -655,7 +657,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "DMX map with pan/tilt channels",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "PAN-TILT adds pan/tilt/fine/speed/blackout channels (10-ch proposal).",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -669,7 +671,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Stage awareness (patch + IK + stage keep-outs) vs fixed mount variance",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Stage-space keep-outs + pose trust concept only; FDA variance for moving-aim unverified.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -683,7 +685,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Homing (Omron EE-SX672A) / IMU (LSM6DSO) parts and repeatability",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "Omron EE-SX672A (+/-0.05 deg assumption) + ST LSM6DSO (+/-1 deg static accel class) unmeasured.",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
@@ -697,7 +699,7 @@
       "category": "compact_laser_variant",
       "severity": "OPEN_DECISION",
       "summary": "Virtual DMX aim mode (raw pan/tilt vs stage XYZ + zone enable)",
-      "source_claim": "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
       "computed": "18-ch stage-aware map with aim mode + target XYZ + zone enable (bypass forbidden in show mode).",
       "options_for_caleb": [
         "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"

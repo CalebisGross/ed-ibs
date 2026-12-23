@@ -47,6 +47,20 @@ def test_d30_separates_lash_from_elastic_windup():
     assert by_id["gpx22_5p3_csf8_30"]["reflected_upstream_lash_deg"] == pytest.approx(0.7 / 30.0)
     assert by_id["direct_csf5_100"]["dominant_error"] == "elastic_windup"
     assert by_id["direct_csf5_100"]["passes_0p1_deg_single_sided"] is False
+    assert d30["status"] == "OPEN"
+    assert "[T]" in d30["torsional_stiffness_assumption"]
+    assert "not vendor datasheet" in d30["torsional_stiffness_assumption"]
+    assert "No candidate is selected" in d30["note"]
+    for cand in d30["candidates"]:
+        assert cand["torsional_stiffness_tag"] == "T"
+        assert "not a" in cand["torsional_stiffness_note"]
+        assert cand["full_reversal_swing_deg"] == pytest.approx(2.0 * cand["single_sided_total_deg"])
+    csf8 = by_id["gpx22_5p3_csf8_30"]
+    assert csf8["torsional_stiffness_n_m_per_rad"] == pytest.approx(1800.0)
+    assert csf8["single_sided_total_deg"] == pytest.approx(0.088, abs=0.002)
+    assert csf8["full_reversal_swing_deg"] == pytest.approx(0.177, abs=0.002)
+    assert csf8["passes_0p1_deg_single_sided"] is True
+    assert csf8["passes_0p1_deg_full_reversal"] is False
 
 
 def test_compact_mover_disturbance_budget():

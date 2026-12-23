@@ -95,7 +95,9 @@ export const GENERATED_ENGINEERING_SPECS = {
       "D-N9"
     ],
     "conflicts_count": 17,
-    "open_decisions_count": 28
+    "open_decisions_count": 28,
+    "baseline_decisions_scope": "D-01..D-43 are cross-checked against the Decision index in docs/gemini-revision-deviations.md, docs/requirements-matrix.md, and docs/decisions-and-deviations.md on this branch (those IDs exist on main).",
+    "compact_decisions_scope": "D-N1..D-N18 track issue #21 / explore/laser-compact. They are not yet on main and are not part of the main Decision index. All 18 remain OPEN."
   },
   "openBaselineDecisions": [
     "D-21",

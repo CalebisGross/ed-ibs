@@ -14,22 +14,19 @@ and NOT a structural or proof-load check.
 from __future__ import annotations
 
 import json
-import math
 from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 import cadquery as cq
 from ed_ibs_engine.schema import DeviceSpec, load_device_spec
-from OCP.Bnd import Bnd_Box
-from OCP.BRepAdaptor import BRepAdaptor_Curve
-from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.BRepTools import BRepTools
-from OCP.GeomAbs import GeomAbs_Circle
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_WIRE
+from OCP.TopAbs import TopAbs_WIRE
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
+
+from .cutout_width import circular_hole_diameter_mm, measure_inner_wire_width_mm
 
 # Representative published SendCutSend / OSH Cut aluminum guidelines [S/T]
 LASER_MAX_AL_MM = 6.5      # ~0.250 in sheet laser ceiling
@@ -37,6 +34,7 @@ WATERJET_MAX_AL_MM = 25.4  # ~1.000 in plate waterjet/CNC billet
 MIN_HOLE_FACTOR_T = 1.0    # conservative min hole/slot >= 1.0 * t for sheet laser
 MIN_HOLE_FACTOR_PLATE_T = 0.25  # conservative 4:1 depth-to-dia rule for waterjet/CNC billet
 MIN_HOLE_PLATE_MM = 2.0    # conservative min hole/slot floor for waterjet/CNC billet
+MIN_HOLE_PIERCE_FACTOR_T = 1.0  # holes below 1.0 * t on plate need post-cut drill/ream [T]
 MIN_WEB_MM = 2.0           # conservative min edge/web margin
 NEAREST_INCH_AL_MM = [
     (0.125, 3.175),
@@ -63,31 +61,15 @@ def _shape_min_dist_mm(s1, s2) -> float:
     return float(dss.Value())
 
 
-def _pt_dist(p1: tuple[float, float, float], p2: tuple[float, float, float]) -> float:
-    return math.sqrt((p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2 + (p1[2] - p2[2]) ** 2)
-
-
-def _edges_adjacent(e1_pts: tuple[tuple[float, float, float], tuple[float, float, float]], e2_pts: tuple[tuple[float, float, float], tuple[float, float, float]], tol: float = 1e-4) -> bool:
-    for a in e1_pts:
-        for b in e2_pts:
-            if _pt_dist(a, b) <= tol:
-                return True
-    return False
-
-
-def _wire_min_2d_extent(wire, axis: str) -> float:
-    box = Bnd_Box()
-    BRepBndLib.Add_s(wire, box)
-    xmin, ymin, zmin, xmax, ymax, zmax = box.Get()
-    if axis == "Z":
-        return min(xmax - xmin, ymax - ymin)
-    if axis == "Y":
-        return min(xmax - xmin, zmax - zmin)
-    return min(ymax - ymin, zmax - zmin)
-
-
 def measure_cut_part_geometry(wp: cq.Workplane, normal_axis: str = "Z") -> dict[str, Any]:
-    """Measure thickness, min circular hole or slot width, and min web from OCCT B-Rep."""
+    """Measure thickness, min hole/slot width, and min web from OCCT B-Rep.
+
+    Inner-wire width is rotation-invariant: a true circular hole uses the exact
+    OCCT diameter; convex non-circular cutouts use minimum Feret width; non-convex
+    cutouts such as crescents use inscribed-circle diameter. Partial circular
+    arcs, rotated ellipses/triangles, and rounded slots are measured from
+    geometry, not from full-circle diameters or an axis-aligned bounding box.
+    """
     axis = normal_axis.upper()
     if axis not in {"X", "Y", "Z"}:
         raise ValueError(f"Unsupported normal_axis {normal_axis!r}")
@@ -107,37 +89,9 @@ def measure_cut_part_geometry(wp: cq.Workplane, normal_axis: str = "Z") -> dict[
         wire = TopoDS.Wire_s(w_exp.Current())
         if not wire.IsSame(outer_wire):
             inner_wires.append(wire)
-            e_exp = TopExp_Explorer(wire, TopAbs_EDGE)
-            wire_edges = []
-            wire_endpts = []
-            wire_circle_dias: list[float] = []
-            all_circular = True
-            while e_exp.More():
-                edge = TopoDS.Edge_s(e_exp.Current())
-                adaptor = BRepAdaptor_Curve(edge)
-                p0 = adaptor.Value(adaptor.FirstParameter())
-                p1 = adaptor.Value(adaptor.LastParameter())
-                wire_edges.append(edge)
-                wire_endpts.append(((p0.X(), p0.Y(), p0.Z()), (p1.X(), p1.Y(), p1.Z())))
-                if adaptor.GetType() == GeomAbs_Circle:
-                    wire_circle_dias.append(2.0 * float(adaptor.Circle().Radius()))
-                else:
-                    all_circular = False
-                e_exp.Next()
-
-            if not all_circular:
+            if circular_hole_diameter_mm(wire) is None:
                 noncircular_count += 1
-
-            candidates: list[float] = list(wire_circle_dias)
-            for i in range(len(wire_edges)):
-                for j in range(i + 1, len(wire_edges)):
-                    if not _edges_adjacent(wire_endpts[i], wire_endpts[j]):
-                        candidates.append(_shape_min_dist_mm(wire_edges[i], wire_edges[j]))
-
-            if not candidates:
-                candidates.append(_wire_min_2d_extent(wire, axis))
-
-            feature_widths.append(min(candidates))
+            feature_widths.append(measure_inner_wire_width_mm(wire, axis))
         w_exp.Next()
 
     if not inner_wires:
@@ -180,35 +134,59 @@ def evaluate_cut_part_dfm(
     inch_nom, inch_mm, delta_mm = _nearest_inch_gauge(thickness_mm)
 
     # Route by thickness alone so an undersized hole on a laser sheet fails
-    #SHEET_LASER instead of silently passing by re-routing to WATERJET_OR_CNC.
+    # SHEET_LASER instead of silently passing by re-routing to WATERJET_OR_CNC.
     min_hole_req_laser = max(1.5, MIN_HOLE_FACTOR_T * thickness_mm)
     hole_ok_laser = min_hole_dia_mm >= min_hole_req_laser
+    min_hole_pierce_mm = MIN_HOLE_PIERCE_FACTOR_T * thickness_mm
 
     if thickness_mm <= LASER_MAX_AL_MM:
         route = "OSH Cut / SendCutSend fiber laser sheet"
         shop_fit = "SHEET_LASER"
         min_hole_req = min_hole_req_laser
         min_web_req = max(MIN_WEB_MM, 0.5 * thickness_mm)
+        plate_hole_assumption = (
+            "Sheet laser: smallest hole/slot must be >= max(1.5 mm, 1.0 * t) as a cut feature."
+        )
     elif thickness_mm <= WATERJET_MAX_AL_MM:
         route = "SendCutSend waterjet / CNC billet (exceeds 0.25 in laser sheet)"
         shop_fit = "WATERJET_OR_CNC"
         min_hole_req = max(MIN_HOLE_PLATE_MM, MIN_HOLE_FACTOR_PLATE_T * thickness_mm)
         min_web_req = max(MIN_WEB_MM, 0.25 * thickness_mm)
+        plate_hole_assumption = (
+            "Plate waterjet/CNC [T]: preflight floor is max(2.0 mm, 0.25 * t) for finished "
+            "hole/slot size. Raw pierce/cut clearance is 1.0 * t. Holes below 1.0 * t are "
+            "assumed post-cut drilled or reamed, not accepted as raw waterjet/CNC pierced holes."
+        )
     else:
         route = "Custom machine shop"
         shop_fit = "MACHINE_SHOP"
         min_hole_req = max(MIN_HOLE_PLATE_MM, MIN_HOLE_FACTOR_PLATE_T * thickness_mm)
         min_web_req = max(MIN_WEB_MM, 0.25 * thickness_mm)
+        plate_hole_assumption = (
+            "Machine-shop plate [T]: same finished-size floor max(2.0 mm, 0.25 * t); "
+            "holes below 1.0 * t still require post-cut drilling or reaming."
+        )
 
     hole_ok = min_hole_dia_mm >= min_hole_req
     web_ok = min_web_mm >= min_web_req
+    post_cut_drill_ream_required = (
+        shop_fit in {"WATERJET_OR_CNC", "MACHINE_SHOP"} and min_hole_dia_mm < min_hole_pierce_mm
+    )
 
     notes = []
     if abs(delta_mm) > 0.05:
         notes.append(f"Nearest inch stock: {inch_nom:g} in ({inch_mm:.2f} mm, delta {delta_mm:+.2f} mm).")
+    notes.append(plate_hole_assumption)
     if not hole_ok:
         notes.append(
             f"FAIL: Smallest hole/slot {min_hole_dia_mm:.2f} mm < {min_hole_req:.2f} mm required for {shop_fit}."
+        )
+    elif post_cut_drill_ream_required:
+        notes.append(
+            f"ADVISORY: Smallest hole/slot {min_hole_dia_mm:.2f} mm < {min_hole_pierce_mm:.2f} mm "
+            f"(1.0 * t pierce rule) on {thickness_mm:.2f} mm plate. Requires post-cut drilling/"
+            "reaming rather than raw laser/waterjet piercing. Finished-size floor "
+            f"{min_hole_req:.2f} mm still applies."
         )
     elif shop_fit == "WATERJET_OR_CNC" and not hole_ok_laser:
         notes.append(
@@ -240,11 +218,14 @@ def evaluate_cut_part_dfm(
         "min_feature_mm": min_hole_dia_mm,
         "min_hole_req_mm": round(min_hole_req, 2),
         "min_hole_req_laser_mm": round(min_hole_req_laser, 2),
+        "min_hole_pierce_mm": round(min_hole_pierce_mm, 2),
         "min_web_mm": min_web_mm,
         "min_web_req_mm": round(min_web_req, 2),
         "hole_ok": hole_ok,
         "web_ok": web_ok,
         "hole_ok_for_laser": hole_ok_laser,
+        "post_cut_drill_ream_required": post_cut_drill_ream_required,
+        "plate_hole_assumption": plate_hole_assumption,
         "recommended_route": route,
         "shop_fit": shop_fit,
         "preflight_pass": passed_preflight,
@@ -324,6 +305,15 @@ def run_dfm_preflight(
         "notice": "Design files only. DFM pre-flight is NOT machine-ready, NOT a quote, and NOT a structural or proof-load check.",
         "overall_preflight_pass": overall,
         "measurement_source": "occt_brep_measured",
+        "width_measurement": (
+            "Circular holes use exact OCCT diameter. Convex non-circular cutouts use rotation-invariant "
+            "minimum Feret width. Non-convex cutouts such as crescents use inscribed-circle diameter."
+        ),
+        "plate_hole_rule": (
+            "Plates thicker than 6.5 mm use finished-size floor max(2.0 mm, 0.25 * t) [T]. "
+            "Holes below 1.0 * t are flagged as requiring post-cut drilling/reaming rather than "
+            "raw laser/waterjet piercing."
+        ),
         "parts_checked": len(parts),
         "parts": parts,
     }
@@ -333,7 +323,7 @@ def run_dfm_preflight(
     md = [
         "# ED-IBS OSH Cut & SendCutSend DFM Pre-Flight Report",
         "",
-        "Design files only. DFM is a manufacturability screen derived directly from OCCT B-Rep solids, gated on web margin, hole/slot size, and process route. It is not a structural or proof-load check.",
+        "Design files only. DFM is a manufacturability screen derived directly from OCCT B-Rep solids, gated on web margin, hole/slot size, and process route. Non-circular cutout width is the rotation-invariant minimum Feret diameter. Plates thicker than 6.5 mm use finished-size floor max(2.0 mm, 0.25 * t); holes below 1.0 * t are flagged for post-cut drilling/reaming. It is not a structural or proof-load check.",
         "",
         "| Part ID | Material | t (mm) | Nearest Inch | Min Hole/Slot (mm) | Min Web (mm) | Route | Pre-flight |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",

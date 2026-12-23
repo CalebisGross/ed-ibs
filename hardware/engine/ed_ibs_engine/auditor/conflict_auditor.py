@@ -235,11 +235,14 @@ def run_conflict_audit(
         "OPEN-D30", "D-30", "OPEN", "gearhead_backlash",
         "Gearhead backlash and elastic windup vs 0.1 deg cock-hold under reversing 1.0 N*m catch torque",
         "GPX 22 HP catalog avg no-load backlash: 1.2 deg; target cock-hold: 0.1 deg",
-        f"Direct GPX 150:1 = {c_gpx['no_load_lash_deg']:.3f} deg lash + {c_gpx['elastic_windup_deg']:.3f} deg windup (FAIL). "
+        f"Direct GPX 150:1 = {c_gpx['no_load_lash_deg']:.3f} deg lash + {c_gpx['elastic_windup_deg']:.3f} deg windup "
+        f"(single-sided {c_gpx['single_sided_total_deg']:.3f} deg, full-reversal {c_gpx['full_reversal_swing_deg']:.3f} deg). "
         f"GPX 5.3 + CSF-8-30 = {c_csf8['no_load_lash_deg']:.3f} deg lash + {c_csf8['elastic_windup_deg']:.3f} deg windup "
-        f"(single-sided {c_csf8['single_sided_total_deg']:.3f} deg). "
+        f"(single-sided {c_csf8['single_sided_total_deg']:.3f} deg, full-reversal {c_csf8['full_reversal_swing_deg']:.3f} deg). "
         f"Direct CSF-5-100 = {c_csf5['no_load_lash_deg']:.3f} deg lash + {c_csf5['elastic_windup_deg']:.3f} deg windup "
-        f"(windup dominates!).",
+        f"(single-sided {c_csf5['single_sided_total_deg']:.3f} deg, full-reversal {c_csf5['full_reversal_swing_deg']:.3f} deg; windup dominates). "
+        "Torsional stiffnesses 260/1800/600/1400 N*m/rad are [T] assumptions, not vendor datasheet values. "
+        "D-30 remains OPEN; no candidate is selected.",
         ["GPX 22 5.3:1 + Harmonic Drive CSF-8-30", "Direct Harmonic Drive CSF-8/CSF-11 (higher stiffness)", "Preloaded anti-backlash stage >=12:1"],
         severity="OPEN_DECISION",
     ))
@@ -356,7 +359,7 @@ def run_conflict_audit(
         findings.append(_finding(
             f"COMPACT-{did}", did, "OPEN", "compact_laser_variant",
             meta["topic"],
-            "explore/laser-compact DECISIONS-NEEDED.md (Issue #21)",
+            "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
             dn_computed[did],
             ["See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"],
             severity="OPEN_DECISION",
@@ -375,6 +378,15 @@ def run_conflict_audit(
             "open_compact_decisions": sorted(COMPACT_DECISIONS.keys()),
             "conflicts_count": sum(1 for f in findings if f["severity"].startswith("CONFLICT")),
             "open_decisions_count": sum(1 for f in findings if f["severity"] == "OPEN_DECISION"),
+            "baseline_decisions_scope": (
+                "D-01..D-43 are cross-checked against the Decision index in "
+                "docs/gemini-revision-deviations.md, docs/requirements-matrix.md, "
+                "and docs/decisions-and-deviations.md on this branch (those IDs exist on main)."
+            ),
+            "compact_decisions_scope": (
+                "D-N1..D-N18 track issue #21 / explore/laser-compact. They are not yet on main "
+                "and are not part of the main Decision index. All 18 remain OPEN."
+            ),
         },
         "findings": findings,
         "not_claimed": [
@@ -399,6 +411,8 @@ def render_conflict_audit_markdown(audit: dict[str, Any]) -> str:
         f"({audit['decision_index_sync']['baseline_count']} baseline + {audit['decision_index_sync']['compact_count']} compact decisions tracked)",
         f"- Total findings emitted: {audit['summary']['total_findings']} [C] "
         f"({audit['summary']['conflicts_count']} conflicts, {audit['summary']['open_decisions_count']} OPEN decision records)",
+        f"- Baseline ledger scope: {audit['summary']['baseline_decisions_scope']}",
+        f"- Compact ledger scope: {audit['summary']['compact_decisions_scope']}",
         "",
         "## Findings Ledger",
         "",

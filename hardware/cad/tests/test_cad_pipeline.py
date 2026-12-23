@@ -221,3 +221,97 @@ def test_bom_and_dfm_preflight(tmp_path: Path):
     assert e4["hole_ok"] is True
     assert e4["web_ok"] is False
     assert e4["preflight_pass"] is False
+
+    # ED-02 12 mm bulkheads: 3.0 mm holes meet the 0.25*t finished-size floor
+    # but sit below the 1.0*t pierce rule, so post-cut drill/ream is required.
+    ed02 = next(p for p in rep["parts"] if p["part_id"] == "ED-02-100")
+    assert ed02["thickness_mm"] == pytest.approx(12.0, abs=0.05)
+    assert ed02["min_feature_mm"] == pytest.approx(3.0, abs=0.05)
+    assert ed02["hole_ok"] is True
+    assert ed02["post_cut_drill_ream_required"] is True
+    assert any("post-cut drilling" in n.lower() or "post-cut drilling/" in n.lower() for n in ed02["notes"])
+    assert "0.25 * t" in ed02["plate_hole_assumption"]
+    assert "1.0 * t" in ed02["plate_hole_assumption"]
+
+
+def _cut_plate(cutter, thickness_mm: float = 6.0, plate_mm: float = 80.0):
+    import cadquery as cq
+
+    return cq.Workplane("XY").rect(plate_mm, plate_mm).extrude(thickness_mm).cut(cutter)
+
+
+def test_dfm_narrow_noncircular_cutout_measurement():
+    """Caleb's three inner-wire failure modes plus the 9 real plates stay honest."""
+    import cadquery as cq
+    from ed_ibs_cad.dfm.dfm_checker import evaluate_cut_part_dfm, measure_cut_part_geometry
+
+    # 1. Crescent from two R=10 mm arcs, 2 mm wide at the middle.
+    crescent_cut = (
+        cq.Workplane("XY")
+        .workplane(offset=-1.0)
+        .circle(10.0)
+        .extrude(8.0)
+        .cut(cq.Workplane("XY").workplane(offset=-1.0).center(2.0, 0.0).circle(10.0).extrude(8.0))
+    )
+    g_crescent = measure_cut_part_geometry(_cut_plate(crescent_cut), normal_axis="Z")
+    assert g_crescent["min_feature_mm"] == pytest.approx(2.0, abs=0.15)
+    assert g_crescent["min_feature_mm"] < 6.0
+    assert g_crescent["noncircular_cutout_count"] == 1
+    e_crescent = evaluate_cut_part_dfm(
+        "CRESCENT", "2 mm crescent", "6061-T6",
+        g_crescent["thickness_mm"], g_crescent["min_feature_mm"], g_crescent["min_web_mm"], "None",
+    )
+    assert e_crescent["hole_ok"] is False
+    assert e_crescent["preflight_pass"] is False
+
+    # 2a. 20 x 2 mm ellipse rotated 45 deg (old AABB fallback read 14.214 mm).
+    ellipse_cut = (
+        cq.Workplane("XY")
+        .workplane(offset=-1.0)
+        .transformed(rotate=(0.0, 0.0, 45.0))
+        .ellipse(10.0, 1.0)
+        .extrude(8.0)
+    )
+    g_ell = measure_cut_part_geometry(_cut_plate(ellipse_cut), normal_axis="Z")
+    assert g_ell["min_feature_mm"] == pytest.approx(2.0, abs=0.15)
+    assert g_ell["min_feature_mm"] < 6.0
+    e_ell = evaluate_cut_part_dfm(
+        "ELLIPSE45", "Rotated 20x2 ellipse", "6061-T6",
+        g_ell["thickness_mm"], g_ell["min_feature_mm"], g_ell["min_web_mm"], "None",
+    )
+    assert e_ell["hole_ok"] is False
+    assert e_ell["preflight_pass"] is False
+
+    # 2b. Thin triangle 2 mm tall, rotated 45 deg (old AABB fallback read 21.213 mm).
+    tri_cut = (
+        cq.Workplane("XY")
+        .workplane(offset=-1.0)
+        .transformed(rotate=(0.0, 0.0, 45.0))
+        .polyline([(-15.0, 0.0), (15.0, 0.0), (0.0, 2.0)])
+        .close()
+        .extrude(8.0)
+    )
+    g_tri = measure_cut_part_geometry(_cut_plate(tri_cut), normal_axis="Z")
+    # Convex thin triangle: min Feret equals the 2 mm altitude, not the AABB diagonal.
+    assert g_tri["min_feature_mm"] == pytest.approx(2.0, abs=0.15)
+    assert g_tri["min_feature_mm"] < 6.0
+    e_tri = evaluate_cut_part_dfm(
+        "TRI45", "Rotated 2 mm triangle", "6061-T6",
+        g_tri["thickness_mm"], g_tri["min_feature_mm"], g_tri["min_web_mm"], "None",
+    )
+    assert e_tri["hole_ok"] is False
+    assert e_tri["preflight_pass"] is False
+
+    # 3. 20 x 8 mm slot with 0.5 mm corner radii (old adjacent-edge gap read 0.707 mm).
+    slot_solid = cq.Workplane("XY").workplane(offset=-1.0).rect(20.0, 8.0).extrude(8.0)
+    slot_cut = slot_solid.edges("|Z").fillet(0.5)
+    g_slot = measure_cut_part_geometry(_cut_plate(slot_cut), normal_axis="Z")
+    assert g_slot["min_feature_mm"] == pytest.approx(8.0, abs=0.15)
+    assert g_slot["min_feature_mm"] > 6.0
+    e_slot = evaluate_cut_part_dfm(
+        "SLOT-R05", "20x8 slot with 0.5 mm corners", "6061-T6",
+        g_slot["thickness_mm"], g_slot["min_feature_mm"], g_slot["min_web_mm"], "None",
+    )
+    assert e_slot["hole_ok"] is True
+    assert e_slot["web_ok"] is True
+    assert e_slot["preflight_pass"] is True

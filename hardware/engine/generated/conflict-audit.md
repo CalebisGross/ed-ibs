@@ -7,6 +7,8 @@ Generated deterministically by `hardware/engine/ed_ibs_engine/auditor/conflict_a
 - `docs/user-specification.md` SHA-256 lock: `PASS` (`995efb5790190767d4a5bb53b461882b275b5e584cd09c55849d23b9ed453f4a`)
 - Decision index sync across 3 docs: `PASS` (43 baseline + 18 compact decisions tracked)
 - Total findings emitted: 45 [C] (17 conflicts, 28 OPEN decision records)
+- Baseline ledger scope: D-01..D-43 are cross-checked against the Decision index in docs/gemini-revision-deviations.md, docs/requirements-matrix.md, and docs/decisions-and-deviations.md on this branch (those IDs exist on main).
+- Compact ledger scope: D-N1..D-N18 track issue #21 / explore/laser-compact. They are not yet on main and are not part of the main Decision index. All 18 remain OPEN.
 
 ## Findings Ledger
 
@@ -30,7 +32,7 @@ Generated deterministically by `hardware/engine/ed_ibs_engine/auditor/conflict_a
 | PDF16-3 | D-41 | WORKING | ed10_yoke | ED-10 BOM missing 20.00 mm top mounting block line alongside 6.00 mm side plates | Derived CAD and BOM include ED-10A/B (6 mm) and ED-10C (20 mm). Nearest inch stock: 0.25 in / 0.75 in. |
 | PDF16-4 | D-42 | WORKING | ed05_crest | ED-05 OpenSCAD crest vertex sits outside Dia 14.80 mm OD | Radial overshoot = 0.270 mm; clipped to 7.40 mm in derived CAD. |
 | PDF16-5 | D-43 | WORKING | side_hatches | Side access hatches missing from BP p2 BOM (material, thickness, qty OPEN) | BOM includes ED-11 placeholder with material/thickness/qty explicitly marked OPEN_UNSPECIFIED. |
-| OPEN-D30 | D-30 | OPEN | gearhead_backlash | Gearhead backlash and elastic windup vs 0.1 deg cock-hold under reversing 1.0 N*m catch torque | Direct GPX 150:1 = 1.200 deg lash + 0.220 deg windup (FAIL). GPX 5.3 + CSF-8-30 = 0.057 deg lash + 0.032 deg windup (single-sided 0.088 deg). Direct CSF-5-100 = 0.033 deg lash + 0.095 deg windup (windup dominates!). |
+| OPEN-D30 | D-30 | OPEN | gearhead_backlash | Gearhead backlash and elastic windup vs 0.1 deg cock-hold under reversing 1.0 N*m catch torque | Direct GPX 150:1 = 1.200 deg lash + 0.220 deg windup (single-sided 1.420 deg, full-reversal 2.841 deg). GPX 5.3 + CSF-8-30 = 0.057 deg lash + 0.032 deg windup (single-sided 0.088 deg, full-reversal 0.177 deg). Direct CSF-5-100 = 0.033 deg lash + 0.095 deg windup (single-sided 0.129 deg, full-reversal 0.258 deg; windup dominates). Torsional stiffnesses 260/1800/600/1400 N*m/rad are [T] assumptions, not vendor datasheet values. D-30 remains OPEN; no candidate is selected. |
 | OPEN-D31 | D-31 | OPEN | prism_length | Dove prism length source conflict: 106.1 mm vs 103.18 mm vs 105.68 mm | Ideal centered axial bounce at 587.6 nm N-BK7 = 105.70 mm (matches #49-429 coated 105.68 mm closely). |
 | OPEN-D33 | D-33 | OPEN | blank_duration | Blanking duration mismatch: solver 4.652 ms vs spec claim 2.2 ms | RK4 undriven blank @18 deg, 8.00 Hz = 4.652 ms (harmonic 4.652 ms). |
 | OPEN-D34 | D-34 | OPEN | hold_q_decay | Q=350 decay retains ~34% amplitude after 15 s unwind | RK4 15 s amplitude ratio = 0.343646 (analytic 0.340514). |

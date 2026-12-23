@@ -26,6 +26,12 @@ def test_conflict_audit_catches_all_known_conflicts_and_open_decisions():
     for f in audit["findings"]:
         if f["decision_id"].startswith("D-N"):
             assert f["decision_status"] == "OPEN"
+            assert "issue #21" in f["source_claim"]
+            assert "explore/laser-compact" in f["source_claim"]
+            assert "not yet on main" in f["source_claim"]
+    assert "issue #21" in audit["summary"]["compact_decisions_scope"]
+    assert "not yet on main" in audit["summary"]["compact_decisions_scope"]
+    assert "D-01..D-43" in audit["summary"]["baseline_decisions_scope"]
     # Key baseline conflicts and OPEN items present
     for required in ("D-01", "D-02", "D-03", "D-04", "D-06", "D-07", "D-08", "D-09", "D-10", "D-11", "D-12", "D-15", "D-16", "D-30", "D-31", "D-33", "D-34", "D-35", "D-36", "D-37", "D-39", "D-40", "D-41", "D-42", "D-43"):
         assert required in ids, f"Missing {required} in conflict audit"

@@ -9,7 +9,7 @@ A single declarative, versioned configuration schema (`DeviceSpec`, schema versi
 1. **Multi-physics sizing kernel** (`hardware/engine/ed_ibs_engine/`): analytical beam theory, headless CalculiX C3D20R 3D FEA and `scikit-fem` 2D cross-check, RK4 `EscapementSolver` parity wrapper, remontoire/indexer/D-30 lash-vs-windup budgets, optical etendue/Sellmeier/Optiland checks, and a deterministic conflict auditor covering `D-01`..`D-43` and `D-N1`..`D-N18`.
 2. **Parametric CAD and DFM pipeline** (`hardware/cad/ed_ibs_cad/`): CadQuery `2.8.0` `[S]` OCCT B-Rep cut parts (`ED-10`, `ED-02`, `ED-03`), full baseline assemblies for both D-39 options, compact laser head and Run 6 moving-head yoke with exact OCCT swept-clearance gating, pinned SolidCraft `v0.69.0` `[S]` `ED-10` parity pilot, structured BOMs, and OSH Cut / SendCutSend DFM pre-flight screening.
 3. **Formal statecharts and firmware specs** (`docs/statecharts/`, `firmware/`): five TLC-verified hold-only TLA+ models and Markdown-only controller/timing/DMX/interlock architecture specs (zero hardware-driving code).
-4. **Pure TypeScript artifacts** (`sim/src/engineering/`, `sim/src/stageAware/`): typed read-only snapshot consumed by Vitest alongside the ported `stageAware` geometry/IK/keep-out module (zero UI/3D Stage viewer edits).
+4. **Pure TypeScript artifacts** (`sim/src/engineering/`, `sim/src/stageAware/`): typed read-only snapshot consumed by Vitest alongside the `stageAware` geometry/IK/keep-out module. `sim/src/stageAware/` is the TypeScript reference for `dmx_stage_interlock.tla` and the firmware keep-out specs (D-N16/D-N17 OPEN). It is covered by `sim/tests/stageAware.test.ts` and is not wired into the Stage viewer (zero UI/3D Stage viewer edits).
 
 ## 2. Flexure and Structural Solver Results
 
@@ -39,15 +39,15 @@ All numerical results below are `[C]` calculations except cited catalog limits `
 - **Baseline RK4 parity**: `dt = 0.00025 s` `[T]`, `f0 = 8.0014 Hz` `[C]`, measured driven frequency `8.0014 Hz` `[C]`, `32` valid beats in `2 s` `[C]`, undriven harmonic blank `4.652 ms` `[C]` vs `2.2 ms` `[S]` source claim, and `15 s` decay amplitude ratio `0.3436` `[C]` (exact linear `0.3405` `[C]`, leaving `6.08 deg` `[C]` swing at `15 s`).
 - **Remontoire budget**: working nominal peak `2.83e-3 N*m` `[C]` and clutch slip `4.25e-3 N*m` `[C]` vs blueprint `0.12 N*m` `[S]` (`42.4x` ratio `[C]`).
 - **Spring-swing indexer (light carrier, D-07/D-20/D-22)**: `K = 12.475 N*m/rad` `[C]`, peak cocked torque `1.031 N*m` `[C]`, latch load `25.79 N` `[C]`, step time `14.11` to `15.00 ms` `[C]`, and dark fraction `26.1%` to `39.4%` `[C]`.
-- **D-30 anti-backlash and elastic-windup separation** at `1.0 N*m` `[T]` reverse catch torque vs `0.1 deg` `[T]` cock-hold target (**D-30 remains OPEN**):
+- **D-30 anti-backlash and elastic-windup separation** at `1.0 N*m` `[T]` reverse catch torque vs `0.1 deg` `[T]` cock-hold target (**D-30 remains OPEN**; no candidate is selected). Torsional stiffnesses `260 / 1800 / 600 / 1400 N*m/rad` are `[T]` planning assumptions, not vendor datasheet values. Each row reports both single-sided total and full-reversal swing. A single-sided figure below `0.1 deg` is not a D-30 pick.
 
-| Candidate drive `[S]`/`[T]` | Total / Downstream ratio `[S]`/`[T]` | No-load lash (deg) `[C]` | Elastic windup (deg) `[C]` | Single-sided total (deg) `[C]` | Full reversal (deg) `[C]` | Dominant error `[C]` | Single-sided <= 0.1 deg? `[C]` |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| GPX 22 HP 3-stage 150:1 (direct) | 150 / 1 | 1.200 | 0.220 | 1.420 | 2.841 | `no_load_lash` | No |
-| GPX 22 HP 3-stage 186:1 (direct) | 186 / 1 | 1.200 | 0.220 | 1.420 | 2.841 | `no_load_lash` | No |
-| GPX 22 5.3:1 + CSF-8-30 | 159 / 30 | 0.057 | 0.032 | 0.088 | 0.177 | `no_load_lash` | Yes |
-| Direct CSF-5-100 | 100 / 100 | 0.033 | 0.095 | 0.129 | 0.258 | `elastic_windup` | No |
-| GPX 22 16:1 + 12:1 scissor | 192 / 12 | 0.098 | 0.041 | 0.138 | 0.277 | `no_load_lash` | No |
+| Candidate drive `[S]`/`[T]` | Total / Downstream ratio `[S]`/`[T]` | K torsional (N*m/rad) `[T]` | No-load lash (deg) `[C]` | Elastic windup (deg) `[C]` | Single-sided total (deg) `[C]` | Full reversal (deg) `[C]` | Dominant error `[C]` | Single-sided <= 0.1 deg? `[C]` | Full reversal <= 0.1 deg? `[C]` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GPX 22 HP 3-stage 150:1 (direct) | 150 / 1 | 260 | 1.200 | 0.220 | 1.420 | 2.841 | `no_load_lash` | No | No |
+| GPX 22 HP 3-stage 186:1 (direct) | 186 / 1 | 260 | 1.200 | 0.220 | 1.420 | 2.841 | `no_load_lash` | No | No |
+| GPX 22 5.3:1 + CSF-8-30 | 159 / 30 | 1800 | 0.057 | 0.032 | 0.088 | 0.177 | `no_load_lash` | Yes | No |
+| Direct CSF-5-100 | 100 / 100 | 600 | 0.033 | 0.095 | 0.129 | 0.258 | `elastic_windup` | No | No |
+| GPX 22 16:1 + 12:1 scissor | 192 / 12 | 1400 | 0.098 | 0.041 | 0.138 | 0.277 | `no_load_lash` | No | No |
 
 - **Compact mover disturbance (D-N14 OPEN)**: total mass `0.847 kg` `[C]` (`0.327 kg` head `[C]`, `0.520 kg` yoke/base `[T]`), CM `40.91 mm` from rear `[C]`, max acceleration `1303.6 deg/s^2` `[C]`, pan `540 deg` slew `1.53 s` `[C]`, tilt `270 deg` slew `0.94 s` `[C]`, swept envelope above clamp `3.57 L` `[C]` (`4.81 L` including pan motor `[C]`), and gravity bias `0.554 deg` `[C]` slightly exceeding the `0.5 deg` `[T]` study budget.
 
@@ -65,7 +65,7 @@ All computed figures below are `[C]` except source specifications `[S]` and desi
 `python -m ed_ibs_engine.cli all` emitted `hardware/engine/generated/conflict-audit.json` and `conflict-audit.md` (freshness verified non-destructively in CI via `python -m ed_ibs_engine.cli audit --check-freshness`) with:
 
 - `43` baseline decisions tracked (`10` OPEN: `D-21`, `D-26`, `D-30`, `D-31`, `D-33`..`D-37`, `D-39`) `[C]`.
-- `18` compact decisions tracked (all `18` OPEN: `D-N1`..`D-N18`) `[C]`.
+- `18` compact decisions tracked (all `18` OPEN: `D-N1`..`D-N18`) `[C]`. These IDs track issue `#21` / `explore/laser-compact` and are not yet on `main`. Baseline `D-01`..`D-43` are the IDs cross-checked against the repo Decision index.
 - `45` total findings (`17` conflicts, `28` open decisions) `[C]`. Zero OPEN decisions were flipped.
 
 ## 6. Parametric CAD, SolidCraft ED-10 Parity, and DFM Gates
@@ -79,7 +79,7 @@ Design files only; NOT machine-ready, validated, or certified. `hardware/cad/gen
 | Compact mover swept clearance | `540 deg` pan / `270 deg` tilt, `3.0 mm` `[T]` gate | Pass (`0` static clashes) | Tilt min `6.205 mm`, pan min `20.0 mm`; fail-closed OCCT check |
 | SolidCraft `v0.69.0` `[S]` `ED-10` side arm parity | CadQuery vs SolidCraft STEP AP242 + DXF | Pass | `45704.5011 mm^3`, rel err `2.87e-15`, sym diff `0.0 mm^3`, holes & DXF match |
 | SolidCraft `v0.69.0` `[S]` `ED-10` top block parity | CadQuery vs SolidCraft STEP AP242 + DXF | Pass | `176902.4518 mm^3`, rel err `1.15e-15`, sym diff `0.0 mm^3`, holes & DXF match |
-| OSH Cut / SendCutSend DFM pre-flight | `9` cut plates (OCCT B-Rep measured) | Pass (`9/9`) | Thickness, min hole/slot width, and min web measured from B-Rep solids; gated on web, hole/slot size, and process route |
+| OSH Cut / SendCutSend DFM pre-flight | `9` cut plates (OCCT B-Rep measured) | Pass (`9/9`) | Thickness, rotation-invariant min hole/slot width (Feret / inscribed), and min web measured from B-Rep solids. Plate holes below `1.0 * t` (ED-02 `3.0 mm` holes in `12 mm` plate) are flagged for post-cut drilling/reaming under the documented `max(2.0 mm, 0.25 * t)` finished-size floor `[T]`. |
 
 ## 7. Formal Statecharts (Hold-Only TLC)
 

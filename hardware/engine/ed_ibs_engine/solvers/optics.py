@@ -68,7 +68,8 @@ def trace_dove_prism_2d(aperture_mm: float, length_mm: float, wavelength_nm: flo
     d_in = (1.0, 0.0)  # (dz, dy)
     n_ent = (-1.0 / math.sqrt(2.0), 1.0 / math.sqrt(2.0))
     d1 = _snell_refract(d_in, n_ent, 1.0, n)
-    assert d1 is not None
+    if d1 is None:
+        return {"clipped": True, "reason": "TIR or refraction failure at entrance face", "n": n, "tag": "C"}
     # Intersect base y = 0
     if d1[1] >= 0.0:
         return {"clipped": True, "reason": "ray missed base", "n": n}
@@ -166,6 +167,8 @@ def analyze_dichroic_walkoff(spec: DeviceSpec) -> list[dict[str, Any]]:
 
 def run_optiland_check(spec: DeviceSpec) -> dict[str, Any]:
     """Build and trace a sequential Optiland model matching the device optical train."""
+    # Only the optional Optiland import is guarded. Trace and numeric errors
+    # propagate so a real bug cannot be swallowed as "unavailable".
     try:
         import numpy as np
         from optiland.optic import Optic
@@ -363,10 +366,27 @@ def analyze_optics(spec: DeviceSpec) -> dict[str, Any]:
             "tag": "C",
         }
 
-    # Gaussian ABCD propagation through Dove optical path (L/n) and throw distances
+    # Gaussian ABCD propagation through Dove optical path (L/n) and throw distances.
+    # COB [T]: treat the LES radius as the Gaussian waist stand-in
+    # (w0 = LES diameter / 2). For the 22 mm LES this is 11 mm. This is an
+    # etendue-scale assumption, not a measured collimated waist.
+    # RGB laser [T]: w0 = 0.5 mm from the compact diode study.
     lam_ref_m = 587.6e-9 if op.source_kind == "cob" else 520.0e-9
     n_ref = nbk7_index(lam_ref_m * 1e9)
-    w0_abcd_m = 0.0005 if op.source_kind == "rgb_laser_diode" else 0.011
+    if op.source_kind == "rgb_laser_diode":
+        w0_abcd_m = 0.0005
+        w0_assumption = (
+            "[T] Compact RGB Gaussian waist w0 = 0.5 mm from the diode study; "
+            "not a measured waist."
+        )
+    else:
+        les_d_mm = op.source_les_diameter_mm.num if op.source_les_diameter_mm else 22.0
+        w0_abcd_m = (les_d_mm / 2.0) * 1e-3
+        w0_assumption = (
+            f"[T] COB Gaussian waist w0 equals half the LES diameter "
+            f"({les_d_mm:.1f} mm LES -> w0 = {les_d_mm / 2.0:.1f} mm). "
+            "This is an etendue-scale stand-in, not a measured collimated waist."
+        )
     z_r_abcd = PI * w0_abcd_m * w0_abcd_m / lam_ref_m
     q_after_dove = q_propagate(1j * z_r_abcd, (op.dove_length_mm.num * 1e-3) / n_ref)
     abcd_samples = {}
@@ -408,6 +428,7 @@ def analyze_optics(spec: DeviceSpec) -> dict[str, Any]:
         "gaussian_abcd": {
             "wavelength_nm": lam_ref_m * 1e9,
             "w0_mm": w0_abcd_m * 1e3,
+            "w0_assumption": w0_assumption,
             "z_rayleigh_m": z_r_abcd,
             "after_dove_plus_throw": abcd_samples,
             "tag": "C",
