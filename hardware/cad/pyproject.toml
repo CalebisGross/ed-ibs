@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ed-ibs-cad"
+version = "0.1.0"
+description = "Parametric CadQuery 2.8+ CAD, SolidCraft ED-10 parity pilot, BOM, and OSH Cut / SendCutSend DFM pre-flight pipeline for ED-IBS (design files only, not machine-ready or certified)."
+requires-python = ">=3.11"
+dependencies = [
+  "cadquery==2.8.0",
+  "ezdxf>=1.3.0",
+  "numpy",
+  "scipy",
+  "ed-ibs-engine",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+ed-ibs-cad = "ed_ibs_cad.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ed_ibs_cad*"]

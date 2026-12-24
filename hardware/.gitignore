@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+*.stl
+*.msh
+*.frd
+*.dat
+*.cvg
+*.sta
+*.rout
+cad/generated/

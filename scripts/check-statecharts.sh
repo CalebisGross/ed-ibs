@@ -15,6 +15,9 @@ JAVA_BIN="${JAVA:-java}"
 META_DIR="${TMPDIR:-/tmp}/ed-ibs-tlc-$$"
 EXPECTED_ESCAPEMENT_STATES=74
 EXPECTED_SIMRUN_STATES=320
+EXPECTED_INDEXER_REMONTOIRE_STATES=41
+EXPECTED_POWER_CUT_BLANKING_STATES=30
+EXPECTED_DMX_STAGE_INTERLOCK_STATES=800
 
 if ! command -v "$JAVA_BIN" >/dev/null 2>&1; then
   echo "check-statecharts: need a java binary (Java 11+). Set JAVA=... if needed." >&2
@@ -38,7 +41,12 @@ cleanup() {
   rm -rf "$META_DIR"
 }
 trap cleanup EXIT
-mkdir -p "$META_DIR/escapement" "$META_DIR/simrun"
+mkdir -p \
+  "$META_DIR/escapement" \
+  "$META_DIR/simrun" \
+  "$META_DIR/indexer_remontoire" \
+  "$META_DIR/power_cut_blanking" \
+  "$META_DIR/dmx_stage_interlock"
 
 run_one() {
   local name="$1"
@@ -82,4 +90,7 @@ run_one() {
 
 run_one escapement "$EXPECTED_ESCAPEMENT_STATES"
 run_one simrun "$EXPECTED_SIMRUN_STATES"
+run_one indexer_remontoire "$EXPECTED_INDEXER_REMONTOIRE_STATES"
+run_one power_cut_blanking "$EXPECTED_POWER_CUT_BLANKING_STATES"
+run_one dmx_stage_interlock "$EXPECTED_DMX_STAGE_INTERLOCK_STATES"
 echo "check-statecharts: ok"

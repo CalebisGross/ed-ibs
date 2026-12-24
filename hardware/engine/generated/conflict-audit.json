@@ -1,0 +1,714 @@
+{
+  "schema_version": "1.0.0",
+  "user_specification_sha256": "995efb5790190767d4a5bb53b461882b275b5e584cd09c55849d23b9ed453f4a",
+  "user_specification_lock_ok": true,
+  "decision_index_sync": {
+    "in_sync": true,
+    "docs_checked": [
+      "docs/gemini-revision-deviations.md",
+      "docs/requirements-matrix.md",
+      "docs/decisions-and-deviations.md"
+    ],
+    "baseline_count": 43,
+    "compact_count": 18,
+    "mismatches": []
+  },
+  "summary": {
+    "total_findings": 45,
+    "baseline_decisions_tracked": 43,
+    "compact_decisions_tracked": 18,
+    "open_baseline_decisions": [
+      "D-21",
+      "D-26",
+      "D-30",
+      "D-31",
+      "D-33",
+      "D-34",
+      "D-35",
+      "D-36",
+      "D-37",
+      "D-39"
+    ],
+    "open_compact_decisions": [
+      "D-N1",
+      "D-N10",
+      "D-N11",
+      "D-N12",
+      "D-N13",
+      "D-N14",
+      "D-N15",
+      "D-N16",
+      "D-N17",
+      "D-N18",
+      "D-N2",
+      "D-N3",
+      "D-N4",
+      "D-N5",
+      "D-N6",
+      "D-N7",
+      "D-N8",
+      "D-N9"
+    ],
+    "conflicts_count": 17,
+    "open_decisions_count": 28,
+    "baseline_decisions_scope": "D-01..D-43 are cross-checked against the Decision index in docs/gemini-revision-deviations.md, docs/requirements-matrix.md, and docs/decisions-and-deviations.md on this branch (those IDs exist on main).",
+    "compact_decisions_scope": "D-N1..D-N18 track issue #21 / explore/laser-compact. They are not yet on main and are not part of the main Decision index. All 18 remain OPEN."
+  },
+  "findings": [
+    {
+      "id": "HW-01",
+      "decision_id": "D-01",
+      "decision_status": "WORKING",
+      "category": "frequency_band",
+      "severity": "CONFLICT",
+      "summary": "BP/MAN 1-60 Hz vs approved 4-20 Hz target vs spec-law blade-only band",
+      "source_claim": "BP p1 / MAN p17: 1-60 Hz (DMX default 128=30 Hz); Spec: 4-20 Hz",
+      "computed": "Spec law ring-only: 8.001 Hz (18 mm) to 11.458 Hz (8.78 mm stress floor), 11.644 Hz (8.5 mm). Needs K ratio 25.0:1 vs 2.12:1 available.",
+      "options_for_caleb": [
+        "Cap DMX frequency to modeled band (working)",
+        "Add auxiliary stiffness spring for 4-20 Hz (unproven)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-02",
+      "decision_id": "D-06",
+      "decision_status": "WORKING",
+      "category": "dmx_personality",
+      "severity": "CONFLICT",
+      "summary": "8-ch DMX personality vs 4-ch app bank vs 13/15-ch proposals; BP Ch1 vs MAN Ch3 freq",
+      "source_claim": "BP p1: freq trim on Ch1; MAN p17: freq on Ch3 (8-ch); App: 4 faders",
+      "computed": "4-ch app, 8-ch MAN, 13-ch Step-1, 15-ch Item-7, 10-ch mover, 18-ch stage-aware maps all disagree.",
+      "options_for_caleb": [
+        "Adopt reconciled personality matrix per SKU",
+        "Split fixed vs mover DMX personalities"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-03",
+      "decision_id": "D-02",
+      "decision_status": "WORKING",
+      "category": "clear_bore",
+      "severity": "CONFLICT",
+      "summary": "ED-07 seat bore 28.2 mm, 6807 ID 35 mm, chassis bore 47.0 mm vs 56 mm target",
+      "source_claim": "BP p2-p3: 28.20 / 35 / 47.00 mm; Working target: 56.00 mm",
+      "computed": "25x25 mm Dove diagonal = 35.36 mm: clashes BP 28.2 mm seat by -3.58 mm radial; clears 56 mm bore by 10.32 mm radial.",
+      "options_for_caleb": [
+        "Keep 56 mm bore on SKF 61813-2RZ / Kaydon KA025 (working)",
+        "Create separate small-bore SKU (see D-N1)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-04",
+      "decision_id": "D-04",
+      "decision_status": "WORKING",
+      "category": "flexure_blade",
+      "severity": "CONFLICT",
+      "summary": "Blade t=0.18 mm and fixed 12 mm span vs 0.25 mm min and 18-8.5 mm tuning",
+      "source_claim": "BP p3-p4 / MAN p4: t=0.18 mm, fixed 12 mm span, 10 mm actuator",
+      "computed": "Implied width at t=0.25 mm for K_base=0.1104: b=3.347 mm; stress floor at +/-18 deg, 510 MPa: L=8.78 mm (9.22 mm travel fits 10 mm actuator).",
+      "options_for_caleb": [
+        "Keep 0.25 mm min and clamp L_min >= 8.78 mm at +/-18 deg (working)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-05",
+      "decision_id": "D-03",
+      "decision_status": "WORKING",
+      "category": "amplitude_stress",
+      "severity": "CONFLICT",
+      "summary": "Amplitude limit +/-12 deg in BP vs +/-18 deg spec target",
+      "source_claim": "BP p3: +/-12 deg; Spec: +/-18 deg",
+      "computed": "At +/-18 deg, t=0.25 mm: sigma(18 mm)=248.7 MPa, sigma(8.5 mm)=526.7 MPa (>510 MPa cap).",
+      "options_for_caleb": [
+        "Clamp L_min=8.78 mm at +/-18 deg",
+        "Cap amplitude when L < 8.78 mm"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-06",
+      "decision_id": "D-07",
+      "decision_status": "WORKING",
+      "category": "mechanism_ambiguity",
+      "severity": "CONFLICT",
+      "summary": "ED-07 both rotates continuously in 6807 bearings (1-60 Hz) and oscillates in ED-04 (+/-12 deg)",
+      "source_claim": "BP p1 / MAN p6: continuous rotation AND flexure oscillation",
+      "computed": "Working split: light carrier spring-swing indexer (15 ms step, k=12.47 N*m/rad, peak 1.03 N*m, latch 25.8 N, dark 26.1-39.4%).",
+      "options_for_caleb": [
+        "Keep release-only escapement + spring-swing indexer (working)",
+        "Revise PDFs to remove wording contradiction"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-07",
+      "decision_id": "D-10",
+      "decision_status": "WORKING",
+      "category": "ed05_geometry",
+      "severity": "CONFLICT",
+      "summary": "ED-05 '15 beats/rev' vs 2 beats/tooth (30/rev), OD 14.8 vs m0.45 PD 6.75, root dia vs radius, spokes cut root",
+      "source_claim": "BP p3: Z=15, m=0.45, OD 14.80, root dia 5.40, spokes PCD 6.80 dia 2.20; BP p4: root_r=5.40",
+      "computed": "Expected gear OD for m=0.45, Z=15 is 7.65 mm (not 14.80 mm). Spoke inner radius 3.4-1.1=2.30 mm cuts through root dia 5.40 mm (r=2.70 mm).",
+      "options_for_caleb": [
+        "Regenerate ED-05 from consistent club-tooth standard",
+        "Clip crest to 14.80 mm OD per D-42 (interim)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-08",
+      "decision_id": "D-08",
+      "decision_status": "WORKING",
+      "category": "ed04_internal",
+      "severity": "CONFLICT",
+      "summary": "ED-04 internal inconsistencies: 68/52 vs 85/30, 12 mm span in 5 mm annulus, blade crosses bore, 5 vs 6 mm sep",
+      "source_claim": "BP p3: 68/52 mm, 5 mm sep; MAN p4: 85/30 mm; BP p4 OpenSCAD: 63 mm blade through center, z=2 & z=8",
+      "computed": "63 mm centered blade blocks the optical bore; z=8-2=6 mm != 5 mm spec; '90 deg in XY, 45 deg to optical axis' contradicts itself.",
+      "options_for_caleb": [
+        "Use working 56 mm bore tangential crossed-flexure envelope in CAD",
+        "Update PDF drawings in a future revision"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-09",
+      "decision_id": "D-09",
+      "decision_status": "WORKING",
+      "category": "hard_stop_gap",
+      "severity": "CONFLICT",
+      "summary": "Hard-stop radial gap disagrees: 0.05 mm vs 0.08 mm",
+      "source_claim": "Conversation: 0.05 mm; BP p3 / MAN p4, p11: 0.08 mm",
+      "computed": "CAD parameterizes hard_stop_gap_m (working 0.08 mm).",
+      "options_for_caleb": [
+        "Confirm 0.08 mm with wire-EDM tolerance stack"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-10",
+      "decision_id": "D-11",
+      "decision_status": "WORKING",
+      "category": "ed03_packaging",
+      "severity": "CONFLICT",
+      "summary": "ED-03 130x130 plate cannot sit inside 102 mm ID round tube; arbors at r=36-39 mm collide with 85 mm bearing housing",
+      "source_claim": "BP p3 / MAN p3: 130x130 mm plate; BP p3 arbors r=36-39 mm; 61813 OD=85 mm (r=42.5 mm)",
+      "computed": "Plate corner radius = 91.9 mm > 51 mm tube ID radius. Arbor radius 36-39 mm < 42.5 mm bearing outer radius.",
+      "options_for_caleb": [
+        "Relocate train outward of 85 mm bearing housing (working)",
+        "Resolve D-39 square vs round chassis first"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-11",
+      "decision_id": "D-12",
+      "decision_status": "WORKING",
+      "category": "remontoire",
+      "severity": "CONFLICT",
+      "summary": "BP 0.12 N*m nominal torque and 0.08x1.2x180 mm ribbon vs working 2.8e-3 / 4.2e-3 N*m sizing",
+      "source_claim": "BP p2 HR-03: 0.08x1.2x180 mm ribbon; MAN p17: 0.12 N*m nominal / 0.18 N*m clutch",
+      "computed": "Working need = 2.832e-03 N*m nom / 4.248e-03 N*m clutch (BP is 42.4x high). BP ribbon at 45 deg = 4.915e-05 N*m (2442x short of 0.12 N*m, E=220 GPa); max at 1 GPa = 1.280e-03 N*m (30.1% of working clutch).",
+      "options_for_caleb": [
+        "Adopt Nivaflex 0.08x4.0x~177 mm pre-wound ribbon (working)",
+        "Re-specify HR-03 and ED-09 clutch torque"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-12",
+      "decision_id": "D-15",
+      "decision_status": "WORKING",
+      "category": "optics_etendue",
+      "severity": "CONFLICT",
+      "summary": "Unreachable <0.25 mrad divergence claim from 150 W COB; 75 mm beam vs 25 mm Dove aperture",
+      "source_claim": "MAN p13-p14: <0.25 mrad, 75 mm beam; OPT-01: 22 mm LES COB; OPT-03: 25x25 mm prism",
+      "computed": "COB min full div at f60=20.8 deg, at f150=8.4 deg (293x above 0.25 mrad half-angle claim). 75 mm beam vs 25 mm prism vignetting loss = 88.9%.",
+      "options_for_caleb": [
+        "Keep D-15 >=2.4 deg working target for COB",
+        "Use compact RGB laser variant for pencil beams"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "HW-13",
+      "decision_id": "D-16",
+      "decision_status": "OUT_OF_SCOPE",
+      "category": "misc_pdf_internal",
+      "severity": "CONFLICT_OUT_OF_SCOPE",
+      "summary": "Internal PDF fastener, preload, lens, motor, DMX quantization, PID oversampling, and safety-class conflicts",
+      "source_claim": "docs/hardware-docs-review.md: 4 vs 2 dowels; M3 1.1 vs 1.80 N*m; M8 vs M12 both 22 N*m; 3 Belleville 30x15.2x0.4+Kapton vs 4 15x8.2x0.6+Viton; OPT-02 50mm f60 vs 75mm M78; DCX 22 S vs EC-Max; Class 3R on LED vs IEC 62471; proof load 5x tare vs 5x SWL; 8-bit 0.24 Hz vs +/-0.01%; 100 kHz PID vs ~10 kHz AS5048A",
+      "computed": "8-bit step across 1-60 Hz = 0.236 Hz (79x coarser than 0.01% at 30 Hz). 100 kHz PID on ~10 kHz AS5048A = 10x oversampled (unverified datasheet rate).",
+      "options_for_caleb": [
+        "Track firmware/DMX fixes in firmware/ specs",
+        "Exclude certifications from repo claims (OUT_OF_SCOPE)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "PDF16-1",
+      "decision_id": "D-39",
+      "decision_status": "OPEN",
+      "category": "chassis_envelope",
+      "severity": "OPEN_DECISION",
+      "summary": "Square 150x150 mm chassis profile vs round OD 120 x 10 mm tube (OPEN)",
+      "source_claim": "BP p1: 150.00x150.00 mm square; MAN p1: OD 120.00 mm wall 10.00 mm round",
+      "computed": "Both chassis variants are generated parametrically in hardware/cad/; neither is locked.",
+      "options_for_caleb": [
+        "Select round extruded tube OD 120x10",
+        "Select square 150x150 extrusion"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "PDF16-2",
+      "decision_id": "D-40",
+      "decision_status": "WORKING",
+      "category": "ed03_pockets",
+      "severity": "CONFLICT",
+      "summary": "ED-03 arbor pockets 7.00 mm H7 vs MAN 10.00 mm; pocket count 4 vs 7 vs BOM 10 unresolved",
+      "source_claim": "BP p3-p4: 4x Dia 7.00 mm H7; MAN p3: 7x 10.00 mm; BOM HR-02: qty 10 of 3x7x3 mm",
+      "computed": "Diameter resolved to 7.00 mm H7 (WORKING). Count parameterized cleanly as 4 | 7 | 10 in CAD.",
+      "options_for_caleb": [
+        "Reconcile final gear-train arbor count and spare bearing quantity"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "PDF16-3",
+      "decision_id": "D-41",
+      "decision_status": "WORKING",
+      "category": "ed10_yoke",
+      "severity": "CONFLICT",
+      "summary": "ED-10 BOM missing 20.00 mm top mounting block line alongside 6.00 mm side plates",
+      "source_claim": "BP p2: 6 mm plate only; MAN p7-p8: 6.00 mm sides + 20.00 mm top block",
+      "computed": "Derived CAD and BOM include ED-10A/B (6 mm) and ED-10C (20 mm). Nearest inch stock: 0.25 in / 0.75 in.",
+      "options_for_caleb": [
+        "Confirm metric machined vs inch plate stock at quote time"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "PDF16-4",
+      "decision_id": "D-42",
+      "decision_status": "WORKING",
+      "category": "ed05_crest",
+      "severity": "CONFLICT",
+      "summary": "ED-05 OpenSCAD crest vertex sits outside Dia 14.80 mm OD",
+      "source_claim": "BP p4 OpenSCAD: [outer_r+0.15, 1.35] => r~7.67 mm vs BP p3 OD 14.80 mm (r=7.40 mm)",
+      "computed": "Radial overshoot = 0.270 mm; clipped to 7.40 mm in derived CAD.",
+      "options_for_caleb": [
+        "Keep crest clipped to OD in derived CAD (working)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "PDF16-5",
+      "decision_id": "D-43",
+      "decision_status": "WORKING",
+      "category": "side_hatches",
+      "severity": "CONFLICT",
+      "summary": "Side access hatches missing from BP p2 BOM (material, thickness, qty OPEN)",
+      "source_claim": "MAN p1 Op 30 ('2x side access hatches'), p16, p19; BP p2: absent",
+      "computed": "BOM includes ED-11 placeholder with material/thickness/qty explicitly marked OPEN_UNSPECIFIED.",
+      "options_for_caleb": [
+        "Specify ED-11 hatch material, thickness, fasteners, and gasket"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "OPEN-D30",
+      "decision_id": "D-30",
+      "decision_status": "OPEN",
+      "category": "gearhead_backlash",
+      "severity": "OPEN_DECISION",
+      "summary": "Gearhead backlash and elastic windup vs 0.1 deg cock-hold under reversing 1.0 N*m catch torque",
+      "source_claim": "GPX 22 HP catalog avg no-load backlash: 1.2 deg; target cock-hold: 0.1 deg",
+      "computed": "Direct GPX 150:1 = 1.200 deg lash + 0.220 deg windup (single-sided 1.420 deg, full-reversal 2.841 deg). GPX 5.3 + CSF-8-30 = 0.057 deg lash + 0.032 deg windup (single-sided 0.088 deg, full-reversal 0.177 deg). Direct CSF-5-100 = 0.033 deg lash + 0.095 deg windup (single-sided 0.129 deg, full-reversal 0.258 deg; windup dominates). Torsional stiffnesses 260/1800/600/1400 N*m/rad are [T] assumptions, not vendor datasheet values. D-30 remains OPEN; no candidate is selected.",
+      "options_for_caleb": [
+        "GPX 22 5.3:1 + Harmonic Drive CSF-8-30",
+        "Direct Harmonic Drive CSF-8/CSF-11 (higher stiffness)",
+        "Preloaded anti-backlash stage >=12:1"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "OPEN-D31",
+      "decision_id": "D-31",
+      "decision_status": "OPEN",
+      "category": "prism_length",
+      "severity": "OPEN_DECISION",
+      "summary": "Dove prism length source conflict: 106.1 mm vs 103.18 mm vs 105.68 mm",
+      "source_claim": "BP p2 #45-942: 106.1 mm; Edmund #45-403: 103.18 mm; Edmund #49-429: 105.68 mm",
+      "computed": "Ideal centered axial bounce at 587.6 nm N-BK7 = 105.70 mm (matches #49-429 coated 105.68 mm closely).",
+      "options_for_caleb": [
+        "Select Edmund #49-429 (105.68 mm AR coated)",
+        "Select Edmund #45-403 (103.18 mm uncoated)",
+        "Confirm #45-942 drawing"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "OPEN-D33",
+      "decision_id": "D-33",
+      "decision_status": "OPEN",
+      "category": "blank_duration",
+      "severity": "OPEN_DECISION",
+      "summary": "Blanking duration mismatch: solver 4.652 ms vs spec claim 2.2 ms",
+      "source_claim": "user-specification.md: 2.2 ms (2.1 ms display); D-21: 15 ms step",
+      "computed": "RK4 undriven blank @18 deg, 8.00 Hz = 4.652 ms (harmonic 4.652 ms).",
+      "options_for_caleb": [
+        "Keep 2.2 ms labeled as source claim",
+        "Align spec wording with active indexer dark time"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "OPEN-D34",
+      "decision_id": "D-34",
+      "decision_status": "OPEN",
+      "category": "hold_q_decay",
+      "severity": "OPEN_DECISION",
+      "summary": "Q=350 decay retains ~34% amplitude after 15 s unwind",
+      "source_claim": "Spec: 15 s unwind stops motion",
+      "computed": "RK4 15 s amplitude ratio = 0.343646 (analytic 0.340514).",
+      "options_for_caleb": [
+        "Keep D-23 powered DMX spiral effect with active eddy braking",
+        "Leave open for sim comparison"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "OPEN-D35",
+      "decision_id": "D-35",
+      "decision_status": "OPEN",
+      "category": "optical_bias",
+      "severity": "OPEN_DECISION",
+      "summary": "15 deg facet tilt parks rest spot at D*tan(15 deg), not dead-center pinspot",
+      "source_claim": "Spec: dead-center pinspot",
+      "computed": "Rest spot at 50 m = 13.4 m radius.",
+      "options_for_caleb": [
+        "Add park shutter/optic",
+        "Revise pinspot wording"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "OPEN-D36",
+      "decision_id": "D-36",
+      "decision_status": "OPEN",
+      "category": "impulse_timing",
+      "severity": "OPEN_DECISION",
+      "summary": "Zero-velocity impulse conjunction vs directional-lift-zone-drive",
+      "source_claim": "Spec \u00a72.A.3: impulse at zero velocity inside +/-3.5 deg",
+      "computed": "EscapementSolver keeps directional-lift-zone-drive (TLC locates ImpulseOnlyAtZeroInsideLift).",
+      "options_for_caleb": [
+        "Keep labeled prototype assumption",
+        "Build dedicated contact/pallet dynamic model"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "OPEN-D37",
+      "decision_id": "D-37",
+      "decision_status": "OPEN",
+      "category": "gravity_shift",
+      "severity": "OPEN_DECISION",
+      "summary": "All-orientation 0.25 mm gravity-shift target remains unpassed",
+      "source_claim": "Target: <= 0.25 mm radial shift in any mounting orientation",
+      "computed": "Idealized 4-blade CalculiX worst radial sag = 0.0000 mm (excludes bearing play, housing compliance, clamp flexibility -- does NOT close D-37).",
+      "options_for_caleb": [
+        "Complete full bearing + housing + nonlinear FEA and physical test rig"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "OPEN-D21",
+      "decision_id": "D-21",
+      "decision_status": "OPEN",
+      "category": "step_time_options",
+      "severity": "OPEN_DECISION",
+      "summary": "15 ms step, dual optical path, and continuous rotation + strobe remain open (Revisit)",
+      "source_claim": "12:10 CT answer reopened all three options",
+      "computed": "15 ms light-carrier electric release dark time = 26.1-39.4%.",
+      "options_for_caleb": [
+        "Confirm 15 ms Timing B",
+        "Evaluate dual path / strobe trade"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "OPEN-D26",
+      "decision_id": "D-26",
+      "decision_status": "OPEN",
+      "category": "smear_tolerance",
+      "severity": "OPEN_DECISION",
+      "summary": "Smear tolerance before blanking requires look test (0.25 spot is placeholder)",
+      "source_claim": "12:10 CT answer: decide with a look test",
+      "computed": "No automated pass/fail claimed.",
+      "options_for_caleb": [
+        "Run physical/visual look test"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N1",
+      "decision_id": "D-N1",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "56 mm clear bore vs 6 mm compact laser bore / dual SKU",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Compact 6 mm bore, OD 38.1x110 mm = 0.1254 L (25.3x smaller than 3.17 L). 5 mm Dove diagonal 7.07 mm vs 6.2 mm round ID (-0.87 mm corner gap -> requires square pocket!).",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N2",
+      "decision_id": "D-N2",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Frequency band 4-20 Hz vs compact study 7.52-9.95 Hz (f0 ~8.12 Hz)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Compact f0=8.13 Hz, curb band 7.52-9.95 Hz (does not reach 4 Hz).",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N3",
+      "decision_id": "D-N3",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Any orientation + 0.25 mm gravity shift (D-37) on compact variant",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "D-37 0.25 mm target carried as OPEN gate on compact SKU.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N4",
+      "decision_id": "D-N4",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Amplitude +/-18 deg and 0.127 mm Grade 2 Ti shim vs Grade 5 / 0.25 mm min",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "0.127 mm leaf at L0=12 mm: Grade 5=189.5 MPa, Grade 2=174.6 MPa; at L=8 mm: Grade 2=261.8 MPa vs 275 MPa yield!",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N5",
+      "decision_id": "D-N5",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Prism motion D-07 scaled 15 ms spring-swing vs micro servo vs D-21",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Scaled carrier inertia 8e-7 kg*m^2 drops indexer torque sharply; architecture still OPEN.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N6",
+      "decision_id": "D-N6",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Timing B / blanking with sharp laser pencil smear",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Timing B without blanking is harsher with sharp laser pencils.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N7",
+      "decision_id": "D-N7",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Divergence D-15 (>=2.4 deg) vs ~0.02 deg laser pencil",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "CPS diodes ~0.02 deg pencil class vs D-15 >=2.4 deg target.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N8",
+      "decision_id": "D-N8",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Source / DMX map (COB vs RGB diode modules)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "RGB 3-diode source (635/520/450 nm) requires per-color DMX + interlocks.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N9",
+      "decision_id": "D-N9",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Output power and US laser regulation (Class 3R 4.5 mW vs 3B/4 variance)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "3x 4.5 mW (13.5 mW combined) Class 3R stand-in; touring Class 3B/4 needs FDA/CDRH variance.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N10",
+      "decision_id": "D-N10",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Chassis envelope D-39 vs OD 38.1 x 110 mm round tube",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Round OD 38.10 x 110 mm tube (0.1254 L) vs baseline D-39 square/round OPEN.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N11",
+      "decision_id": "D-N11",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Carousel / tourbillon features in compact volume budget",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Carousel/winding ring excluded from compact volume budget.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N12",
+      "decision_id": "D-N12",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Dead-center pinspot / power cut with sharp laser",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Off-center 15 deg facet tilt parks a sharp pencil beam off center.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N13",
+      "decision_id": "D-N13",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Custom horological identity parts vs COTS movement/crystal",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Escapement, pallet fork, flexure cage, and Dove carrier remain custom.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N14",
+      "decision_id": "D-N14",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Motorized pan/tilt moving head vs D-37 and alpha_max ~1300 deg/s^2",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "alpha_max=1304 deg/s^2 (0.5 deg study bias); gravity COM bias=0.55 deg EXCEEDS study bias! Mover above clamp=3.57 L (vs 3.17 L fixed).",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N15",
+      "decision_id": "D-N15",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "DMX map with pan/tilt channels",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "PAN-TILT adds pan/tilt/fine/speed/blackout channels (10-ch proposal).",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N16",
+      "decision_id": "D-N16",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Stage awareness (patch + IK + stage keep-outs) vs fixed mount variance",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Stage-space keep-outs + pose trust concept only; FDA variance for moving-aim unverified.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N17",
+      "decision_id": "D-N17",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Homing (Omron EE-SX672A) / IMU (LSM6DSO) parts and repeatability",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "Omron EE-SX672A (+/-0.05 deg assumption) + ST LSM6DSO (+/-1 deg static accel class) unmeasured.",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    },
+    {
+      "id": "COMPACT-D-N18",
+      "decision_id": "D-N18",
+      "decision_status": "OPEN",
+      "category": "compact_laser_variant",
+      "severity": "OPEN_DECISION",
+      "summary": "Virtual DMX aim mode (raw pan/tilt vs stage XYZ + zone enable)",
+      "source_claim": "issue #21 / explore/laser-compact DECISIONS-NEEDED.md (compact IDs are not yet on main; tracked here only)",
+      "computed": "18-ch stage-aware map with aim mode + target XYZ + zone enable (bypass forbidden in show mode).",
+      "options_for_caleb": [
+        "See docs/explore/laser-compact/DECISIONS-NEEDED.md for Caleb options (no silent pick)"
+      ],
+      "tag": "C"
+    }
+  ],
+  "not_claimed": [
+    "No OPEN decision was flipped or silently resolved.",
+    "No experimental validation, hardware measurement, or safety certification."
+  ]
+}
