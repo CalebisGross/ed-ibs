@@ -30,12 +30,18 @@ _CONVEX_AREA_REL_TOL = 0.02
 _INSCRIBED_GRID = 48
 _RASTER_PITCH_MM = 0.04
 _RASTER_PAD_PX = 4
-_NEAR_MIN_BAND_MM = 0.20
 _MIN_RIDGE_COMPONENT_PX = 4
-_PLATEAU_MIN_COUNT = 6
-_PLATEAU_MIN_FRACTION = 0.08
-_TIP_WIDTH_FRACTION = 0.30
-_TIP_PLATEAU_FRACTION = 0.20
+_NEAR_MIN_BAND_MM = 0.25
+_FLAT_WIDTH_SPAN_MM = 0.50
+_SUSTAINED_MIN_COUNT = 10
+_SUSTAINED_MIN_EXTENT_MM = 0.55
+_TIP_MEDIAN_FRACTION = 0.35
+_NECK_INSCRIBED_GAP_MM = 0.30
+_CHANNEL_PLATEAU_MM = 0.30
+_LOBE_WAIST_GAP_MM = 1.00
+_LOW_OUTLIER_FRACTION = 0.55
+_LOW_OUTLIER_MIN_COUNT = 8
+_LOW_OUTLIER_MIN_EXTENT_MM = 0.35
 
 
 def _project_xy(point, axis: str) -> tuple[float, float]:
@@ -340,35 +346,95 @@ def _cleaned_ridge_mask(ridge: np.ndarray) -> np.ndarray:
     return cleaned
 
 
+def _component_extent_mm(mask: np.ndarray, pitch: float) -> float:
+    ys, xs = np.nonzero(mask)
+    if ys.size == 0:
+        return 0.0
+    return math.hypot(float(ys.max() - ys.min()), float(xs.max() - xs.min())) * pitch
+
+
+def _ridge_boundary_widths_mm(
+    polygon: list[tuple[float, float]], ridge: np.ndarray, pitch: float
+) -> np.ndarray:
+    """Local opening width at ridge pixels, from exact distance to the sampled boundary."""
+    xs = [p[0] for p in polygon]
+    ys = [p[1] for p in polygon]
+    xmin = min(xs)
+    ymin = min(ys)
+    widths = np.zeros(ridge.shape, dtype=float)
+    for y, x in zip(*np.nonzero(ridge)):
+        px = xmin + (x - _RASTER_PAD_PX + 0.5) * pitch
+        py = ymin + (y - _RASTER_PAD_PX + 0.5) * pitch
+        widths[y, x] = 2.0 * min_distance_to_boundary((px, py), polygon)
+    return widths
+
+
+def _drop_unsustained_low_widths(ridge: np.ndarray, widths: np.ndarray, pitch: float) -> np.ndarray:
+    """Remove short low-width ridge fragments that are not a neck or channel."""
+    ridge_widths = widths[ridge]
+    robust = float(np.percentile(ridge_widths, 20))
+    low = ridge & (widths < _LOW_OUTLIER_FRACTION * max(robust, 1e-9))
+    labeled, nlab = ndimage.label(low, structure=np.ones((3, 3), dtype=int))
+    cleaned = ridge.copy()
+    for lab in range(1, nlab + 1):
+        component = labeled == lab
+        if int(component.sum()) < _LOW_OUTLIER_MIN_COUNT or _component_extent_mm(component, pitch) < _LOW_OUTLIER_MIN_EXTENT_MM:
+            cleaned[component] = False
+    if not bool(cleaned.any()):
+        return ridge
+    return cleaned
+
+
 def narrowest_channel_width_mm(polygon: list[tuple[float, float]]) -> float:
     """Narrowest sustained neck, waist, or channel width of a non-convex cutout."""
     interior, pitch = _rasterize_polygon(polygon)
     dist = ndimage.distance_transform_edt(interior) * pitch
     ridge = _cleaned_ridge_mask(_medial_ridge_mask(dist, interior))
-    widths = 2.0 * dist
+    widths = _ridge_boundary_widths_mm(polygon, ridge, pitch)
+    ridge = _drop_unsustained_low_widths(ridge, widths, pitch)
     ridge_widths = widths[ridge]
     ridge_min = float(ridge_widths.min())
     ridge_max = float(ridge_widths.max())
-    if not math.isfinite(ridge_min) or ridge_min <= 0.0 or not math.isfinite(ridge_max):
+    ridge_median = float(np.median(ridge_widths))
+    if (
+        not math.isfinite(ridge_min)
+        or ridge_min <= 0.0
+        or not math.isfinite(ridge_max)
+        or not math.isfinite(ridge_median)
+    ):
         raise ValueError("Non-convex cutout produced a non-finite channel width")
 
     inscribed = inscribed_diameter_mm(polygon)
     if not math.isfinite(inscribed) or inscribed <= 0.0:
         raise ValueError("Non-convex cutout produced a non-finite inscribed width")
 
+    # A nearly constant channel or waist reports that opening directly.
+    if ridge_max - ridge_min <= _FLAT_WIDTH_SPAN_MM:
+        return ridge_min
+
     near_min = ridge & (widths <= ridge_min + _NEAR_MIN_BAND_MM)
-    near_count = int(near_min.sum())
-    plateau_fraction = near_count / float(ridge.sum())
-    has_plateau = near_count >= _PLATEAU_MIN_COUNT and plateau_fraction >= _PLATEAU_MIN_FRACTION
-    # Crescent tips are a small low-width fraction of a tapering sliver. A neck
-    # or pointed waist occupies a sustained interior plateau, even when the
-    # lobes are much wider than the opening.
-    tip_taper = (
-        ridge_min < _TIP_WIDTH_FRACTION * inscribed
-        and ridge_min < _TIP_WIDTH_FRACTION * ridge_max
-        and plateau_fraction < _TIP_PLATEAU_FRACTION
-    )
-    if has_plateau and not tip_taper:
+    linked = ndimage.binary_dilation(near_min, iterations=2) & ridge
+    labeled, nlab = ndimage.label(linked, structure=np.ones((3, 3), dtype=int))
+    best_count = 0
+    best_extent = 0.0
+    for lab in range(1, nlab + 1):
+        component = (labeled == lab) & near_min
+        if not bool(component.any()):
+            continue
+        best_count = max(best_count, int(component.sum()))
+        best_extent = max(best_extent, _component_extent_mm(labeled == lab, pitch))
+    sustained = best_count >= _SUSTAINED_MIN_COUNT or best_extent >= _SUSTAINED_MIN_EXTENT_MM
+    # Crescent tips are much narrower than the median sliver width. A neck or
+    # pointed waist stays near the median ridge opening even when the lobes are wide.
+    tip_taper = ridge_min < _TIP_MEDIAN_FRACTION * ridge_median
+    channel_plateau = (ridge_median - ridge_min) <= _CHANNEL_PLATEAU_MM
+    lobe_waist = (inscribed - ridge_min) >= _LOBE_WAIST_GAP_MM
+    if (
+        sustained
+        and not tip_taper
+        and ridge_min < inscribed - _NECK_INSCRIBED_GAP_MM
+        and (channel_plateau or lobe_waist)
+    ):
         return ridge_min
     return inscribed
 

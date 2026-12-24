@@ -313,6 +313,34 @@ def test_dfm_narrow_noncircular_cutout_measurement():
     assert e_slot["web_ok"] is True
     assert e_slot["preflight_pass"] is True
 
+    # Previously verified 2 mm arc and wavy-spline slots stay near 2 mm.
+    arc_cut = (
+        cq.Workplane("XY")
+        .workplane(offset=-1.0)
+        .moveTo(12.0, 0.0)
+        .threePointArc((0.0, 12.0), (-12.0, 0.0))
+        .lineTo(-10.0, 0.0)
+        .threePointArc((0.0, 10.0), (10.0, 0.0))
+        .close()
+        .extrude(8.0)
+    )
+    g_arc = measure_cut_part_geometry(_cut_plate(arc_cut), normal_axis="Z")
+    assert g_arc["min_feature_mm"] == pytest.approx(2.0, abs=0.15)
+    assert g_arc["min_feature_mm"] < 6.0
+    wavy_cut = (
+        cq.Workplane("XY")
+        .workplane(offset=-1.0)
+        .moveTo(-12.0, 1.0)
+        .spline([(-6.0, 4.0), (0.0, 1.0), (6.0, -2.0), (12.0, 1.0)], includeCurrent=True)
+        .lineTo(12.0, -1.0)
+        .spline([(6.0, -4.0), (0.0, -1.0), (-6.0, 2.0), (-12.0, -1.0)], includeCurrent=True)
+        .close()
+        .extrude(8.0)
+    )
+    g_wavy = measure_cut_part_geometry(_cut_plate(wavy_cut), normal_axis="Z")
+    assert g_wavy["min_feature_mm"] == pytest.approx(2.0, abs=0.15)
+    assert g_wavy["min_feature_mm"] < 6.0
+
 
 def _assert_narrow_cutout_fails(part_id: str, name: str, cutter, expected_mm: float, abs_tol: float = 0.15):
     geom = measure_cut_part_geometry(_cut_plate(cutter, plate_mm=100.0), normal_axis="Z")
@@ -401,15 +429,20 @@ def test_dfm_nonconvex_neck_and_channel_widths():
 def test_dfm_pointed_waist_and_wide_crescent():
     """A pointed waist is gated on the waist; a 12 mm crescent keeps its mid-width."""
 
-    def bowtie(waist_mm: float, lobe_mm: float = 10.0, length_mm: float = 24.0):
+    def bowtie(
+        waist_mm: float,
+        left_lobe_mm: float = 10.0,
+        right_lobe_mm: float | None = None,
+        length_mm: float = 24.0,
+    ):
         half_waist = waist_mm / 2.0
-        half_lobe = lobe_mm / 2.0
+        right_lobe_mm = left_lobe_mm if right_lobe_mm is None else right_lobe_mm
         points = [
-            (-length_mm / 2.0, -half_lobe),
-            (-length_mm / 2.0, half_lobe),
+            (-length_mm / 2.0, -left_lobe_mm / 2.0),
+            (-length_mm / 2.0, left_lobe_mm / 2.0),
             (0.0, half_waist),
-            (length_mm / 2.0, half_lobe),
-            (length_mm / 2.0, -half_lobe),
+            (length_mm / 2.0, right_lobe_mm / 2.0),
+            (length_mm / 2.0, -right_lobe_mm / 2.0),
             (0.0, -half_waist),
         ]
         return cq.Workplane("XY").workplane(offset=-1.0).polyline(points).close().extrude(8.0)
@@ -421,6 +454,22 @@ def test_dfm_pointed_waist_and_wide_crescent():
             bowtie(waist_mm),
             waist_mm,
         )
+        # Short wide bowtie from the review: lobe 20 mm, length 16 mm.
+        _assert_narrow_cutout_fails(
+            f"BOWTIE-WIDE-{waist_mm:g}",
+            f"Wide bowtie pointed waist {waist_mm:g} mm",
+            bowtie(waist_mm, left_lobe_mm=20.0, length_mm=16.0),
+            waist_mm,
+            abs_tol=0.20,
+        )
+
+    _assert_narrow_cutout_fails(
+        "BOWTIE-ASYM-2",
+        "Asymmetric bowtie 2 mm waist",
+        bowtie(2.0, left_lobe_mm=12.0, right_lobe_mm=8.0, length_mm=32.0),
+        2.0,
+        abs_tol=0.20,
+    )
 
     crescent_12 = (
         cq.Workplane("XY")
