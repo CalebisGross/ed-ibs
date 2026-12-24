@@ -323,7 +323,7 @@ def run_dfm_preflight(
     md = [
         "# ED-IBS OSH Cut & SendCutSend DFM Pre-Flight Report",
         "",
-        "Design files only. DFM is a manufacturability screen derived directly from OCCT B-Rep solids, gated on web margin, hole/slot size, and process route. Non-circular cutout width is the rotation-invariant minimum Feret diameter. Plates thicker than 6.5 mm use finished-size floor max(2.0 mm, 0.25 * t); holes below 1.0 * t are flagged for post-cut drilling/reaming. It is not a structural or proof-load check.",
+        "Design files only. DFM is a manufacturability screen derived directly from OCCT B-Rep solids, gated on web margin, hole/slot size, and process route. Circular holes use the exact OCCT diameter. Convex non-circular cutouts use the rotation-invariant minimum Feret diameter. Non-convex cutouts use the narrowest sustained neck or channel width. Plates thicker than 6.5 mm use finished-size floor max(2.0 mm, 0.25 * t); holes below 1.0 * t are flagged for post-cut drilling/reaming. It is not a structural or proof-load check.",
         "",
         "| Part ID | Material | t (mm) | Nearest Inch | Min Hole/Slot (mm) | Min Web (mm) | Route | Pre-flight |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",

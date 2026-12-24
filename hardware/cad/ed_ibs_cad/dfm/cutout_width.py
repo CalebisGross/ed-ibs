@@ -2,9 +2,10 @@
 
 Circular holes use the exact OCCT diameter. Convex non-circular cutouts use
 the minimum Feret (caliper) width. Non-convex cutouts use the narrowest
-sustained neck or channel on the medial-axis ridge of the cutout interior.
-Tapering tips such as a crescent are ignored so the reported width stays the
-characteristic sliver width. All measures are rotation-invariant.
+sustained neck, waist, or channel on the medial-axis ridge of the cutout
+interior. Isolated corner samples and tapering tips such as a crescent are
+ignored so the reported width stays the characteristic opening. All measures
+are rotation-invariant.
 """
 
 from __future__ import annotations
@@ -29,9 +30,12 @@ _CONVEX_AREA_REL_TOL = 0.02
 _INSCRIBED_GRID = 48
 _RASTER_PITCH_MM = 0.04
 _RASTER_PAD_PX = 4
-_TAPER_RISE_MM = 0.10
-_TAPER_RADIUS_MM = 2.5
-_NEAR_MIN_BAND_MM = 0.15
+_NEAR_MIN_BAND_MM = 0.20
+_MIN_RIDGE_COMPONENT_PX = 4
+_PLATEAU_MIN_COUNT = 6
+_PLATEAU_MIN_FRACTION = 0.08
+_TIP_WIDTH_FRACTION = 0.30
+_TIP_PLATEAU_FRACTION = 0.20
 
 
 def _project_xy(point, axis: str) -> tuple[float, float]:
@@ -323,35 +327,50 @@ def _medial_ridge_mask(dist: np.ndarray, interior: np.ndarray) -> np.ndarray:
     return ridge
 
 
+def _cleaned_ridge_mask(ridge: np.ndarray) -> np.ndarray:
+    """Drop isolated ridge islands such as sharp outer-corner samples."""
+    labeled, nlab = ndimage.label(ridge, structure=np.ones((3, 3), dtype=int))
+    cleaned = np.zeros_like(ridge)
+    for lab in range(1, nlab + 1):
+        component = labeled == lab
+        if int(component.sum()) >= _MIN_RIDGE_COMPONENT_PX:
+            cleaned |= component
+    if not bool(cleaned.any()):
+        return ridge
+    return cleaned
+
+
 def narrowest_channel_width_mm(polygon: list[tuple[float, float]]) -> float:
-    """Narrowest sustained neck or channel width of a non-convex cutout."""
+    """Narrowest sustained neck, waist, or channel width of a non-convex cutout."""
     interior, pitch = _rasterize_polygon(polygon)
     dist = ndimage.distance_transform_edt(interior) * pitch
-    ridge = _medial_ridge_mask(dist, interior)
+    ridge = _cleaned_ridge_mask(_medial_ridge_mask(dist, interior))
     widths = 2.0 * dist
-    ridge_min = float(widths[ridge].min())
-    if not math.isfinite(ridge_min) or ridge_min <= 0.0:
+    ridge_widths = widths[ridge]
+    ridge_min = float(ridge_widths.min())
+    ridge_max = float(ridge_widths.max())
+    if not math.isfinite(ridge_min) or ridge_min <= 0.0 or not math.isfinite(ridge_max):
         raise ValueError("Non-convex cutout produced a non-finite channel width")
 
     inscribed = inscribed_diameter_mm(polygon)
+    if not math.isfinite(inscribed) or inscribed <= 0.0:
+        raise ValueError("Non-convex cutout produced a non-finite inscribed width")
+
     near_min = ridge & (widths <= ridge_min + _NEAR_MIN_BAND_MM)
-    radius_px = max(2, int(round(_TAPER_RADIUS_MM / pitch)))
-    rises: list[float] = []
-    ys, xs = np.nonzero(near_min)
-    step = max(1, len(ys) // 40)
-    for y, x in list(zip(ys, xs))[::step]:
-        y0, y1 = max(0, y - radius_px), min(interior.shape[0], y + radius_px + 1)
-        x0, x1 = max(0, x - radius_px), min(interior.shape[1], x + radius_px + 1)
-        local = ridge[y0:y1, x0:x1]
-        if not bool(local.any()):
-            continue
-        rises.append(float(np.median(widths[y0:y1, x0:x1][local]) - ridge_min))
-    median_rise = float(np.median(rises)) if rises else 0.0
-    # A crescent or similar sliver tapers to tips, so the raw ridge minimum is
-    # the tip width. The characteristic width is the inscribed diameter.
-    if ridge_min < 0.90 * inscribed and median_rise > _TAPER_RISE_MM:
-        return inscribed
-    return ridge_min
+    near_count = int(near_min.sum())
+    plateau_fraction = near_count / float(ridge.sum())
+    has_plateau = near_count >= _PLATEAU_MIN_COUNT and plateau_fraction >= _PLATEAU_MIN_FRACTION
+    # Crescent tips are a small low-width fraction of a tapering sliver. A neck
+    # or pointed waist occupies a sustained interior plateau, even when the
+    # lobes are much wider than the opening.
+    tip_taper = (
+        ridge_min < _TIP_WIDTH_FRACTION * inscribed
+        and ridge_min < _TIP_WIDTH_FRACTION * ridge_max
+        and plateau_fraction < _TIP_PLATEAU_FRACTION
+    )
+    if has_plateau and not tip_taper:
+        return ridge_min
+    return inscribed
 
 
 def measure_inner_wire_width_mm(wire, axis: str) -> float:

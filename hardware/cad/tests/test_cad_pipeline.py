@@ -398,6 +398,49 @@ def test_dfm_nonconvex_neck_and_channel_widths():
     _assert_narrow_cutout_fails("T-SLOT-2", "T slot 2 mm", t_slot(2.0), 2.0)
 
 
+def test_dfm_pointed_waist_and_wide_crescent():
+    """A pointed waist is gated on the waist; a 12 mm crescent keeps its mid-width."""
+
+    def bowtie(waist_mm: float, lobe_mm: float = 10.0, length_mm: float = 24.0):
+        half_waist = waist_mm / 2.0
+        half_lobe = lobe_mm / 2.0
+        points = [
+            (-length_mm / 2.0, -half_lobe),
+            (-length_mm / 2.0, half_lobe),
+            (0.0, half_waist),
+            (length_mm / 2.0, half_lobe),
+            (length_mm / 2.0, -half_lobe),
+            (0.0, -half_waist),
+        ]
+        return cq.Workplane("XY").workplane(offset=-1.0).polyline(points).close().extrude(8.0)
+
+    for waist_mm in (2.0, 4.0, 5.5, 5.9):
+        _assert_narrow_cutout_fails(
+            f"BOWTIE-{waist_mm:g}",
+            f"Bowtie pointed waist {waist_mm:g} mm",
+            bowtie(waist_mm),
+            waist_mm,
+        )
+
+    crescent_12 = (
+        cq.Workplane("XY")
+        .workplane(offset=-1.0)
+        .circle(10.0)
+        .extrude(8.0)
+        .cut(cq.Workplane("XY").workplane(offset=-1.0).center(12.0, 0.0).circle(10.0).extrude(8.0))
+    )
+    geom = measure_cut_part_geometry(_cut_plate(crescent_12, plate_mm=80.0), normal_axis="Z")
+    assert geom["min_feature_mm"] == pytest.approx(12.0, abs=0.20)
+    assert geom["min_feature_mm"] > 6.0
+    assert geom["noncircular_cutout_count"] == 1
+    evaluated = evaluate_cut_part_dfm(
+        "CRESCENT-12", "12 mm crescent", "6061-T6",
+        geom["thickness_mm"], geom["min_feature_mm"], geom["min_web_mm"], "None",
+    )
+    assert evaluated["hole_ok"] is True
+    assert evaluated["preflight_pass"] is True
+
+
 def test_dfm_width_measurement_fails_closed(monkeypatch):
     def boom(*_args, **_kwargs):
         raise RuntimeError("forced width failure")
